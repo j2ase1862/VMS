@@ -148,6 +148,7 @@
 <li><a href="#ex-multiview">◆로봇 멀티뷰로 큰 부품 3D 검사 <span class="v">▶</span></a></li>
 <li><a href="#ex-plc">◆PLC 와 맞물려 운전하기 <span class="v">▶</span></a></li>
 <li><a href="#ex-mlops">◆MLOps 로 딥러닝 모델 만들어 걸기 — 한 바퀴 <span class="v">▶</span></a></li>
+<li><a href="#ex-mlops-run">◆MLOps 모델로 검사 운전하기 <span class="v">▶</span></a></li>
 </ol></li>
 <li><a href="#8-생산-관리-웹-BODA-VMS-Web">생산 관리 웹 (BODA.VMS.Web)</a><ol>
 <li><a href="#web-login">로그인 · 회원가입 · 비밀번호 <span class="v">▶</span></a></li>
@@ -2355,6 +2356,15 @@ VMS 사이드 패널 External Tools 의 [Vision Tool Setup] 또는 시작 메뉴
   <li>VisionSetup 딥러닝 도구의 [레지스트리…] 로 그 모델을 참조로 고릅니다. [선택] 이 모델을 먼저 내려받으므로 바로 Run 해 볼 수 있습니다. 레시피를 저장합니다(<a class="ref" href="#vs-ext">§5.13</a>).</li>
   <li>라인 PC 의 VMS 에서 그 레시피를 다시 불러오면(사이드 패널 [Load] · 작업지시 선택) 새 모델을 내려받아 검사합니다. MLOps 의 [레시피 바인딩] 은 어떤 모델을 어느 레시피에 걸었는지 남기는 기록이며, 라인에 실제로 반영되는 것은 이 단계의 모델 지정입니다.</li>
   <li>MLOps 의 라인 모니터링으로 성적을 지켜보고, 떨어지면 1 부터 다시 돕니다. 모니터링에 결과가 쌓이려면 라인이 운영 Web 과 연동된 채 model:// 참조 레시피로 검사해야 합니다 — 그런 검사 이력이 없으면 화면에는 "아직 이어진 검사 결과가 없습니다" 만 보입니다.</li>
+</ol>
+<h3 id="ex-mlops-run">7.15 <span class="opt" title="확장 옵션 — 라이선스에 이 옵션이 있어야 보입니다">◆</span>MLOps 모델로 검사 운전하기 <span class="video" title="이 절을 따라 하는 사용 영상">▶ 영상 V-7-15</span></h3>
+<p>7.14 에서 model:// 참조로 모델을 건 레시피를 VMS 메인에서 운전하고, MLOps 에서 새 버전을 운영으로 올려 라인에 반영하는 순서입니다.</p>
+<ol>
+  <li>사이드 패널의 레시피 목록에서 그 레시피를 골라 [Load] 합니다(<a class="ref" href="#vms-sidepanel">§4.6</a>). 레시피의 참조가 가리키는 버전(예: <code>@production</code> 이면 지금 운영 중인 버전)을 MLOps 에서 받아 두고, System Log 에 "레시피 '…' 모델 참조 N개 준비 완료" 가 남습니다(<a class="ref" href="#vms-statusbar">§4.7</a>). MLOps 서버에 닿지 못하면 "모델 참조 준비 실패" 가 남고, 그 모델을 쓰는 도구는 받을 때까지 불합격 처리됩니다.</li>
+  <li>[AUTO RUN] 으로 검사합니다(<a class="ref" href="#vms-header">§4.3</a>). 판정 · KPI · NG History 는 다른 레시피와 같습니다. NG 이미지 MLOps 전송을 켜 두었으면 불합격 사진은 검사와 따로 MLOps 의 수집 사진으로 올라갑니다 — 라인 ID 가 붙어 어느 라인에서 온 사진인지 보입니다(<a class="ref" href="#mlops-images">§9.4</a>).</li>
+  <li>어느 라인이 어느 버전을 받아 갔는지는 MLOps 의 모델 상세 → 버전 행의 [상세] → <strong>라인 배포 이력</strong>에서 봅니다(<a class="ref" href="#mlops-models">§9.9</a>).</li>
+  <li>새 버전을 운영(Production)으로 올려도 운전 중인 라인의 모델은 바뀌지 않습니다. 라인이 레시피를 다시 열 때 — 사이드 패널 [Load] · 작업지시 선택 · VMS 다시 시작 · VisionSetup 저장으로 레시피 파일이 바뀌어 다시 읽을 때 — 새 운영 버전을 받습니다. 버전 고정 참조(<code>@vN</code>)는 승격과 관계없이 그 버전을 계속 씁니다.</li>
+  <li>받아 간 뒤에는 라인 배포 이력에 새 버전의 내려받기 기록이 생깁니다. 처음 거는 라인은 버전 고정으로 시험한 뒤 운영 추종으로 바꾸기를 권합니다(MLOps 매뉴얼 13.5).</li>
 </ol>
 </section>
 
