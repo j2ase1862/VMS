@@ -1,7 +1,7 @@
 // GS 제출용 사용자 매뉴얼(docx) 생성기 — v3 (2026-09-16 전면 개편)
 // 입력: _manual_blocks.json (parse_manual.py 출력) — 그림·표·콜아웃이 HTML 본문 순서대로 들어 있다.
 //       생성기는 본문을 "순서대로" 옮길 뿐, 절이나 그림을 따로 끼워 넣지 않는다.
-// 출력: docs/gs/VMS_사용자매뉴얼_v3.2.docx
+// 출력: docs/gs/VMS_사용자매뉴얼_v3.3.docx
 const path = require("path");
 const fs = require("fs");
 const GLOBAL = "C:/Users/vinos/AppData/Roaming/npm/node_modules";
@@ -16,7 +16,7 @@ const GS = path.join(DIR, "..");                    // docs/gs
 const HTML = path.join(GS, "..", "manuals", "BODA-VMS-User-Manual.html");
 const HTML_DIR = path.dirname(HTML);
 const blocks = JSON.parse(fs.readFileSync(path.join(DIR, "_manual_blocks.json"), "utf-8"));
-const OUT = path.join(GS, process.env.MANUAL_OUT || "VMS_사용자매뉴얼_v3.2.docx");
+const OUT = path.join(GS, process.env.MANUAL_OUT || "VMS_사용자매뉴얼_v3.3.docx");
 
 const PAGE_W = 11906, PAGE_H = 16838, MARGIN = 1300;
 const CONTENT_W = PAGE_W - 2 * MARGIN;              // twips
@@ -207,7 +207,7 @@ if (coverImg) front.push(new Paragraph({ alignment: AlignmentType.CENTER, childr
 front.push(new Paragraph({ spacing: { before: 480 }, alignment: AlignmentType.CENTER,
   children: [new TextRun({ text: `문서 버전 ${VERSION} · ${DATE}`, size: 22, font: FONT })] }));
 front.push(new Paragraph({ spacing: { before: 60 }, alignment: AlignmentType.CENTER,
-  children: [new TextRun({ text: "BODA Vision AI", size: 22, color: "595959", font: FONT })] }));
+  children: [new TextRun({ text: "주식회사 바심", size: 22, color: "595959", font: FONT })] }));
 front.push(new Paragraph({ children: [new PageBreak()] }));
 front.push(new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun({ text: "목차", font: FONT })] }));
 front.push(new TableOfContents("목차", { hyperlink: true, headingStyleRange: "1-2" }));

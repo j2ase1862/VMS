@@ -238,12 +238,258 @@ out.append('''</table>
 <h3 id="appx-version">11.5 문서 정보</h3>
 <table class="cols-3-6">
   <tr><th>항목</th><th>값</th></tr>
-  <tr><td>문서 버전</td><td>3.2 (2026-11-22)</td></tr>
+  <tr><td>문서 이름</td><td>BODA VMS 사용자 매뉴얼</td></tr>
+  <tr><td>문서 버전</td><td>3.3 (2026-12-07)</td></tr>
   <tr><td>대상 소프트웨어</td><td>BODA VMS v1.48.1 (VMS · VMS.AppSetup · VMS.VisionSetup · 생산 관리 웹)</td></tr>
   <tr><td>구성</td><td>VMS · VMS.VisionSetup · VMS.AppSetup (검사 런타임) / BODA.VMS.Web (생산 관리)</td></tr>
-  <tr><td>발행</td><td>BODA Vision AI</td></tr>
+  <tr><td>발행</td><td>주식회사 바심 (VASIM Co., Ltd.)</td></tr>
+  <tr><td>주소 · 연락처</td><td>경기도 수원시 권선구 산업로156번길 142-10, 비동 418·419호 · TEL 031-421-9063 · gdkim@vasim.co.kr</td></tr>
+  <tr><td>제공 형태</td><td>전자 문서(PDF). A4 용지에 인쇄해 쓸 수 있게 만들었습니다. 인쇄본이 필요하면 공급자에게 요청합니다.</td></tr>
+  <tr><td>문서 이력</td><td>3.0 (2026-09-17) 전면 개편 · 3.1 (2026-11-02) 인증 시험 범위 기준 정리 · 3.2 (2026-11-22) 제품 동작과 대조해 본문 정리 · 3.3 (2026-12-07) 인증 범위 밖 기능 · 장비 표시(§1.6), 로그인 잠금 · 비밀번호 규칙, 약어 · 찾아보기 추가</td></tr>
 </table>
-</section>
 ''')
+
+# 11.6 약어 — 이 매뉴얼에 나오는 약어만 (본문에 없는 약어는 빌드 때 경고)
+ABBR = [
+  ("API", "Application Programming Interface", "프로그램 사이의 연동 규약"),
+  ("AVX2", "Advanced Vector Extensions 2", "CPU 벡터 연산 명령어. VMS 에 필수(§1.3)"),
+  ("CLAHE", "Contrast Limited Adaptive Histogram Equalization", "영역별 대비 보정"),
+  ("Cp / Cpk", "Process Capability Index", "공정 능력 지수"),
+  ("CPU", "Central Processing Unit", "중앙 처리 장치"),
+  ("CSV", "Comma-Separated Values", "쉼표로 구분한 텍스트 파일 형식"),
+  ("Cuda", "Compute Unified Device Architecture", "GPU 연산 방식. GPU 추론은 인증 범위 밖(§1.6)"),
+  ("DAQNavi", "—", "Advantech IO 보드 드라이버. Advantech 보드는 인증 범위 밖(§1.6)"),
+  ("DASK", "Data Acquisition Software Kit", "ADLink IO 보드 드라이버(PCIS-DASK)"),
+  ("DB", "Database", "데이터베이스"),
+  ("FMA", "Fused Multiply-Add", "곱셈과 덧셈을 한 번에 하는 CPU 명령어. VMS 에 필수(§1.3)"),
+  ("GigE", "Gigabit Ethernet", "1Gbps 이더넷. 카메라 연결 규격 GigE Vision"),
+  ("GPU", "Graphics Processing Unit", "그래픽 처리 장치"),
+  ("GS1", "—", "국제 상품 식별 코드 표준과 그 데이터 규격"),
+  ("HSV", "Hue · Saturation · Value", "색상 · 채도 · 명도 색 공간"),
+  ("HTTP / HTTPS", "HyperText Transfer Protocol (Secure)", "웹 통신 규약 / 암호화된 웹 통신"),
+  ("ID", "Identifier", "식별자, 계정 이름"),
+  ("IO", "Input / Output", "디지털 입출력"),
+  ("IP", "Internet Protocol", "네트워크 주소 체계"),
+  ("JSON", "JavaScript Object Notation", "설정 · 데이터 파일 형식"),
+  ("KPI", "Key Performance Indicator", "핵심 성과 지표"),
+  ("Lab", "CIE L*a*b*", "밝기 · 적녹 · 황청 축의 색 공간"),
+  ("LTSC", "Long-Term Servicing Channel", "Windows 장기 서비스 채널"),
+  ("MSI", "Windows Installer 패키지", "Windows 설치 파일 형식"),
+  ("MTBF", "Mean Time Between Failures", "평균 고장 간격"),
+  ("MTTR", "Mean Time To Repair", "평균 수리 시간"),
+  ("NCC", "Normalized Cross-Correlation", "정규화 상관 템플릿 매칭"),
+  ("NG / OK", "No Good / OK", "불량 / 양품 판정"),
+  ("OCR", "Optical Character Recognition", "광학 문자 인식"),
+  ("OCV", "Optical Character Verification", "광학 문자 검증"),
+  ("OEE", "Overall Equipment Effectiveness", "설비 종합 효율"),
+  ("ONNX", "Open Neural Network Exchange", "딥러닝 모델 교환 파일 형식"),
+  ("PC", "Personal Computer", "개인용 컴퓨터. 라인 PC · 서버 PC"),
+  ("PCI", "Peripheral Component Interconnect", "PC 확장 슬롯 규격"),
+  ("PDF", "Portable Document Format", "문서 파일 형식"),
+  ("PDF417", "—", "2D 적층형 바코드 규격"),
+  ("PIN", "Personal Identification Number", "작업자 숫자 비밀번호(4~8 자리)"),
+  ("PROC", "Processing time", "검사 1 건 처리 시간(ms)"),
+  ("QR", "Quick Response code", "2D 매트릭스 코드"),
+  ("RF-DETR", "— (DETR = DEtection TRansformer)", "트랜스포머 기반 검출 · 분할 모델 구조"),
+  ("ROI", "Region of Interest", "검사 관심 영역"),
+  ("S/N", "Serial Number", "제품 일련번호"),
+  ("SDK", "Software Development Kit", "소프트웨어 개발 도구"),
+  ("SHA-256", "Secure Hash Algorithm 256-bit", "파일 무결성 검증 해시"),
+  ("SLM", "Small Language Model", "소형 언어 모델. SLM Recipe Bot 은 인증 범위 밖(§1.6)"),
+  ("SPC", "Statistical Process Control", "통계적 공정 관리"),
+  ("SSO", "Single Sign-On", "통합 로그인 — VMS 로그인을 Web 계정으로 확인(§3.3)"),
+  ("SW", "Software", "소프트웨어"),
+  ("TACT TIME", "Tact time", "연속 검사 사이클 간격(초)"),
+  ("TCP / UDP", "Transmission Control / User Datagram Protocol", "네트워크 전송 규약"),
+  ("TensorRT", "—", "GPU 추론 가속 엔진. GPU 추론은 인증 범위 밖(§1.6)"),
+  ("UAC", "User Account Control", "Windows 권한 확인 창"),
+  ("UI", "User Interface", "사용자 화면"),
+  ("URL", "Uniform Resource Locator", "웹 주소"),
+  (".vpc", "—", "VMS 3D 점군 저장 파일(제품 고유 형식)"),
+  ("WO", "Work Order", "작업지시"),
+  ("ZIP", "—", "압축 파일 형식"),
+]
+# 11.7 찾아보기 — (용어, [절 번호])
+INDEX = [
+  ('3D Geometry', ['6.10']),
+  ('3D 검사', ['6.9', '6.10', '7.9']),
+  ('감사 로그', ['4.11', '8.23']),
+  ('계정과 권한', ['4.12']),
+  ('관리자 도구', ['4.11']),
+  ('교대 리포트', ['8.14']),
+  ('교대 마스터', ['8.21']),
+  ('권장 사양', ['1.3']),
+  ('기하 계산', ['6.6']),
+  ('네트워크 · 방화벽', ['2.4', '10.5']),
+  ('노드 (시퀀스)', ['5.10']),
+  ('단독 모드', ['3.3', '4.9']),
+  ('단축키', ['11.1']),
+  ('대시보드', ['8.3']),
+  ('데이터 보존', ['4.11', '9.2']),
+  ('도구 배치 · 연결', ['5.5']),
+  ('딥러닝 추론', ['5.12', '6.11', '7.7']),
+  ('라이선스', ['2.5', '3.6', '8.24', '9.4']),
+  ('라인 번호 (Client Index)', ['1.4', '3.3', '8.27']),
+  ('레시피', ['1.4', '4.6', '5.3']),
+  ('레시피 파라미터 (검사 기준값)', ['5.7', '8.10']),
+  ('로그 · 데이터 위치', ['9.6']),
+  ('로그인', ['4.3', '8.1']),
+  ('문제 보고', ['9.7']),
+  ('문제점 및 조치', ['10']),
+  ('배치 테스트', ['5.11']),
+  ('백업 · 복원', ['4.11', '9.1']),
+  ('보안 모드 (Production / Development)', ['3.6', '2.4']),
+  ('불량 코드', ['8.13']),
+  ('불량률 예측', ['8.20']),
+  ('비밀번호 변경', ['8.1']),
+  ('비전 클라이언트 (라인)', ['8.16']),
+  ('사용자 승인', ['8.22']),
+  ('사이드 패널', ['4.6']),
+  ('상태바', ['4.7']),
+  ('생산 이력', ['4.10', '8.6']),
+  ('설비 신뢰성 (MTBF / MTTR)', ['8.18']),
+  ('설정 마법사', ['3']),
+  ('설치', ['2.1', '2.2']),
+  ('수동 검사', ['4.5']),
+  ('스텝', ['1.4', '5.3']),
+  ('시스템 설정 (웹)', ['8.25']),
+  ('시퀀스 편집기', ['5.10']),
+  ('안돈 보드', ['8.4']),
+  ('알람', ['8.5']),
+  ('얼라인', ['6.4', '7.8']),
+  ('업그레이드 · 제거', ['2.6']),
+  ('업데이트 (인앱)', ['2.6', '4.6']),
+  ('예방 보전', ['8.19']),
+  ('예제 템플릿 갤러리', ['5.8']),
+  ('운영 흐름', ['1.2', '4.3']),
+  ('이미지 가져오기', ['5.4']),
+  ('이미지 저장', ['4.6']),
+  ('자동 백업', ['4.11', '9.1']),
+  ('작업 절차', ['4.8']),
+  ('작업자', ['1.4', '4.3', '8.9']),
+  ('작업지시', ['1.4', '4.3', '8.7']),
+  ('점군 (.vpc)', ['6.9', '6.10', '7.9']),
+  ('제품 (기준 정보)', ['8.8']),
+  ('좌석 (라이선스)', ['2.5', '9.4']),
+  ('지원 패키지', ['4.11', '9.7']),
+  ('추적 정보 (Ctx)', ['4.3']),
+  ('카메라 교체 · IP 변경', ['9.3']),
+  ('카메라 설정', ['3.4', '4.5', '5.3']),
+  ('카메라 캘리브레이션', ['5.9']),
+  ('키오스크', ['8.9']),
+  ('파레토 분석', ['8.11']),
+  ('판정 규칙', ['5.6']),
+  ('핵심 용어', ['1.4']),
+  ('화면 구성 (VisionSetup)', ['5.1']),
+  ('화면 구성 (VMS)', ['4.2']),
+  ('회원가입', ['8.1']),
+  ('Anomaly', ['6.11']),
+  ('Audit Log Viewer', ['4.11']),
+  ('Auto Backup Settings', ['4.11']),
+  ('AUTO RUN / STOP', ['4.3']),
+  ('Backup / Restore', ['4.11']),
+  ('Blob', ['6.5', '7.1']),
+  ('Blur', ['6.1']),
+  ('Calibration', ['5.9', '6.14']),
+  ('Caliper', ['6.6', '7.2']),
+  ('Camera Manager', ['5.12']),
+  ('Circle Fit', ['6.6']),
+  ('Classify', ['6.11']),
+  ('Code Reader', ['6.8', '7.5']),
+  ('Color Extract', ['6.13', '7.4']),
+  ('Color Match', ['6.13']),
+  ('Detection', ['6.11']),
+  ('Edge Detection', ['6.2']),
+  ('Ensemble', ['6.12']),
+  ('Feature Match', ['6.3', '7.3']),
+  ('Fixture', ['1.4', '7.3']),
+  ('Geometry', ['6.6']),
+  ('Grayscale', ['6.2']),
+  ('Health Check', ['4.11']),
+  ('Height Slicer', ['6.10']),
+  ('Histogram', ['6.2']),
+  ('Image Enhance', ['6.1']),
+  ('Image Rectify', ['6.14']),
+  ('Image Saving', ['4.6']),
+  ('Inference Settings', ['5.12']),
+  ('KPI 스트립', ['4.4']),
+  ('Line Fit', ['6.6']),
+  ('Lot', ['1.4', '8.7']),
+  ('Match Align', ['6.4']),
+  ('Morphology', ['6.1']),
+  ('Multi-Step Align', ['6.4']),
+  ('OCR', ['6.7', '7.6']),
+  ('OCV', ['6.7', '7.6']),
+  ('OEE', ['8.17']),
+  ('PDF 리포트', ['8.15']),
+  ('Photometric Stereo', ['6.15']),
+  ('Plane Fit', ['6.10']),
+  ('PointCloud Cluster', ['6.9']),
+  ('PointCloud Deviation', ['6.10']),
+  ('PointCloud Filter', ['6.9']),
+  ('PointCloud Line Fit', ['6.10']),
+  ('PointCloud Mask Crop', ['6.9']),
+  ('PointCloud Registration', ['6.9']),
+  ('Polar Unwrap', ['6.1']),
+  ('Recent Inspections', ['4.6']),
+  ('Recipe Manager', ['5.3']),
+  ('Result', ['5.6', '6.12']),
+  ('Retention Settings', ['4.11']),
+  ('RF-DETR-seg', ['6.11']),
+  ('ROI', ['1.4', '5.5']),
+  ('Segmentation', ['6.11']),
+  ('Shape Match', ['6.3']),
+  ('SPC 관리도', ['8.12']),
+  ('Statistics', ['4.6']),
+  ('Support Package', ['4.11', '9.7']),
+  ('System Log', ['4.7']),
+  ('Threshold', ['6.2']),
+  ('Updates', ['4.6']),
+  ('User Management', ['4.11']),
+  ('Web Parameters', ['4.6']),
+  ('Web 서버 설치', ['2.3']),
+  ('인증 범위 밖 기능 · 장비', ['1.6']),
+  ('비밀번호 규칙', ['3.3', '4.11', '4.12', '8.1']),
+  ('로그인 잠금 (연속 실패)', ['4.3', '4.12', '8.1', '8.9']),
+  ('PIN (작업자)', ['4.3', '8.9']),
+  ('local-admin (비상 계정)', ['3.3', '4.12']),
+  ('Web SSO', ['3.3', '4.12']),
+  ('SLM Recipe Bot', ['5.12']),
+  ('약어', ['11.6']),
+]
+
+# 색인이 가리키는 절이 실제로 있는지 확인 — 본문(src/NN_*.html)의 장 · 절 번호
+import glob, re
+_known = set()
+for _f in glob.glob(os.path.join(HERE, "src", "[0-9][0-9]_*.html")):
+    if _f.endswith("11_appendix.html"): continue
+    _t = io.open(_f, encoding="utf-8").read()
+    _known.update(re.findall(r"<h2[^>]*>(\d+)\.", _t)); _known.update(re.findall(r"<h3[^>]*>(\d+\.\d+)\s", _t))
+_known.update(["11", "11.1", "11.2", "11.3", "11.4", "11.5", "11.6", "11.7"])
+_bad = [(t, r) for t, refs in INDEX for r in refs if r not in _known]
+assert not _bad, f"색인의 절 번호가 본문에 없습니다: {_bad}"
+
+def _group(term):
+    c = term[0]
+    if c.isdigit() or c == ".": return "숫자 · 기호"
+    if "가" <= c <= "힣":
+        return "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"[(ord(c) - 0xAC00) // 588].replace("ㄲ", "ㄱ").replace("ㄸ", "ㄷ").replace("ㅃ", "ㅂ").replace("ㅆ", "ㅅ").replace("ㅉ", "ㅈ")
+    return c.upper()
+def _order(g):
+    if g == "숫자 · 기호": return (0, g)
+    if "ㄱ" <= g <= "ㅎ": return (1, "ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ".index(g))
+    return (2, g)
+
+out.append('<h3 id="appx-abbr">11.6 약어</h3>\n<p>이 매뉴얼에 나오는 약어와 영문 머리글자입니다.</p>\n<table class="cols-2-4-4">\n  <tr><th>약어</th><th>원어</th><th>뜻</th></tr>\n')
+for a, b, c in sorted(ABBR, key=lambda x: x[0].lstrip(".").upper()):
+    out.append(f'  <tr><td>{esc(a)}</td><td>{esc(b)}</td><td>{esc(c)}</td></tr>\n')
+out.append('</table>\n')
+out.append('<h3 id="appx-index">11.7 찾아보기</h3>\n<p>용어와 화면 이름을 가나다 · 알파벳 순으로 모았습니다. 오른쪽은 설명이 있는 절 번호입니다.</p>\n<table class="cols-1-5-3">\n  <tr><th>구분</th><th>용어</th><th>절</th></tr>\n')
+_prev = None
+for term, refs in sorted(INDEX, key=lambda x: (_order(_group(x[0])), x[0].upper())):
+    g = _group(term)
+    out.append(f'  <tr><td>{esc(g) if g != _prev else ""}</td><td>{esc(term)}</td><td>{" · ".join(("§" + r) if "." in r else (r + " 장") for r in refs)}</td></tr>\n')
+    _prev = g
+out.append('</table>\n</section>\n')
 io.open(OUT, "w", encoding="utf-8", newline="\n").write("".join(out))
 print("WROTE", OUT, "tools:", len(tools))

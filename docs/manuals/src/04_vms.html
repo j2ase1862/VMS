@@ -46,6 +46,9 @@
   <li>[Login...] 을 누르면 <strong>작업자 로그인</strong> 창이 열립니다. 사번과 PIN 을 넣고 [Login] (또는 Enter) 을 누릅니다.</li>
   <li>입력값은 Web 서버의 작업자 명단과 대조됩니다. 성공하면 칩이 "이름 (사번)" 으로 바뀌고, 등급이 Lead(파랑) · Supervisor(빨강)면 뱃지가 붙습니다. Operator 등급은 뱃지가 없습니다.</li>
   <li>실패하면 창이 그대로 남고 PIN 칸이 비워지며, 창 안에 실패 사유가 표시됩니다. 사유가 "사번 또는 PIN이 올바르지 않습니다" 가 아니라 "Web 서버가 이 PC 의 키를 거부했습니다" 라면 설정 마법사의 Web Client API Key 를 확인합니다(§3.3).</li>
+  <li>같은 사번으로 PIN 을 <strong>5 번 연속</strong> 틀리면 그 작업자는 <strong>15 분 동안</strong> 로그인할 수 없고(웹 키오스크에서 틀린 횟수도 함께 셉니다), 창에
+      "PIN 을 여러 번 연속 틀려 이 작업자 계정이 잠겼습니다. N분 뒤 다시 시도하세요. (관리자가 Web 에서 PIN 을 다시 정하면 바로 풀립니다)" 가 표시됩니다.
+      시간이 지나면 다시 로그인할 수 있고, 관리자가 Web 의 작업자 마스터에서 PIN 을 새로 정하면 바로 풀립니다(§8.9). 로그인에 성공하면 틀린 횟수는 0 으로 돌아갑니다.</li>
   <li>교대 시에는 [Logout] 후 다음 작업자가 로그인합니다. VMS 를 정상 종료하면 서버의 작업자 세션도 함께 종료됩니다.</li>
 </ol>
 
@@ -292,6 +295,8 @@
   <li>Users 목록 — Username · Display Name · Grade · Last Login. 행을 선택하면 오른쪽 편집 패널에 값이 채워집니다.</li>
   <li>Add New User — Username · Display Name · Password · Grade(Operator / Engineer / Admin) → [Add User].</li>
   <li>Edit Selected User — Display Name · Grade 수정 → [Save Changes]. 저장한 뒤에도 같은 사용자가 선택된 채로 남아 이어서 New Password → [Change Password], [Delete User] 를 할 수 있습니다.</li>
+  <li>Password · New Password 는 대문자 · 소문자 · 숫자 · 특수문자 가운데 3 종을 섞으면 8 자 이상, 2 종이면 10 자 이상이어야 합니다(입력란 아래에 같은 안내가 보입니다). 맞지 않으면 창에 규칙 안내가 표시되고 추가 · 변경되지 않습니다.</li>
+  <li>연속 실패로 잠긴 사용자는 [Change Password] 로 새 비밀번호를 정하면 바로 풀립니다(완료 문구 "… 비밀번호가 변경되었습니다. (잠겨 있었다면 잠금도 풀렸습니다)", §4.12).</li>
   <li>사용자 추가 · 정보/등급 변경 · 비밀번호 변경 · 삭제는 감사 로그의 UserManagement 분류에 남습니다(비밀번호 값은 남기지 않음).</li>
 </ul>
 
@@ -358,6 +363,17 @@
   <li>ViewStatistics · DeleteRecipe · SystemConfiguration · RestartWebService 는 등급별로 정해 둔 권한 항목이며, VMS 메인 화면에는 이 권한으로 따로 잠기는 버튼이 없습니다.</li>
   <li>Web SSO 를 켠 현장에서는 시스템 사용자 로그인을 Web 계정으로 확인하며, 등급은 Web 역할을 따릅니다(Web Admin → Admin, Manager · User → Engineer). 서버에 닿지 못할 때는 비상 계정 <code>local-admin</code> 만 검사 시작/정지 권한으로 진입합니다.</li>
   <li>권한이 없는 기능은 버튼이 꺼지거나 보이지 않아 실행할 수 없습니다. 로그인 거부(틀린 비밀번호 등)는 감사 로그의 Authentication 분류에 Denied 로 기록됩니다.</li>
+</ul>
+<h4 id="vms-login-rules">시스템 사용자 로그인 · 비밀번호 규칙</h4>
+<ul>
+  <li><strong>기본 비밀번호는 없습니다.</strong> <code>admin</code> 과 비상 계정 <code>local-admin</code> 의 비밀번호는 설치할 때 설정 마법사 2 단계에서 정합니다(§3.3). 정하기 전에는 그 계정으로 로그인할 수 없습니다.
+      <code>local-admin</code> 비밀번호가 정해지지 않은 PC 에서 그 계정으로 로그인하면 "비상 계정 local-admin 의 비밀번호가 아직 정해지지 않았습니다. VMS 설정 마법사 2단계에서 local-admin 비밀번호를 정한 뒤 로그인하세요." 가 표시됩니다.</li>
+  <li><strong>비밀번호 규칙</strong> — 대문자 · 소문자 · 숫자 · 특수문자 가운데 3 종을 섞으면 8 자 이상, 2 종이면 10 자 이상. 사용자를 만들 때, 비밀번호를 바꿀 때, 설정 마법사에서 정할 때 확인합니다. 이미 쓰고 있는 비밀번호는 바꿀 때까지 그대로 로그인됩니다.</li>
+  <li><strong>로그인 실패</strong> — 없는 사용자와 틀린 비밀번호를 구분하지 않고 "사용자명 또는 비밀번호가 올바르지 않습니다." 로 안내합니다.</li>
+  <li><strong>연속 실패 잠금</strong> — 같은 계정으로 비밀번호를 <strong>5 번 연속</strong> 틀리면 그 계정은 <strong>15 분 동안</strong> 잠깁니다. 로그인 창에 "비밀번호를 5번 연속 틀려 이 계정이 잠겼습니다. N분 뒤 다시 시도하세요." 가 표시되며, 잠긴 동안에는 맞는 비밀번호를 넣어도 같은 안내가 나옵니다.
+      VMS 를 다시 시작해도 잠금은 유지됩니다. 시간이 지나면 다시 5 번까지 시도할 수 있고, Admin 이 User Management 에서 그 사용자의 비밀번호를 새로 정하면 바로 풀립니다(§4.11).
+      로그인에 성공하면 틀린 횟수는 0 으로 돌아갑니다. 잠금과 잠긴 동안의 시도는 감사 로그의 Authentication 분류에 Denied 로 남습니다.</li>
+  <li>Web SSO 를 켠 현장에서 Web 계정으로 로그인할 때는 Web 의 잠금 규칙(§8.1)을 따릅니다.</li>
 </ul>
 <h4>작업자 등급이 VMS 화면에 미치는 영향</h4>
 <table class="cols-3-2-2-2">
