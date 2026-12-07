@@ -39,8 +39,8 @@ namespace VMS.Tests.ViewModels
             try { Directory.Delete(_tempDir, recursive: true); } catch { /* best effort */ }
         }
 
-        private static WebAuthClient ClientFactory(HttpStatusCode status, string body)
-            => new("http://localhost:5292", new HttpClient(new StubHandler(status, body)));
+        private static WebAuthClient ClientFactory(HttpStatusCode status, string body, int? retryAfterSeconds = null)
+            => new("http://localhost:5292", new HttpClient(new StubHandler(status, body, retryAfterSeconds)));
 
         // ─── SSO 비활성 — 기존 동작 ─────────────────────────────
 
@@ -72,6 +72,28 @@ namespace VMS.Tests.ViewModels
 
             Assert.False(vm.IsAuthenticated);
             Assert.Contains("올바르지 않습니다", vm.ErrorMessage);
+            // 몇 번째 실패인지는 알리지 않고 규칙만 알린다 (VO-21)
+            Assert.Contains("5번 연속 틀리면 15분 동안 잠깁니다", vm.ErrorMessage);
+            Assert.DoesNotContain("/5", vm.ErrorMessage);
+        }
+
+        [Fact]
+        public async Task SSO_disabled_unknown_user_and_wrong_password_show_same_message()
+        {
+            // 횟수를 보여 주면 계정이 있다는 사실이 드러난다 — 없는 계정과 틀린 비밀번호가 같은 문장이어야 한다
+            var vm = new LoginViewModel(_userService, WebSsoConfig.Disabled,
+                url => throw new InvalidOperationException("Web should not be called"));
+
+            vm.Username = "admin";
+            vm.Password = "wrong";
+            await vm.LoginCommand.ExecuteAsync(null);
+            var wrongPassword = vm.ErrorMessage;
+
+            vm.Username = "nobody";
+            vm.Password = "wrong";
+            await vm.LoginCommand.ExecuteAsync(null);
+
+            Assert.Equal(wrongPassword, vm.ErrorMessage);
         }
 
         // ─── SSO 활성 + local-admin 폴백 ────────────────────────
@@ -126,8 +148,10 @@ namespace VMS.Tests.ViewModels
         }
 
         [Fact]
-        public async Task SSO_enabled_general_user_web_rejects_returns_no_fallback_message()
+        public async Task SSO_enabled_web_rejects_shows_credentials_message_not_network_hint()
         {
+            // VO-21: Web 은 틀림 · 잠김 · 승인 대기를 같은 401 로 준다. 서버가 답했으니
+            // "네트워크 단절 시 local-admin" 안내를 띄우면 안 되고, 규칙(5번 · 15분)을 알린다.
             var ssoOn = new WebSsoConfig { Enabled = true, WebServerUrl = "http://localhost:5292" };
             var vm = new LoginViewModel(_userService, ssoOn,
                 url => ClientFactory(HttpStatusCode.Unauthorized, ""));
@@ -137,8 +161,11 @@ namespace VMS.Tests.ViewModels
             await vm.LoginCommand.ExecuteAsync(null);
 
             Assert.False(vm.IsAuthenticated);
-            // 일반 사용자는 로컬 폴백 불가 — 안내 메시지에 local-admin 안내
-            Assert.Contains(UserService.LocalFallbackUsername, vm.ErrorMessage);
+            Assert.StartsWith("사용자명 또는 비밀번호가 올바르지 않습니다.", vm.ErrorMessage);
+            Assert.Contains("5번 연속 틀리면 15분 동안 잠깁니다", vm.ErrorMessage);
+            Assert.Contains("승인 대기", vm.ErrorMessage);
+            Assert.DoesNotContain("네트워크", vm.ErrorMessage);
+            Assert.DoesNotContain(UserService.LocalFallbackUsername, vm.ErrorMessage);
         }
 
         [Fact]
@@ -153,7 +180,39 @@ namespace VMS.Tests.ViewModels
             await vm.LoginCommand.ExecuteAsync(null);
 
             Assert.False(vm.IsAuthenticated);
+            Assert.StartsWith("Web 서버에 연결할 수 없습니다.", vm.ErrorMessage);
             Assert.Contains(UserService.LocalFallbackUsername, vm.ErrorMessage);
+        }
+
+        [Fact]
+        public async Task SSO_enabled_web_rate_limited_shows_wait_message()
+        {
+            var ssoOn = new WebSsoConfig { Enabled = true, WebServerUrl = "http://localhost:5292" };
+            var vm = new LoginViewModel(_userService, ssoOn,
+                url => ClientFactory(HttpStatusCode.TooManyRequests, "", retryAfterSeconds: 37));
+
+            vm.Username = "alice";
+            vm.Password = "x";
+            await vm.LoginCommand.ExecuteAsync(null);
+
+            Assert.False(vm.IsAuthenticated);
+            Assert.Equal("로그인 시도가 너무 잦습니다. 37초 뒤 다시 시도하세요.", vm.ErrorMessage);
+        }
+
+        [Fact]
+        public async Task SSO_enabled_web_unexpected_response_is_not_reported_as_network_down()
+        {
+            var ssoOn = new WebSsoConfig { Enabled = true, WebServerUrl = "http://localhost:5292" };
+            var vm = new LoginViewModel(_userService, ssoOn,
+                url => ClientFactory(HttpStatusCode.NotFound, ""));
+
+            vm.Username = "alice";
+            vm.Password = "x";
+            await vm.LoginCommand.ExecuteAsync(null);
+
+            Assert.False(vm.IsAuthenticated);
+            Assert.StartsWith("Web 서버가 로그인 요청에 예상하지 못한 응답을 보냈습니다.", vm.ErrorMessage);
+            Assert.DoesNotContain("네트워크", vm.ErrorMessage);
         }
 
         [Fact]
@@ -210,13 +269,20 @@ namespace VMS.Tests.ViewModels
         {
             private readonly HttpStatusCode _status;
             private readonly string _body;
-            public StubHandler(HttpStatusCode status, string body) { _status = status; _body = body; }
+            private readonly int? _retryAfterSeconds;
+            public StubHandler(HttpStatusCode status, string body, int? retryAfterSeconds = null)
+            { _status = status; _body = body; _retryAfterSeconds = retryAfterSeconds; }
             protected override Task<HttpResponseMessage> SendAsync(
                 HttpRequestMessage request, CancellationToken cancellationToken)
-                => Task.FromResult(new HttpResponseMessage(_status)
+            {
+                var resp = new HttpResponseMessage(_status)
                 {
                     Content = new StringContent(_body, Encoding.UTF8, "application/json")
-                });
+                };
+                if (_retryAfterSeconds is { } s)
+                    resp.Headers.RetryAfter = new System.Net.Http.Headers.RetryConditionHeaderValue(TimeSpan.FromSeconds(s));
+                return Task.FromResult(resp);
+            }
         }
     }
 }

@@ -347,6 +347,14 @@ namespace VMS.Services
 
         public async Task<bool> AuthenticateViaWebAsync(
             string username, string password, WebAuthClient client, CancellationToken ct = default)
+            => (await AuthenticateViaWebDetailedAsync(username, password, client, ct).ConfigureAwait(false)).IsSuccess;
+
+        /// <summary>
+        /// Web 로그인 — 결과 종류(틀림 · 횟수 제한 · 서버에 닿지 못함 · 서버 오류)를 그대로 돌려준다.
+        /// 로그인 창은 이것으로 "비밀번호가 틀렸다" 와 "네트워크가 끊겼다" 를 다르게 안내한다.
+        /// </summary>
+        public async Task<WebAuthResult> AuthenticateViaWebDetailedAsync(
+            string username, string password, WebAuthClient client, CancellationToken ct = default)
         {
             if (client is null) throw new ArgumentNullException(nameof(client));
 
@@ -362,7 +370,7 @@ namespace VMS.Services
                     AuditCategory.Authentication, "UserLogin", AuditOutcome.Denied,
                     userName: username, source: nameof(UserService),
                     details: $"Invalid input: {ex.Message}");
-                return false;
+                return WebAuthResult.Invalid($"invalid input: {ex.Message}");
             }
 
             var result = await client.LoginAsync(username, password, ct).ConfigureAwait(false);
@@ -385,21 +393,28 @@ namespace VMS.Services
                         AuditCategory.Authentication, "UserLogin", AuditOutcome.Success,
                         userName: CurrentUser.Username, source: nameof(UserService),
                         details: $"Web SSO ok, Role={result.Role}, Grade={CurrentUser.Grade}");
-                    return true;
+                    return result;
 
                 case WebAuthResultKind.InvalidCredentials:
                     _audit.Log(
                         AuditCategory.Authentication, "UserLogin", AuditOutcome.Denied,
                         userName: username, source: nameof(UserService),
                         details: $"Web SSO rejected: {result.ErrorDetail}");
-                    return false;
+                    return result;
+
+                case WebAuthResultKind.TooManyAttempts:
+                    _audit.Log(
+                        AuditCategory.Authentication, "UserLogin", AuditOutcome.Denied,
+                        userName: username, source: nameof(UserService),
+                        details: $"Web SSO throttled: {result.ErrorDetail}");
+                    return result;
 
                 case WebAuthResultKind.WebUnreachable:
                     _audit.Log(
                         AuditCategory.Authentication, "UserLogin", AuditOutcome.Failure,
                         userName: username, source: nameof(UserService),
                         details: $"Web unreachable: {result.ErrorDetail} — caller may attempt local fallback");
-                    return false;
+                    return result;
 
                 case WebAuthResultKind.ServerError:
                 default:
@@ -407,7 +422,7 @@ namespace VMS.Services
                         AuditCategory.Authentication, "UserLogin", AuditOutcome.Failure,
                         userName: username, source: nameof(UserService),
                         details: $"Web server error: {result.ErrorDetail}");
-                    return false;
+                    return result;
             }
         }
 
