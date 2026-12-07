@@ -5,8 +5,9 @@
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         xmlns:c="clr-namespace:VMS.VisionSetup.Views.Common;assembly=VMS.VisionSetup"
         Title="User Management"
-        Width="880" Height="720"
+        Width="880" Height="800"
         MinWidth="760" MinHeight="560"
+        MaxHeight="{Binding Source={x:Static SystemParameters.WorkArea}, Path=Height}"
         Style="{x:Null}"
         WindowStyle="None"
         WindowStartupLocation="CenterOwner"
@@ -14,7 +15,9 @@
         ResizeMode="CanResizeWithGrip">
 
     <!-- 다른 관리 창과 같은 어두운 제목줄 — 종전 OS 제목 표시줄은 모양이 달랐다 (VM-25).
-         기본 크기는 Last Login 칸과 오른쪽 버튼 · 결과 안내가 스크롤 없이 보이게 키웠다. -->
+         기본 크기는 Last Login 칸과 오른쪽 버튼 · 결과 안내가 스크롤 없이 보이게 키웠다.
+         높이 800 — 비밀번호 칸 아래 규칙 안내 두 줄이 들어가면서 720 에서는 [Delete User] 가 잘렸다 (VO-22).
+         화면이 작은 PC(작업 영역 800 미만)에서는 작업 영역 높이로 줄고 오른쪽 패널이 스크롤된다. -->
     <shell:WindowChrome.WindowChrome>
         <shell:WindowChrome CaptionHeight="42" CornerRadius="0"
                             GlassFrameThickness="0" ResizeBorderThickness="6"
