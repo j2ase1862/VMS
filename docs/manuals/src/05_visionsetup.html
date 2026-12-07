@@ -31,7 +31,7 @@ VMS 사이드 패널 External Tools 의 [Vision Tool Setup] 또는 시작 메뉴
   <tr><td>Camera → Camera Manager / Calibration Manager... / Camera Info / Acquire Image / Start · Stop Camera Live / Receive from VMS / Start · Stop Live Receive (from VMS)</td><td>카메라 등록 창 / 캘리브레이션 창(§5.9) / 선택 카메라 정보 팝업 / 촬영 · 라이브 · VMS 프레임 수신(§5.4).</td></tr>
   <tr><td>3D → Save · Load 3D Data / Generate Height Map / Save · Clear Height Slicing</td><td>점군(.vpc) 저장 · 불러오기, 높이 맵 생성, 높이 슬라이스 저장 · 지우기.</td></tr>
   <tr><td>툴바 카메라 연결 토글</td><td>선택 카메라의 연결/해제. 초록이면 연결됨. VMS 가 실행 중이면 카메라 소유권이 VMS 에 있어 비활성이며 툴팁에 사유가 표시됩니다.</td></tr>
-  <tr><td>툴바 SLM Recipe Bot</td><td>AI 챗봇에게 원하는 검사를 말로 설명하면 레시피 구성을 제안하고 [Apply Recipe] 로 작업 공간에 만들어 줍니다. 이 PC 에 로컬 언어 모델 서버와 모델이 준비돼 있어야 쓸 수 있습니다(§5.12).</td></tr>
+  <tr><td>툴바 SLM Recipe Bot</td><td>AI 챗봇에게 원하는 검사를 말로 설명하면 레시피 구성을 제안하고 [Apply Recipe] 로 작업 공간에 만들어 줍니다. 이 PC 에 로컬 언어 모델 서버와 모델이 준비돼 있어야 쓸 수 있습니다(§5.12). 인증 범위 밖 기능입니다(§1.6).</td></tr>
 </table>
 
 <h3 id="vs-recipe">5.3 레시피 · 스텝 · 카메라</h3>
@@ -210,7 +210,9 @@ VMS 사이드 패널 External Tools 의 [Vision Tool Setup] 또는 시작 메뉴
 <h4>Inference Settings — 딥러닝 추론 엔진</h4>
 <figure><img src="../gs/screenshots/v3/vs/dlg_InferenceSettings.png" data-width="420" alt="Inference Engine Settings"><figcaption>Inference Engine Settings — Execution Provider · TensorRT Engine Cache Folder · Enable TensorRT FP16</figcaption></figure>
 <p>ONNX Runtime 의 실행 백엔드(Execution Provider)를 고릅니다. 목록은 Auto · Cpu · Cuda · DirectML · TensorRT 이며, 이 PC 에서 쓸 수 없는 항목에는 "(이 PC 에서 사용 불가)" 가 붙습니다. 그런 항목을 고르면 다른 백엔드(최종적으로 CPU)로 실행된다는 안내가 나오고, GPU 가 없으면 CPU 로 자동 동작합니다. 창 아래 "실제 사용 백엔드" 줄에는 마지막으로 모델을 불러올 때 실제로 쓴 백엔드가 표시됩니다(도구를 한 번 실행한 뒤). TensorRT 캐시 폴더에 엔진을 저장해 두어 두 번째 실행부터 엔진 재빌드를 건너뛰며(칸을 비우고 저장하면 기본 폴더를 씁니다), FP16 은 지원 GPU 에서 속도를 높입니다. 변경은 다음 모델 로드부터 적용됩니다. VMS 운전에도 같은 설정이 쓰이며, VMS 는 시작할 때 읽으므로 바꾼 뒤에는 VMS 를 다시 시작하세요.</p>
+<div class="callout">인증 시험 구성은 CPU 추론입니다(Auto 또는 Cpu). Cuda · DirectML · TensorRT 같은 GPU 추론은 인증 범위 밖입니다(§1.6).</div>
 <h4>SLM Recipe Bot</h4>
+<div class="callout">SLM Recipe Bot 은 인증 범위 밖 기능입니다(§1.6).</div>
 <p>툴바의 말풍선 버튼으로 엽니다. 이 기능은 <strong>이 PC 에 로컬 언어 모델 서버가 실행 중이고, 창의 Model 칸에 적힌 모델이 그 서버에 받아져 있을 때만</strong> 쓸 수 있습니다. 창을 열면 자동으로 연결을 시도하며, Model 칸의 이름을 바꾼 뒤에는 [Connect] 로 다시 연결합니다. 연결할 때 서버가 응답하는지와 그 모델이 서버에 있는지를 확인합니다 — 서버가 없거나 모델이 없으면 상태 줄에 "연결 실패: …" 가 나오고, 모델이 없을 때는 서버에 받아 둔 모델 목록을 함께 알려 줍니다.</p>
 <ol>
   <li>"이 사진에서 구멍 개수를 세는 레시피를 만들어 줘" 처럼 원하는 검사를 입력하고 [Send] 를 누릅니다. 봇은 질문에 글로 설명하지 않고 언제나 <strong>도구 구성 미리보기</strong>(이미 있는 도구를 고치는 요청에는 수정 미리보기)로 답합니다. 파라미터의 뜻을 묻는 용도가 아니며, 그런 설명은 각 칸의 물음표(?)에서 봅니다.</li>

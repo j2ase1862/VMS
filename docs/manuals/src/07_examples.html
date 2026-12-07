@@ -79,7 +79,7 @@
   <li><strong>Detection</strong> 의 Model Path 옆 폴더 버튼을 눌러 ONNX 모델 파일을 지정합니다. D-FINE · YOLO 형식은 자동 판별됩니다.</li>
   <li>Confidence Threshold(기본 0.25)를 조정해 오검출과 미검출의 균형을 잡고, 클래스마다 기준을 달리하려면 Use Per-Class Thresholds 를 켭니다. Detection 은 NG Classes 를 하나도 체크하지 않으면 <strong>1 건 이상 검출하면 OK, 0 건이면 NG</strong> 입니다 — 부품 유무처럼 "있어야 OK" 인 검사에 맞습니다. "결함이 없으면 OK" 인 검사는 설정의 <strong>NG Classes</strong> 에서 결함 클래스를 체크합니다. 체크한 클래스가 한 건이라도 검출되면 NG, 하나도 없으면(0 건 검출 포함) OK 입니다.</li>
   <li>이상 탐지(Anomaly)는 정상 이미지를 기준으로 하는 이상 탐지 모델(ONNX)을 쓰며 Anomaly Threshold 로 판정합니다. 히트맵 오버레이로 이상 부위를 확인합니다.</li>
-  <li>GPU 가 없는 PC 는 CPU 로 동작합니다. 속도가 필요하면 Inference Settings(§5.12)에서 Cuda · DirectML · TensorRT 중 이 PC 에서 쓸 수 있는 것을 고릅니다(쓸 수 없는 항목은 목록에 "(이 PC 에서 사용 불가)" 로 표시됩니다).</li>
+  <li>GPU 가 없는 PC 는 CPU 로 동작합니다. 속도가 필요하면 Inference Settings(§5.12)에서 Cuda · DirectML · TensorRT 중 이 PC 에서 쓸 수 있는 것을 고릅니다(쓸 수 없는 항목은 목록에 "(이 PC 에서 사용 불가)" 로 표시됩니다). GPU 추론은 인증 범위 밖입니다(§1.6).</li>
 </ol>
 
 <h3 id="ex-align">7.8 얼라인 — 설비 · 스테이지 보정량 산출</h3>

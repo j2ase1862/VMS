@@ -10,19 +10,20 @@
   <tr><th>장비</th><th>별도 설치할 것</th><th>비고</th></tr>
   <tr><td>Basler 카메라</td><td>pylon Camera Software Suite (Runtime)</td><td>없으면 카메라 검색은 되지만 연결 · 촬영이 실패합니다</td></tr>
   <tr><td>ADLink IO 보드</td><td>DASK 드라이버 <strong>64비트(x64)</strong></td><td>32비트만 설치된 PC 에서는 보드가 인식되지 않습니다</td></tr>
-  <tr><td>Advantech IO 보드</td><td>DAQNavi</td><td>미설치 시 보드가 연결되지 않습니다(System Log 에 사유)</td></tr>
+  <tr><td>Advantech IO 보드</td><td>DAQNavi</td><td>미설치 시 보드가 연결되지 않습니다(System Log 에 사유). Advantech 보드는 인증 범위 밖입니다(§1.6)</td></tr>
 </table>
 <div class="callout warn"><strong>실제 카메라로 연결되는 제조사는 위 표의 Basler 입니다.</strong> 설정 마법사의 제조사 목록에 있는
 그 밖의 제조사를
 고르면 카메라가 <strong>시뮬레이션 모드</strong>로 동작합니다 — 화면에 보이는 영상은 실제 카메라 영상이 아닙니다.
 VisionSetup 에서 연결할 때 "SDK 미탑재 — 시뮬레이션 모드" 경고 창이 뜹니다.
-카메라 없이 시험할 때는 제조사를 <strong>Virtual</strong> 로 둡니다(경고 창 없이 시뮬레이션 영상으로 동작).</div>
+카메라 없이 시험할 때는 제조사를 <strong>Virtual</strong> 로 둡니다(경고 창 없이 시뮬레이션 영상으로 동작).
+Basler 외 제조사는 인증 범위 밖입니다(§1.6).</div>
 
 <h4>설치 순서 (권장)</h4>
 <ol>
   <li>카메라 · IO 보드를 PC 에 연결하고 제조사 소프트웨어를 설치합니다.</li>
   <li>VMS 설치 파일을 실행합니다 (§2.2).</li>
-  <li>서버 PC 를 따로 두는 구성이면 서버 PC 에 Web 서버를 먼저 설치하고 접속을 확인합니다 (§2.3).</li>
+  <li>서버 PC 를 따로 두는 구성이면 서버 PC 에 Web 서버를 먼저 설치하고 접속을 확인합니다 (§2.3, 인증 범위 밖 구성 — §1.6).</li>
   <li>이 PC 에 라이선스 파일을 설치하는 구성이면, 시스템 설정 마법사(3장)의 마지막 단계에서 지문 코드를 확인해 기본 구성 라이선스를 발급받고 가져옵니다 (§2.5).
       라이선스를 먼저 넣어야 마법사가 이 매뉴얼과 같은 5 단계로 표시됩니다.</li>
   <li>라인 PC 에서 시스템 설정 마법사(3장)를 실행해 카메라 · IO 보드 · Web 주소 · 보안 모드를 저장합니다.</li>
@@ -68,11 +69,13 @@ VMS 를 다시 실행하세요. 마법사는 기본 구성 라이선스가 설�
 <ol>
   <li>시스템 설정 마법사(3장)를 실행해 2 단계 <strong>Application Settings</strong> 로 이동합니다.</li>
   <li><strong>"Web 서버 초기 구성 (이 PC)"</strong> 카드의 <strong>Web Admin 비밀번호</strong> 와 <strong>비밀번호 확인</strong> 에 관리자(admin) 계정 비밀번호를 똑같이 입력하고
-      <strong>[초기 구성 실행 (관리자 권한)]</strong> 을 누릅니다. 비밀번호는 8 자 이상이어야 하며 12 자 이상을 권장합니다. Windows 권한 확인 창(UAC)이 뜨면 승인합니다.</li>
+      <strong>[초기 구성 실행 (관리자 권한)]</strong> 을 누릅니다. 비밀번호는 대문자 · 소문자 · 숫자 · 특수문자 가운데 3 종을 섞으면 8 자 이상, 2 종이면 10 자 이상이어야 합니다.
+      규칙에 맞지 않으면 그 규칙을 알려 주는 창이 뜨고 구성은 진행되지 않습니다. Windows 권한 확인 창(UAC)이 뜨면 승인합니다.</li>
   <li>설정 작성 → 부팅 시 자동 시작 전환 → 서비스 시작 → 응답 확인이 자동으로 진행되고(서비스 등록은 설치 파일이 미리 해 둡니다), "Web 서버 구성 완료" 안내 창이 뜹니다.
       카드에는 <strong>"✔ 초기 구성 완료"</strong> 와 서비스 상태 "서비스 실행 중 (Running)" 이 표시됩니다. 이 구성은 버튼을 누르는 즉시 적용되며 마법사의 [Finish] 를 기다리지 않습니다.</li>
   <li>같은 페이지의 Web Server URL 이 <code>http://localhost:5292</code> 인지 확인하고 마법사를 끝까지 진행해 저장합니다.</li>
-  <li>브라우저에서 <code>http://localhost:5292</code> 에 접속해 로그인 화면이 뜨면 완료입니다. 계정은 <code>admin</code> / 방금 입력한 비밀번호입니다.</li>
+  <li>브라우저에서 <code>http://localhost:5292</code> 에 접속해 로그인 화면이 뜨면 완료입니다. 계정은 <code>admin</code> / 방금 입력한 비밀번호입니다.
+      이 비밀번호는 Web 서버가 처음 시작해 <code>admin</code> 계정을 만든 직후 설정 파일에서 지워지고, 계정에는 되돌릴 수 없는 형태(해시)로만 남습니다. 입력할 때 안전한 곳에 기록해 두세요.</li>
 </ol>
 <ul>
   <li>구성은 끝났는데 서비스가 멈춰 있으면(Stopped) 카드에 <strong>[서비스 시작 (관리자 권한)]</strong> 버튼이 나타납니다.
@@ -83,13 +86,15 @@ VMS 를 다시 실행하세요. 마법사는 기본 구성 라이선스가 설�
 </ul>
 
 <h4>방법 B — 별도 서버 PC 에 설치 (배포 스크립트)</h4>
+<div class="callout">방법 B(별도 서버 PC 구성)는 인증 범위 밖입니다(§1.6). 인증 시험 구성은 방법 A 를 씁니다.</div>
 <p>라인이 여러 대이거나 사무실에서 항상 접속해야 하면 서버 PC 를 따로 둡니다. <strong>Web 서버 배포 패키지</strong>는
 설치 매체에 MSI 와 함께 제공되며(없으면 공급사에 요청), 관리자 PowerShell 에서 다음을 실행합니다.</p>
 <pre><code># 관리자 PowerShell — 압축을 푼 폴더로 이동
 cd &lt;압축 푼 폴더&gt;\deploy
 .\Install-Web-Offline.ps1 -AllowLanAccess</code></pre>
 <p>스크립트가 서비스 등록 · 서명 키 생성 · 초기 관리자 비밀번호 생성 · 설정 파일 권한 제한 · 방화벽 규칙까지
-한 번에 처리하고, 화면에 초기 admin 비밀번호를 표시합니다. 기본값은 설치 폴더 <code>C:\Deploy\BodaVmsWeb</code>,
+한 번에 처리하고, 화면에 초기 admin 비밀번호를 표시합니다. 이 비밀번호는 서버가 처음 시작해 <code>admin</code> 계정을 만든 직후
+설정 파일에서 지워지므로, 표시될 때 기록해 둡니다. 기본값은 설치 폴더 <code>C:\Deploy\BodaVmsWeb</code>,
 데이터 폴더 <code>C:\ProgramData\BODA\VMS</code>, 포트 5292 입니다. 옵션으로 바꿀 수 있습니다.</p>
 <pre><code>.\Install-Web-Offline.ps1 -AllowLanAccess -Port 8080 -InstallPath "D:\BODA Web" -DataDir "D:\BODA Data"</code></pre>
 <div class="callout warn"><strong>다른 PC 에서 접속하는 서버는 반드시 <code>-AllowLanAccess</code> 를 붙여 설치합니다.</strong>
@@ -117,7 +122,7 @@ cd &lt;압축 푼 폴더&gt;\deploy
   <tr><td>라인 PC ↔ 카메라</td><td>3956 / UDP + GVSP 스트림</td><td>양방향</td><td>GigE Vision 검색 · 영상 수신 (점보 프레임 9000 권장)</td></tr>
 </table>
 <ul>
-  <li>별도 서버 PC(방법 B)는 배포 스크립트를 <code>-AllowLanAccess</code> 로 실행했을 때 모든 네트워크 주소에서 응답하고,
+  <li>별도 서버 PC(방법 B, 인증 범위 밖)는 배포 스크립트를 <code>-AllowLanAccess</code> 로 실행했을 때 모든 네트워크 주소에서 응답하고,
       방화벽 인바운드 규칙 <code>BODA VMS Web (5292/TCP)</code> 이 사내망(Domain · Private) 프로필에 만들어집니다.
       옵션 없이 설치하면 그 PC 안에서만 응답하고 규칙도 만들어지지 않습니다(§2.3).</li>
   <li>라인 PC 의 동봉 구성(방법 A)은 설치할 때부터 모든 네트워크 주소(5292)에서 응답하고, 설치 파일이 방화벽 인바운드 규칙

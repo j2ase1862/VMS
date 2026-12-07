@@ -17,9 +17,9 @@ docs/gs/
 
 | 파일 | 생성기 |
 |------|--------|
-| `VMS_사용자매뉴얼_v3.2.docx` (+ 동명 `.pdf` 내보내기본) | `pipeline/parse_manual.py` → `pipeline/gen_user_manual.js` |
+| `VMS_사용자매뉴얼_v3.3.docx` (+ 동명 `.pdf` 내보내기본) | `pipeline/parse_manual.py` → `pipeline/gen_user_manual.js` |
 | `../manuals/BODA-VMS-AI-Tools-Manual.html` (별책 — AI 학습 도구, 인증 범위 외) | 수동 편집 HTML (본편 6장 분리, 2026-09-08). docx 생성기 없음 — 필요 시 브라우저 인쇄로 PDF |
-| `VMS_제품설명서_v1.2.docx` | `pipeline/gen_product_description.js` |
+| `VMS_제품설명서_v1.3.docx` | `pipeline/gen_product_description.js` |
 | `VMS_OSS_라이선스_확인서_v1.0.docx` `VMS_GS_신청서_템플릿_v1.0.docx` `VMS_GS_신청_체크리스트_v1.0.docx` | `pipeline/gen_gs_supporting_docs.js` |
 
 **docx 를 직접 편집하지 말 것** — 재생성 시 유실된다. 매뉴얼 본문은
@@ -30,10 +30,10 @@ docs/gs/
 
 ```powershell
 python docs/manuals/gen_tools_chapter.py     # 6장 도구 레퍼런스 (tools_prose.json + _tool_params.json + 패널 캡처)
-python docs/manuals/gen_appendix.py          # 13장 부록 (파라미터 전체표)
+python docs/manuals/gen_appendix.py          # 11장 부록 (파라미터 전체표 · 기능 대응표 · 문서 정보 · 약어 · 찾아보기)
 python docs/manuals/build_manual.py          # src/*.html 합치기 + 사이드 목차 → docs/manuals/BODA-VMS-User-Manual.html
 python docs/gs/pipeline/parse_manual.py      # HTML → _manual_blocks.json
-node docs/gs/pipeline/gen_user_manual.js     # → docs/gs/VMS_사용자매뉴얼_v3.2.docx
+node docs/gs/pipeline/gen_user_manual.js     # → docs/gs/VMS_사용자매뉴얼_v3.3.docx
 docs/gs/pipeline/docx2pdf_render.ps1 -Docx <docx> -Pdf <pdf> -OutDir <png폴더>   # Word COM → PDF + 페이지 PNG(검수용)
 ```
 
@@ -55,11 +55,12 @@ MLOps 는 `D:\Repo\BODA.VMS.MLOps\docs\manual\screenshots` 재사용, 구성도�
 - **상세 기록은 [`manual_change_history.md`](manual_change_history.md)** — 매뉴얼 검토 기간(2026-09-02~) 동안의
   변경을 화면·문구·스크린샷·대상 절 단위로 풀어 쓴 장부. 아래 표는 요지, 상세는 그 문서 (한꺼번에 반영용)
 
-**반영 완료 기준선: SW v1.48.1 (BODA VMS, 동봉 Web v1.12.0) — 2026-11-02 TTA 11월 요청: PLC 연동 · 라인스캔(롤러 검사) 시험범위 제외 — 확장 옵션 `plc` · `line-scan`, 매뉴얼 v3.1(설정 마법사 5단계 · PLC 절 · Roller 절 삭제, 그림 기본 구성 · v1.48.1 재캡처, docx/PDF 211쪽 · 그림 181장), 제품설명서 v1.1, 상세 §104) · 직전 SW v1.48.0 — 2026-10-30 GS 제출 범위 정리(§103)
+**반영 완료 기준선: SW v1.48.1 (BODA VMS) — 2026-12-07 매뉴얼 v3.3 · 제품설명서 v1.3: 인증 범위 밖 기능 · 장비 표시(§1.6), 데스크톱 로그인 잠금 · 비밀번호 규칙 · local-admin 초기 비밀번호 없음(VMS #650), 작업자 PIN 잠금 · Web 초기 관리자 비밀번호 설정 파일에서 지움(Web 보안 PR), 부록 약어 · 찾아보기, 제품설명서 25051 항목 보강(docx/PDF 234쪽 · 그림 181장, 상세 §107) · 직전 v3.2 · v1.2 — 2026-11-22 제출 매뉴얼 ↔ 구현 전수 대조(§105)**
 (직전 기준선 v1.13.0 의 스크린샷 안내는 이력에서 유지 — 데모 캡처 절차 web_capture_partial.js/seed_demo.js, 운영 DB 무접촉)
 
 | PR | 매뉴얼에 들어갈 내용 | 대상 절 |
 |----|--------------------|--------|
+| #650 · Web 보안 PR(작업자 PIN 잠금 · 초기 관리자 비밀번호 지움) · GS 문서 보강 (v1.48.1 유지) — ✅ **반영 완료**(1 · 2 · 3 · 4 · 5 · 7 · 8 · 9 · 10 · 11장 · 표지 · 제품설명서, 매뉴얼 v3.3 · 234쪽, 2026-12-07 — 코드 PR 머지 전 선반영, 그림 재캡처 남음) | **보안 동작과 인증 범위를 제출 문서에 적었다.** 데스크톱 로그인 5회 연속 실패 → 15분 잠금 · 비밀번호 규칙(3종 8자 / 2종 10자) · local-admin 초기 비밀번호 없음, 작업자 PIN 5회 → 15분 잠금, Web 초기 관리자 비밀번호를 첫 시작 뒤 설정 파일에서 지움. 인증 범위 밖 기능 · 장비 §1.6. 부록 11.6 약어 · 11.7 찾아보기 · 11.5 문서 정보. 제품설명서 1.3 에 용도 · 의존 SW 버전 · 성능 · 표준 · 보안 · 신뢰성 · 유지보수 · 공급자 · 제약사항. 상세 §107 | 1.3 · 1.6 · 2.1 · 2.3 · 3.3 · 4.3 · 4.11 · 4.12 · 5.12 · 8.2 · 8.9 · 8.27 · 9.5 · 10.2 · 10.5 · 11.5~11.7 · 제품설명서 |
 | #634 · #636 · Web #169 제출 매뉴얼 ↔ 구현 전수 대조 (v1.48.1 유지) — ✅ **반영 완료**(전 장 · 제품설명서 · 그림 74장, 매뉴얼 v3.2 · 223쪽, 2026-11-23) | **제출 매뉴얼의 서술을 지금 동작에 맞췄다.** 좁은 불일치는 코드를 매뉴얼에 맞추고 나머지는 본문을 고쳤다. 처음에 남았던 그림 3장(IO 보드 단계 · 설치 구성 선택 · 시퀀스 편집기)도 다시 찍어 반영(2026-11-23). 상세 §105 | 전 장 · 제품설명서 |
 | #609 확장 옵션 PLC 연동 · 라인스캔 · release/1.48.1 (v1.48.1) — ✅ **반영 완료**(3 · 4 · 5 · 10장 · 표지 · 그림, 2026-11-02) | **PLC 연동 · 롤러 검사를 시험범위에서 빼고 제출 매뉴얼 · 제품설명서에서 삭제했다.** 설정 마법사 5단계(3.5 IO 보드 · 3.6 보안 · 3.7 확인), 시퀀스는 IO 보드 기준, 운영체제 Windows 10 IoT Enterprise LTSC 2021 (x64). 상세 §104 | 1 · 2 · 3 · 4 · 5 · 6 · 7 · 9 · 10 · 11장 · 표지 |
 | #601 확장 옵션 · #602 제품명 · #603 매뉴얼 정리 · #604 설치 폴더 · Web #164 (v1.48.0 / Web 1.12.0) — ✅ **반영 완료**(전 장 · 표지 · 그림, 2026-10-30) | **GS 제출 매뉴얼을 기본 구성(확장 옵션 없음)으로 정리하고 제품명을 BODA VMS 로 통일했다.** MLOps · AI 학습 · 3D 카메라 실촬영 · 핸드아이 · 멀티뷰 · 로봇 연동 설명 삭제, 9 · 10장 삭제, 화면 그림을 기본 구성 · v1.48.0 으로 다시 찍음. 상세 §103 | 전 장 · 표지 · §11.5 |

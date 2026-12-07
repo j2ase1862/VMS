@@ -685,9 +685,225 @@
 <h3 id="appx-version">11.5 문서 정보</h3>
 <table class="cols-3-6">
   <tr><th>항목</th><th>값</th></tr>
-  <tr><td>문서 버전</td><td>3.2 (2026-11-22)</td></tr>
+  <tr><td>문서 이름</td><td>BODA VMS 사용자 매뉴얼</td></tr>
+  <tr><td>문서 버전</td><td>3.3 (2026-12-07)</td></tr>
   <tr><td>대상 소프트웨어</td><td>BODA VMS v1.48.1 (VMS · VMS.AppSetup · VMS.VisionSetup · 생산 관리 웹)</td></tr>
   <tr><td>구성</td><td>VMS · VMS.VisionSetup · VMS.AppSetup (검사 런타임) / BODA.VMS.Web (생산 관리)</td></tr>
-  <tr><td>발행</td><td>BODA Vision AI</td></tr>
+  <tr><td>발행</td><td>주식회사 바심 (VASIM Co., Ltd.)</td></tr>
+  <tr><td>주소 · 연락처</td><td>경기도 수원시 권선구 산업로156번길 142-10, 비동 418·419호 · TEL 031-421-9063 · gdkim@vasim.co.kr</td></tr>
+  <tr><td>제공 형태</td><td>전자 문서(PDF). A4 용지에 인쇄해 쓸 수 있게 만들었습니다. 인쇄본이 필요하면 공급자에게 요청합니다.</td></tr>
+  <tr><td>문서 이력</td><td>3.0 (2026-09-17) 전면 개편 · 3.1 (2026-11-02) 인증 시험 범위 기준 정리 · 3.2 (2026-11-22) 제품 동작과 대조해 본문 정리 · 3.3 (2026-12-07) 인증 범위 밖 기능 · 장비 표시(§1.6), 로그인 잠금 · 비밀번호 규칙, 약어 · 찾아보기 추가</td></tr>
+</table>
+<h3 id="appx-abbr">11.6 약어</h3>
+<p>이 매뉴얼에 나오는 약어와 영문 머리글자입니다.</p>
+<table class="cols-2-4-4">
+  <tr><th>약어</th><th>원어</th><th>뜻</th></tr>
+  <tr><td>API</td><td>Application Programming Interface</td><td>프로그램 사이의 연동 규약</td></tr>
+  <tr><td>AVX2</td><td>Advanced Vector Extensions 2</td><td>CPU 벡터 연산 명령어. VMS 에 필수(§1.3)</td></tr>
+  <tr><td>CLAHE</td><td>Contrast Limited Adaptive Histogram Equalization</td><td>영역별 대비 보정</td></tr>
+  <tr><td>Cp / Cpk</td><td>Process Capability Index</td><td>공정 능력 지수</td></tr>
+  <tr><td>CPU</td><td>Central Processing Unit</td><td>중앙 처리 장치</td></tr>
+  <tr><td>CSV</td><td>Comma-Separated Values</td><td>쉼표로 구분한 텍스트 파일 형식</td></tr>
+  <tr><td>Cuda</td><td>Compute Unified Device Architecture</td><td>GPU 연산 방식. GPU 추론은 인증 범위 밖(§1.6)</td></tr>
+  <tr><td>DAQNavi</td><td>—</td><td>Advantech IO 보드 드라이버. Advantech 보드는 인증 범위 밖(§1.6)</td></tr>
+  <tr><td>DASK</td><td>Data Acquisition Software Kit</td><td>ADLink IO 보드 드라이버(PCIS-DASK)</td></tr>
+  <tr><td>DB</td><td>Database</td><td>데이터베이스</td></tr>
+  <tr><td>FMA</td><td>Fused Multiply-Add</td><td>곱셈과 덧셈을 한 번에 하는 CPU 명령어. VMS 에 필수(§1.3)</td></tr>
+  <tr><td>GigE</td><td>Gigabit Ethernet</td><td>1Gbps 이더넷. 카메라 연결 규격 GigE Vision</td></tr>
+  <tr><td>GPU</td><td>Graphics Processing Unit</td><td>그래픽 처리 장치</td></tr>
+  <tr><td>GS1</td><td>—</td><td>국제 상품 식별 코드 표준과 그 데이터 규격</td></tr>
+  <tr><td>HSV</td><td>Hue · Saturation · Value</td><td>색상 · 채도 · 명도 색 공간</td></tr>
+  <tr><td>HTTP / HTTPS</td><td>HyperText Transfer Protocol (Secure)</td><td>웹 통신 규약 / 암호화된 웹 통신</td></tr>
+  <tr><td>ID</td><td>Identifier</td><td>식별자, 계정 이름</td></tr>
+  <tr><td>IO</td><td>Input / Output</td><td>디지털 입출력</td></tr>
+  <tr><td>IP</td><td>Internet Protocol</td><td>네트워크 주소 체계</td></tr>
+  <tr><td>JSON</td><td>JavaScript Object Notation</td><td>설정 · 데이터 파일 형식</td></tr>
+  <tr><td>KPI</td><td>Key Performance Indicator</td><td>핵심 성과 지표</td></tr>
+  <tr><td>Lab</td><td>CIE L*a*b*</td><td>밝기 · 적녹 · 황청 축의 색 공간</td></tr>
+  <tr><td>LTSC</td><td>Long-Term Servicing Channel</td><td>Windows 장기 서비스 채널</td></tr>
+  <tr><td>MSI</td><td>Windows Installer 패키지</td><td>Windows 설치 파일 형식</td></tr>
+  <tr><td>MTBF</td><td>Mean Time Between Failures</td><td>평균 고장 간격</td></tr>
+  <tr><td>MTTR</td><td>Mean Time To Repair</td><td>평균 수리 시간</td></tr>
+  <tr><td>NCC</td><td>Normalized Cross-Correlation</td><td>정규화 상관 템플릿 매칭</td></tr>
+  <tr><td>NG / OK</td><td>No Good / OK</td><td>불량 / 양품 판정</td></tr>
+  <tr><td>OCR</td><td>Optical Character Recognition</td><td>광학 문자 인식</td></tr>
+  <tr><td>OCV</td><td>Optical Character Verification</td><td>광학 문자 검증</td></tr>
+  <tr><td>OEE</td><td>Overall Equipment Effectiveness</td><td>설비 종합 효율</td></tr>
+  <tr><td>ONNX</td><td>Open Neural Network Exchange</td><td>딥러닝 모델 교환 파일 형식</td></tr>
+  <tr><td>PC</td><td>Personal Computer</td><td>개인용 컴퓨터. 라인 PC · 서버 PC</td></tr>
+  <tr><td>PCI</td><td>Peripheral Component Interconnect</td><td>PC 확장 슬롯 규격</td></tr>
+  <tr><td>PDF</td><td>Portable Document Format</td><td>문서 파일 형식</td></tr>
+  <tr><td>PDF417</td><td>—</td><td>2D 적층형 바코드 규격</td></tr>
+  <tr><td>PIN</td><td>Personal Identification Number</td><td>작업자 숫자 비밀번호(4~8 자리)</td></tr>
+  <tr><td>PROC</td><td>Processing time</td><td>검사 1 건 처리 시간(ms)</td></tr>
+  <tr><td>QR</td><td>Quick Response code</td><td>2D 매트릭스 코드</td></tr>
+  <tr><td>RF-DETR</td><td>— (DETR = DEtection TRansformer)</td><td>트랜스포머 기반 검출 · 분할 모델 구조</td></tr>
+  <tr><td>ROI</td><td>Region of Interest</td><td>검사 관심 영역</td></tr>
+  <tr><td>S/N</td><td>Serial Number</td><td>제품 일련번호</td></tr>
+  <tr><td>SDK</td><td>Software Development Kit</td><td>소프트웨어 개발 도구</td></tr>
+  <tr><td>SHA-256</td><td>Secure Hash Algorithm 256-bit</td><td>파일 무결성 검증 해시</td></tr>
+  <tr><td>SLM</td><td>Small Language Model</td><td>소형 언어 모델. SLM Recipe Bot 은 인증 범위 밖(§1.6)</td></tr>
+  <tr><td>SPC</td><td>Statistical Process Control</td><td>통계적 공정 관리</td></tr>
+  <tr><td>SSO</td><td>Single Sign-On</td><td>통합 로그인 — VMS 로그인을 Web 계정으로 확인(§3.3)</td></tr>
+  <tr><td>SW</td><td>Software</td><td>소프트웨어</td></tr>
+  <tr><td>TACT TIME</td><td>Tact time</td><td>연속 검사 사이클 간격(초)</td></tr>
+  <tr><td>TCP / UDP</td><td>Transmission Control / User Datagram Protocol</td><td>네트워크 전송 규약</td></tr>
+  <tr><td>TensorRT</td><td>—</td><td>GPU 추론 가속 엔진. GPU 추론은 인증 범위 밖(§1.6)</td></tr>
+  <tr><td>UAC</td><td>User Account Control</td><td>Windows 권한 확인 창</td></tr>
+  <tr><td>UI</td><td>User Interface</td><td>사용자 화면</td></tr>
+  <tr><td>URL</td><td>Uniform Resource Locator</td><td>웹 주소</td></tr>
+  <tr><td>.vpc</td><td>—</td><td>VMS 3D 점군 저장 파일(제품 고유 형식)</td></tr>
+  <tr><td>WO</td><td>Work Order</td><td>작업지시</td></tr>
+  <tr><td>ZIP</td><td>—</td><td>압축 파일 형식</td></tr>
+</table>
+<h3 id="appx-index">11.7 찾아보기</h3>
+<p>용어와 화면 이름을 가나다 · 알파벳 순으로 모았습니다. 오른쪽은 설명이 있는 절 번호입니다.</p>
+<table class="cols-1-5-3">
+  <tr><th>구분</th><th>용어</th><th>절</th></tr>
+  <tr><td>숫자 · 기호</td><td>3D Geometry</td><td>§6.10</td></tr>
+  <tr><td></td><td>3D 검사</td><td>§6.9 · §6.10 · §7.9</td></tr>
+  <tr><td>ㄱ</td><td>감사 로그</td><td>§4.11 · §8.23</td></tr>
+  <tr><td></td><td>계정과 권한</td><td>§4.12</td></tr>
+  <tr><td></td><td>관리자 도구</td><td>§4.11</td></tr>
+  <tr><td></td><td>교대 리포트</td><td>§8.14</td></tr>
+  <tr><td></td><td>교대 마스터</td><td>§8.21</td></tr>
+  <tr><td></td><td>권장 사양</td><td>§1.3</td></tr>
+  <tr><td></td><td>기하 계산</td><td>§6.6</td></tr>
+  <tr><td>ㄴ</td><td>네트워크 · 방화벽</td><td>§2.4 · §10.5</td></tr>
+  <tr><td></td><td>노드 (시퀀스)</td><td>§5.10</td></tr>
+  <tr><td>ㄷ</td><td>단독 모드</td><td>§3.3 · §4.9</td></tr>
+  <tr><td></td><td>단축키</td><td>§11.1</td></tr>
+  <tr><td></td><td>대시보드</td><td>§8.3</td></tr>
+  <tr><td></td><td>데이터 보존</td><td>§4.11 · §9.2</td></tr>
+  <tr><td></td><td>도구 배치 · 연결</td><td>§5.5</td></tr>
+  <tr><td></td><td>딥러닝 추론</td><td>§5.12 · §6.11 · §7.7</td></tr>
+  <tr><td>ㄹ</td><td>라이선스</td><td>§2.5 · §3.6 · §8.24 · §9.4</td></tr>
+  <tr><td></td><td>라인 번호 (Client Index)</td><td>§1.4 · §3.3 · §8.27</td></tr>
+  <tr><td></td><td>레시피</td><td>§1.4 · §4.6 · §5.3</td></tr>
+  <tr><td></td><td>레시피 파라미터 (검사 기준값)</td><td>§5.7 · §8.10</td></tr>
+  <tr><td></td><td>로그 · 데이터 위치</td><td>§9.6</td></tr>
+  <tr><td></td><td>로그인</td><td>§4.3 · §8.1</td></tr>
+  <tr><td></td><td>로그인 잠금 (연속 실패)</td><td>§4.3 · §4.12 · §8.1 · §8.9</td></tr>
+  <tr><td>ㅁ</td><td>문제 보고</td><td>§9.7</td></tr>
+  <tr><td></td><td>문제점 및 조치</td><td>10 장</td></tr>
+  <tr><td>ㅂ</td><td>배치 테스트</td><td>§5.11</td></tr>
+  <tr><td></td><td>백업 · 복원</td><td>§4.11 · §9.1</td></tr>
+  <tr><td></td><td>보안 모드 (Production / Development)</td><td>§3.6 · §2.4</td></tr>
+  <tr><td></td><td>불량 코드</td><td>§8.13</td></tr>
+  <tr><td></td><td>불량률 예측</td><td>§8.20</td></tr>
+  <tr><td></td><td>비밀번호 규칙</td><td>§3.3 · §4.11 · §4.12 · §8.1</td></tr>
+  <tr><td></td><td>비밀번호 변경</td><td>§8.1</td></tr>
+  <tr><td></td><td>비전 클라이언트 (라인)</td><td>§8.16</td></tr>
+  <tr><td>ㅅ</td><td>사용자 승인</td><td>§8.22</td></tr>
+  <tr><td></td><td>사이드 패널</td><td>§4.6</td></tr>
+  <tr><td></td><td>상태바</td><td>§4.7</td></tr>
+  <tr><td></td><td>생산 이력</td><td>§4.10 · §8.6</td></tr>
+  <tr><td></td><td>설비 신뢰성 (MTBF / MTTR)</td><td>§8.18</td></tr>
+  <tr><td></td><td>설정 마법사</td><td>3 장</td></tr>
+  <tr><td></td><td>설치</td><td>§2.1 · §2.2</td></tr>
+  <tr><td></td><td>수동 검사</td><td>§4.5</td></tr>
+  <tr><td></td><td>스텝</td><td>§1.4 · §5.3</td></tr>
+  <tr><td></td><td>시스템 설정 (웹)</td><td>§8.25</td></tr>
+  <tr><td></td><td>시퀀스 편집기</td><td>§5.10</td></tr>
+  <tr><td>ㅇ</td><td>안돈 보드</td><td>§8.4</td></tr>
+  <tr><td></td><td>알람</td><td>§8.5</td></tr>
+  <tr><td></td><td>약어</td><td>§11.6</td></tr>
+  <tr><td></td><td>얼라인</td><td>§6.4 · §7.8</td></tr>
+  <tr><td></td><td>업그레이드 · 제거</td><td>§2.6</td></tr>
+  <tr><td></td><td>업데이트 (인앱)</td><td>§2.6 · §4.6</td></tr>
+  <tr><td></td><td>예방 보전</td><td>§8.19</td></tr>
+  <tr><td></td><td>예제 템플릿 갤러리</td><td>§5.8</td></tr>
+  <tr><td></td><td>운영 흐름</td><td>§1.2 · §4.3</td></tr>
+  <tr><td></td><td>이미지 가져오기</td><td>§5.4</td></tr>
+  <tr><td></td><td>이미지 저장</td><td>§4.6</td></tr>
+  <tr><td></td><td>인증 범위 밖 기능 · 장비</td><td>§1.6</td></tr>
+  <tr><td>ㅈ</td><td>자동 백업</td><td>§4.11 · §9.1</td></tr>
+  <tr><td></td><td>작업 절차</td><td>§4.8</td></tr>
+  <tr><td></td><td>작업자</td><td>§1.4 · §4.3 · §8.9</td></tr>
+  <tr><td></td><td>작업지시</td><td>§1.4 · §4.3 · §8.7</td></tr>
+  <tr><td></td><td>점군 (.vpc)</td><td>§6.9 · §6.10 · §7.9</td></tr>
+  <tr><td></td><td>제품 (기준 정보)</td><td>§8.8</td></tr>
+  <tr><td></td><td>좌석 (라이선스)</td><td>§2.5 · §9.4</td></tr>
+  <tr><td></td><td>지원 패키지</td><td>§4.11 · §9.7</td></tr>
+  <tr><td>ㅊ</td><td>추적 정보 (Ctx)</td><td>§4.3</td></tr>
+  <tr><td>ㅋ</td><td>카메라 교체 · IP 변경</td><td>§9.3</td></tr>
+  <tr><td></td><td>카메라 설정</td><td>§3.4 · §4.5 · §5.3</td></tr>
+  <tr><td></td><td>카메라 캘리브레이션</td><td>§5.9</td></tr>
+  <tr><td></td><td>키오스크</td><td>§8.9</td></tr>
+  <tr><td>ㅍ</td><td>파레토 분석</td><td>§8.11</td></tr>
+  <tr><td></td><td>판정 규칙</td><td>§5.6</td></tr>
+  <tr><td>ㅎ</td><td>핵심 용어</td><td>§1.4</td></tr>
+  <tr><td></td><td>화면 구성 (VisionSetup)</td><td>§5.1</td></tr>
+  <tr><td></td><td>화면 구성 (VMS)</td><td>§4.2</td></tr>
+  <tr><td></td><td>회원가입</td><td>§8.1</td></tr>
+  <tr><td>A</td><td>Anomaly</td><td>§6.11</td></tr>
+  <tr><td></td><td>Audit Log Viewer</td><td>§4.11</td></tr>
+  <tr><td></td><td>Auto Backup Settings</td><td>§4.11</td></tr>
+  <tr><td></td><td>AUTO RUN / STOP</td><td>§4.3</td></tr>
+  <tr><td>B</td><td>Backup / Restore</td><td>§4.11</td></tr>
+  <tr><td></td><td>Blob</td><td>§6.5 · §7.1</td></tr>
+  <tr><td></td><td>Blur</td><td>§6.1</td></tr>
+  <tr><td>C</td><td>Calibration</td><td>§5.9 · §6.14</td></tr>
+  <tr><td></td><td>Caliper</td><td>§6.6 · §7.2</td></tr>
+  <tr><td></td><td>Camera Manager</td><td>§5.12</td></tr>
+  <tr><td></td><td>Circle Fit</td><td>§6.6</td></tr>
+  <tr><td></td><td>Classify</td><td>§6.11</td></tr>
+  <tr><td></td><td>Code Reader</td><td>§6.8 · §7.5</td></tr>
+  <tr><td></td><td>Color Extract</td><td>§6.13 · §7.4</td></tr>
+  <tr><td></td><td>Color Match</td><td>§6.13</td></tr>
+  <tr><td>D</td><td>Detection</td><td>§6.11</td></tr>
+  <tr><td>E</td><td>Edge Detection</td><td>§6.2</td></tr>
+  <tr><td></td><td>Ensemble</td><td>§6.12</td></tr>
+  <tr><td>F</td><td>Feature Match</td><td>§6.3 · §7.3</td></tr>
+  <tr><td></td><td>Fixture</td><td>§1.4 · §7.3</td></tr>
+  <tr><td>G</td><td>Geometry</td><td>§6.6</td></tr>
+  <tr><td></td><td>Grayscale</td><td>§6.2</td></tr>
+  <tr><td>H</td><td>Health Check</td><td>§4.11</td></tr>
+  <tr><td></td><td>Height Slicer</td><td>§6.10</td></tr>
+  <tr><td></td><td>Histogram</td><td>§6.2</td></tr>
+  <tr><td>I</td><td>Image Enhance</td><td>§6.1</td></tr>
+  <tr><td></td><td>Image Rectify</td><td>§6.14</td></tr>
+  <tr><td></td><td>Image Saving</td><td>§4.6</td></tr>
+  <tr><td></td><td>Inference Settings</td><td>§5.12</td></tr>
+  <tr><td>K</td><td>KPI 스트립</td><td>§4.4</td></tr>
+  <tr><td>L</td><td>Line Fit</td><td>§6.6</td></tr>
+  <tr><td></td><td>local-admin (비상 계정)</td><td>§3.3 · §4.12</td></tr>
+  <tr><td></td><td>Lot</td><td>§1.4 · §8.7</td></tr>
+  <tr><td>M</td><td>Match Align</td><td>§6.4</td></tr>
+  <tr><td></td><td>Morphology</td><td>§6.1</td></tr>
+  <tr><td></td><td>Multi-Step Align</td><td>§6.4</td></tr>
+  <tr><td>O</td><td>OCR</td><td>§6.7 · §7.6</td></tr>
+  <tr><td></td><td>OCV</td><td>§6.7 · §7.6</td></tr>
+  <tr><td></td><td>OEE</td><td>§8.17</td></tr>
+  <tr><td>P</td><td>PDF 리포트</td><td>§8.15</td></tr>
+  <tr><td></td><td>Photometric Stereo</td><td>§6.15</td></tr>
+  <tr><td></td><td>PIN (작업자)</td><td>§4.3 · §8.9</td></tr>
+  <tr><td></td><td>Plane Fit</td><td>§6.10</td></tr>
+  <tr><td></td><td>PointCloud Cluster</td><td>§6.9</td></tr>
+  <tr><td></td><td>PointCloud Deviation</td><td>§6.10</td></tr>
+  <tr><td></td><td>PointCloud Filter</td><td>§6.9</td></tr>
+  <tr><td></td><td>PointCloud Line Fit</td><td>§6.10</td></tr>
+  <tr><td></td><td>PointCloud Mask Crop</td><td>§6.9</td></tr>
+  <tr><td></td><td>PointCloud Registration</td><td>§6.9</td></tr>
+  <tr><td></td><td>Polar Unwrap</td><td>§6.1</td></tr>
+  <tr><td>R</td><td>Recent Inspections</td><td>§4.6</td></tr>
+  <tr><td></td><td>Recipe Manager</td><td>§5.3</td></tr>
+  <tr><td></td><td>Result</td><td>§5.6 · §6.12</td></tr>
+  <tr><td></td><td>Retention Settings</td><td>§4.11</td></tr>
+  <tr><td></td><td>RF-DETR-seg</td><td>§6.11</td></tr>
+  <tr><td></td><td>ROI</td><td>§1.4 · §5.5</td></tr>
+  <tr><td>S</td><td>Segmentation</td><td>§6.11</td></tr>
+  <tr><td></td><td>Shape Match</td><td>§6.3</td></tr>
+  <tr><td></td><td>SLM Recipe Bot</td><td>§5.12</td></tr>
+  <tr><td></td><td>SPC 관리도</td><td>§8.12</td></tr>
+  <tr><td></td><td>Statistics</td><td>§4.6</td></tr>
+  <tr><td></td><td>Support Package</td><td>§4.11 · §9.7</td></tr>
+  <tr><td></td><td>System Log</td><td>§4.7</td></tr>
+  <tr><td>T</td><td>Threshold</td><td>§6.2</td></tr>
+  <tr><td>U</td><td>Updates</td><td>§4.6</td></tr>
+  <tr><td></td><td>User Management</td><td>§4.11</td></tr>
+  <tr><td>W</td><td>Web Parameters</td><td>§4.6</td></tr>
+  <tr><td></td><td>Web SSO</td><td>§3.3 · §4.12</td></tr>
+  <tr><td></td><td>Web 서버 설치</td><td>§2.3</td></tr>
 </table>
 </section>

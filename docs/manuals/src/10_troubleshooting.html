@@ -26,7 +26,11 @@
   <tr><td>[AUTO RUN] 이 켜지지 않음</td>
       <td>① 카메라 연결(CAM n/m) ② 작업자 로그인(Operator 칩에 이름) ③ 작업지시 선택(WO 칩) ④ 작업지시 상태가 Planned 또는 InProgress 인지 — 완료된 작업지시로는 시작할 수 없습니다. ⑤ 시스템 사용자로 로그인했다면 그 계정에 시작/정지 권한이 있는지(§4.12).</td></tr>
   <tr><td>작업자 로그인 실패</td>
-      <td>로그인 창에 남는 실패 문구로 원인을 가릅니다. "사번 또는 PIN이 올바르지 않습니다." 면 Web 작업자 마스터의 사번 · PIN · 사용 여부를 확인합니다. "Web 서버가 이 PC 의 키를 거부했습니다. 설정 마법사 고급 설정의 [Web Client API Key] 를 확인하세요." 면 그 칸의 키가 서버와 다른 것입니다(⚙). 첫 문구 뒤에 "(이 PC 에 Web Client API Key 가 설정돼 있지 않습니다 …)" 가 붙어 있으면 서버가 키를 요구하는지도 함께 확인합니다(⚙). 1 분에 5 회 넘게 실패하면 잠시 막힙니다.</td></tr>
+      <td>로그인 창에 남는 실패 문구로 원인을 가릅니다. "사번 또는 PIN이 올바르지 않습니다." 면 Web 작업자 마스터의 사번 · PIN · 사용 여부를 확인합니다. "Web 서버가 이 PC 의 키를 거부했습니다. 설정 마법사 고급 설정의 [Web Client API Key] 를 확인하세요." 면 그 칸의 키가 서버와 다른 것입니다(⚙). 첫 문구 뒤에 "(이 PC 에 Web Client API Key 가 설정돼 있지 않습니다 …)" 가 붙어 있으면 서버가 키를 요구하는지도 함께 확인합니다(⚙). 1 분에 5 회 넘게 실패하면 잠시 막힙니다.
+      "PIN 을 여러 번 연속 틀려 이 작업자 계정이 잠겼습니다. …" 면 같은 사번으로 PIN 을 5 번 연속 틀린 것입니다 — 안내된 시간(15 분 이내)이 지나면 다시 로그인하거나, 관리자가 Web 작업자 마스터에서 PIN 을 새로 정하면 바로 풀립니다(§8.9).</td></tr>
+  <tr><td>시스템 사용자 로그인이 안 됨 (VMS 로그인 창)</td>
+      <td>"비밀번호를 5번 연속 틀려 이 계정이 잠겼습니다. N분 뒤 다시 시도하세요." 면 그 시간이 지난 뒤 다시 로그인하거나, 다른 Admin 계정으로 User Management 에서 비밀번호를 새로 정해 풀어 줍니다(§4.11 · §4.12).
+      <code>local-admin</code> 으로 로그인할 때 "비상 계정 local-admin 의 비밀번호가 아직 정해지지 않았습니다. …" 가 뜨면 설정 마법사 2 단계의 Local Fallback Admin 비밀번호 칸에서 비밀번호를 정한 뒤 로그인합니다(§3.3). 설정 마법사에서 정하면 그 계정의 잠금도 풀립니다.</td></tr>
   <tr><td>검사는 되는데 작업지시 수량이 올라가지 않음</td>
       <td>① 상태바가 "Running — 경고: Web 미연동" 이면 결과가 서버에 집계되지 않는 상태입니다. ② 사용 중인 레시피가 Web 에 등록된 레시피인지, 혼합 레시피 작업지시라면 그 작업지시에 등록된 레시피인지 확인합니다. ③ 작업지시가 완료/마감 상태가 아닌지, 다른 라인에 배정되지 않았는지 봅니다 — System Log 에 "다른 라인에 배정되어 있습니다" 경고가 남습니다. ④ Lot 수량만 안 오르면 선택한 Lot 이 그 작업지시 소속인지 확인합니다.</td></tr>
   <tr><td>Web 에서 만든 레시피가 VMS 에 안 보임</td>
@@ -89,7 +93,8 @@
   <tr><td>업데이트한 뒤 Web 에 접속되지 않음</td>
       <td>설정 마법사 2 단계 카드가 Running 인지 보고, 멈춰 있으면 [서비스 시작]. <code>update-bootstrap.log</code> 에 "web health check OK" 가 있으면 정상, "FAILED" 면 그 사유를 설치 담당자에게 전달합니다. "msi kept for recovery" 경로의 설치 파일을 한 번 더 실행하면 복구됩니다.</td></tr>
   <tr><td>Web 로그인이 안 됨 (admin)</td>
-      <td>승인 대기 · 잘못된 비밀번호 · 없는 계정을 구분하지 않습니다. 5 회 실패 시 15 분 잠깁니다. 비밀번호를 잊었으면 서버의 <code>appsettings.Production.json</code>(동봉 서버는 <code>{VMS 설치 폴더}\Web\</code>, 그 밖에는 Web 설치 폴더) <code>Initial</code> 항목에 새 비밀번호 <code>AdminPassword</code>(8 자 이상)와 <code>ForceAdminPasswordReset</code> 값 <code>true</code> 를 넣고 Web 서비스를 다시 시작합니다. 새 비밀번호로 로그인되면 <strong>ForceAdminPasswordReset 을 지웁니다</strong> — 남겨 두면 서비스를 시작할 때마다 그 비밀번호로 되돌아갑니다. 배포 패키지로 설치한 서버(§2.3 방법 B)는 패키지의 <code>Reset-AdminPassword.ps1</code> 이 이 과정을 대신합니다.</td></tr>
+      <td>승인 대기 · 잘못된 비밀번호 · 없는 계정을 구분하지 않습니다. 5 회 실패 시 15 분 잠깁니다. 비밀번호를 잊었으면 서버의 <code>appsettings.Production.json</code>(동봉 서버는 <code>{VMS 설치 폴더}\Web\</code>, 그 밖에는 Web 설치 폴더) <code>Initial</code> 항목에 새 비밀번호 <code>AdminPassword</code>(8 자 이상)와 <code>ForceAdminPasswordReset</code> 값 <code>true</code> 를 넣고 Web 서비스를 다시 시작합니다.
+      서버는 새 비밀번호를 <code>admin</code> 계정에 적용한 직후 이 두 값을 설정 파일에서 스스로 지우므로, 새 비밀번호는 따로 기록해 두고 그 비밀번호로 로그인되는지 확인합니다. 배포 패키지로 설치한 서버(§2.3 방법 B)는 패키지의 <code>Reset-AdminPassword.ps1</code> 이 이 과정을 대신합니다.</td></tr>
   <tr><td>안돈 보드를 열면 로그인 화면이 뜸</td>
       <td>메뉴에서 열면 로그인이 이어집니다. 즐겨찾기 · 주소 직접 입력으로 들어오면 로그인 후 안돈 보드로 복귀합니다. 상시 표시 PC 는 "로그인 유지" 를 켭니다.</td></tr>
   <tr><td>화면이 예전 모양이거나 배지가 안 보임</td>

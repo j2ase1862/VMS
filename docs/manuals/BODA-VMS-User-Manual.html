@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>BODA VMS 사용자 매뉴얼 v3.2</title>
+<title>BODA VMS 사용자 매뉴얼 v3.3</title>
 <style>
   :root { --bg:#0e0f12; --panel:#1a1b1f; --card:#25272d; --border:#3a3d44; --text:#e8e9ec; --muted:#9b9ea4;
           --accent:#14b8a6; --primary:#3d7de8; --warn:#f59e0b; --danger:#e53935; --ok:#10b981; --code-bg:#0a0a0a; }
@@ -56,6 +56,7 @@
 <li><a href="#overview-spec">권장 사양과 지원 장비</a></li>
 <li><a href="#overview-terms">핵심 용어</a></li>
 <li><a href="#overview-doc">이 매뉴얼 읽는 법</a></li>
+<li><a href="#overview-scope">인증 범위 밖 기능 · 장비</a></li>
 </ol></li>
 <li><a href="#2-설치">설치</a><ol>
 <li><a href="#install-prep">설치 전 준비</a></li>
@@ -183,12 +184,14 @@
 <li><a href="#appx-results">검사 결과 값 이름</a></li>
 <li><a href="#appx-funcmap">기능 목록 — 설명 위치</a></li>
 <li><a href="#appx-version">문서 정보</a></li>
+<li><a href="#appx-abbr">약어</a></li>
+<li><a href="#appx-index">찾아보기</a></li>
 </ol></li>
 </ol></nav>
 <main>
 <div class="header-strip">
   <h1>BODA VMS 사용자 매뉴얼</h1>
-  <div class="sub">버전 3.2 · 2026-11-22 · BODA VMS v1.48.1 — 시스템 구성 → 설치 → 프로그램별 조작 → 검사 설정 → 웹 관리 → 유지보수</div>
+  <div class="sub">버전 3.3 · 2026-12-07 · BODA VMS v1.48.1 — 시스템 구성 → 설치 → 프로그램별 조작 → 검사 설정 → 웹 관리 → 유지보수</div>
 </div>
 <section id="overview">
 <h2 id="1-시스템-개요">1. 시스템 개요</h2>
@@ -226,7 +229,7 @@
 <p>브라우저(Chrome)로 접속하는 웹 프로그램입니다. 작업지시 · Lot · 작업자 · 제품 · 불량 코드 같은
 기준 정보를 관리하고, 라인에서 올라온 검사 결과로 생산 이력 · 알람 · 파레토 · SPC · OEE · 보고서를
 만듭니다. VMS 설치 파일에 동봉되어 있어 라인 PC 와 같은 PC 에 Windows 서비스로 켤 수도 있고,
-별도 서버 PC 에 설치해 라인 여러 대(최대 100 대)를 붙일 수도 있습니다.
+별도 서버 PC 에 설치해 라인 여러 대(최대 100 대)를 붙일 수도 있습니다(별도 서버 PC 구성은 인증 범위 밖, §1.6).
 Web 서버 없이 검사만 하는 <strong>단독 모드</strong>도 지원합니다(§4.9).</p>
 
 <h3 id="overview-flow">1.2 운영 흐름 한눈에</h3>
@@ -248,14 +251,20 @@ Web 서버 없이 검사만 하는 <strong>단독 모드</strong>도 지원합�
 <table class="cols-2-7">
   <tr><th>항목</th><th>내용</th></tr>
   <tr><td>운영체제</td><td>Windows 10 IoT Enterprise LTSC 2021 (x64). 라인 PC · 서버 PC 공통</td></tr>
-  <tr><td>CPU / 메모리</td><td>AVX2 지원 CPU 필수(비전 연산 가속). 메모리 16GB 이상 권장. 딥러닝 도구를 쓰는 라인은
-      NVIDIA GPU 가 있으면 추론이 빨라지지만, 없어도 CPU 로 자동 동작합니다</td></tr>
-  <tr><td>디스크</td><td>설치 약 1.5GB + 검사 이미지 저장 공간(보존 기간 × 일 생산량에 따라 산정)</td></tr>
-  <tr><td>런타임</td><td>.NET 8 · Visual C++ 런타임은 설치 파일에 동봉되어 별도 설치가 필요 없습니다</td></tr>
-  <tr><td>카메라</td><td>GigE Vision 2D(Area Scan). 실제 카메라로 연결되는 제조사와 별도로 설치할 소프트웨어는 §2.1 참고.
+  <tr><td>CPU / 메모리</td><td>AVX2 · FMA 명령어를 지원하는 x64 CPU 필수(Intel 4세대 Core 이후 · AMD Zen 이후, 비전 연산 가속).
+      AVX2 · FMA 를 지원하지 않는 CPU 에서는 동작을 보장하지 않습니다. 메모리 16GB 이상 권장.
+      딥러닝 도구는 CPU 로 추론합니다(GPU 추론은 인증 범위 밖, §1.6)</td></tr>
+  <tr><td>디스크</td><td>설치 공간 907MB(Web 서버 포함 설치, 처음 실행 전 기준) + 검사 이미지 저장 공간(보존 일수 × 일 생산량 × 장당 크기로 산정).
+      프로그램이 쓰는 드라이브의 여유 공간이 1GB 아래로 내려가면 Health Check 가 경고합니다(§4.11)</td></tr>
+  <tr><td>런타임</td><td>.NET 8 런타임(8.0.32) · Visual C++ 런타임(14.51.36247.0)이 설치 파일에 동봉되어 별도 설치가 필요 없습니다</td></tr>
+  <tr><td>카메라</td><td>GigE Vision 2D(Area Scan). 인증 시험 구성 카메라는 Basler acA2440-20gc(카메라 소프트웨어 pylon 26.07.2)입니다.
+      실제 카메라로 연결되는 제조사와 별도로 설치할 소프트웨어는 §2.1 참고.
       카메라 없이 저장 이미지 · 저장된 점군 파일(.vpc)로도 레시피 편집과 검사 시험이 가능합니다</td></tr>
-  <tr><td>IO 보드</td><td>ADLink PCI-7432/7433/7434 (DASK x64 드라이버) · Advantech PCI-1730/1750 계열 (DAQNavi)</td></tr>
-  <tr><td>브라우저</td><td>Google Chrome (생산 관리 웹)</td></tr>
+  <tr><td>IO 보드</td><td>ADLink PCI-7432/7433/7434 (DASK x64 드라이버) · Advantech PCI-1730/1750 계열 (DAQNavi).
+      인증 시험 구성은 ADLink PCI-7432 이며, Advantech 보드는 인증 범위 밖입니다(§1.6)</td></tr>
+  <tr><td>브라우저</td><td>Google Chrome 64비트 (생산 관리 웹)</td></tr>
+  <tr><td>화면 언어</td><td>한국어. 버튼 · 도구 이름 일부는 업계에서 쓰는 영문 용어를 그대로 씁니다.
+      생산 관리 웹의 영어 전환 메뉴는 인증 범위 밖입니다(§1.6)</td></tr>
 </table>
 
 <h3 id="overview-terms">1.4 핵심 용어</h3>
@@ -287,6 +296,24 @@ Web 서버 없이 검사만 하는 <strong>단독 모드</strong>도 지원합�
 <p>화면의 버튼 이름은 <strong>[대괄호]</strong>로, 메뉴 경로는 <strong>메뉴 → 항목</strong> 으로 적었습니다.
 입력란 옆의 파란 물음표(?) 아이콘에 마우스를 올리면 그 항목의 설명이 프로그램 안에서 바로 표시되므로,
 설정 중에 매뉴얼을 뒤지지 않아도 됩니다.</p>
+
+<h3 id="overview-scope">1.6 인증 범위 밖 기능 · 장비</h3>
+<p>인증 시험 구성은 <strong>PC 1 대</strong>에 검사 프로그램과 생산 관리 웹 서버(방법 A, §2.3)를 함께 설치하고,
+Basler 카메라 1 대와 ADLink PCI-7432 IO 보드를 연결하며, 같은 PC 의 Chrome 으로 웹에 접속하는 구성입니다.
+아래 기능 · 장비 · 구성은 화면이나 이 매뉴얼에 나오더라도 <strong>인증 범위 밖</strong>입니다.</p>
+<table class="cols-3-3-4">
+  <tr><th>기능 · 장비 · 구성</th><th>나오는 곳</th><th>비고</th></tr>
+  <tr><td>SLM Recipe Bot (말로 레시피를 제안하는 AI 도우미)</td><td>VisionSetup 툴바 · §5.1 · §5.2 · §5.12</td><td>이 PC 에 로컬 언어 모델 서버가 따로 있어야 동작합니다</td></tr>
+  <tr><td>생산 관리 웹의 영어 화면 전환</td><td>웹 메뉴 막대 🌐 · §8.2</td><td>제품은 한국어 화면으로 제공합니다</td></tr>
+  <tr><td>Basler 외 카메라 제조사 (HIK · Matrox · Dalsa 등)</td><td>§2.1 · §3.4</td><td>시뮬레이션 영상으로만 동작합니다</td></tr>
+  <tr><td>Advantech IO 보드 (PCI-1730/1750 계열)</td><td>§1.3 · §2.1 · §3.5</td><td>인증 시험 IO 보드는 ADLink PCI-7432 입니다</td></tr>
+  <tr><td>별도 서버 PC 에 Web 서버 설치 · 서버 여러 대 운영</td><td>§1.1 · §2.3 방법 B · §2.4 · §8.27</td><td>인증 시험은 PC 1 대 구성입니다</td></tr>
+  <tr><td>한 PC 에서 두 라인 운용 (다중 인스턴스)</td><td>§3.1 · §9.1 · §9.5</td><td>—</td></tr>
+  <tr><td>VisionServer 연동</td><td>§3.3 Vision Server URL · §8.25</td><td>—</td></tr>
+  <tr><td>GPU 추론 (Cuda · DirectML · TensorRT)</td><td>§5.12 Inference Settings · §7.7</td><td>딥러닝 도구는 CPU 로 추론합니다</td></tr>
+</table>
+<p>이 밖에 PLC 연동, 로봇 연동, 롤러 · 라인스캔 검사, 3D 카메라 실제 촬영(3D 검사는 저장된 점군 파일 .vpc 로 합니다),
+AI 모델 학습과 학습 서버, 다국어 화면도 인증 범위 밖이며 이 매뉴얼에서 다루지 않습니다.</p>
 </section>
 
 <section id="install">
@@ -301,19 +328,20 @@ Web 서버 없이 검사만 하는 <strong>단독 모드</strong>도 지원합�
   <tr><th>장비</th><th>별도 설치할 것</th><th>비고</th></tr>
   <tr><td>Basler 카메라</td><td>pylon Camera Software Suite (Runtime)</td><td>없으면 카메라 검색은 되지만 연결 · 촬영이 실패합니다</td></tr>
   <tr><td>ADLink IO 보드</td><td>DASK 드라이버 <strong>64비트(x64)</strong></td><td>32비트만 설치된 PC 에서는 보드가 인식되지 않습니다</td></tr>
-  <tr><td>Advantech IO 보드</td><td>DAQNavi</td><td>미설치 시 보드가 연결되지 않습니다(System Log 에 사유)</td></tr>
+  <tr><td>Advantech IO 보드</td><td>DAQNavi</td><td>미설치 시 보드가 연결되지 않습니다(System Log 에 사유). Advantech 보드는 인증 범위 밖입니다(§1.6)</td></tr>
 </table>
 <div class="callout warn"><strong>실제 카메라로 연결되는 제조사는 위 표의 Basler 입니다.</strong> 설정 마법사의 제조사 목록에 있는
 그 밖의 제조사를
 고르면 카메라가 <strong>시뮬레이션 모드</strong>로 동작합니다 — 화면에 보이는 영상은 실제 카메라 영상이 아닙니다.
 VisionSetup 에서 연결할 때 "SDK 미탑재 — 시뮬레이션 모드" 경고 창이 뜹니다.
-카메라 없이 시험할 때는 제조사를 <strong>Virtual</strong> 로 둡니다(경고 창 없이 시뮬레이션 영상으로 동작).</div>
+카메라 없이 시험할 때는 제조사를 <strong>Virtual</strong> 로 둡니다(경고 창 없이 시뮬레이션 영상으로 동작).
+Basler 외 제조사는 인증 범위 밖입니다(§1.6).</div>
 
 <h4>설치 순서 (권장)</h4>
 <ol>
   <li>카메라 · IO 보드를 PC 에 연결하고 제조사 소프트웨어를 설치합니다.</li>
   <li>VMS 설치 파일을 실행합니다 (§2.2).</li>
-  <li>서버 PC 를 따로 두는 구성이면 서버 PC 에 Web 서버를 먼저 설치하고 접속을 확인합니다 (§2.3).</li>
+  <li>서버 PC 를 따로 두는 구성이면 서버 PC 에 Web 서버를 먼저 설치하고 접속을 확인합니다 (§2.3, 인증 범위 밖 구성 — §1.6).</li>
   <li>이 PC 에 라이선스 파일을 설치하는 구성이면, 시스템 설정 마법사(3장)의 마지막 단계에서 지문 코드를 확인해 기본 구성 라이선스를 발급받고 가져옵니다 (§2.5).
       라이선스를 먼저 넣어야 마법사가 이 매뉴얼과 같은 5 단계로 표시됩니다.</li>
   <li>라인 PC 에서 시스템 설정 마법사(3장)를 실행해 카메라 · IO 보드 · Web 주소 · 보안 모드를 저장합니다.</li>
@@ -359,11 +387,13 @@ VMS 를 다시 실행하세요. 마법사는 기본 구성 라이선스가 설�
 <ol>
   <li>시스템 설정 마법사(3장)를 실행해 2 단계 <strong>Application Settings</strong> 로 이동합니다.</li>
   <li><strong>"Web 서버 초기 구성 (이 PC)"</strong> 카드의 <strong>Web Admin 비밀번호</strong> 와 <strong>비밀번호 확인</strong> 에 관리자(admin) 계정 비밀번호를 똑같이 입력하고
-      <strong>[초기 구성 실행 (관리자 권한)]</strong> 을 누릅니다. 비밀번호는 8 자 이상이어야 하며 12 자 이상을 권장합니다. Windows 권한 확인 창(UAC)이 뜨면 승인합니다.</li>
+      <strong>[초기 구성 실행 (관리자 권한)]</strong> 을 누릅니다. 비밀번호는 대문자 · 소문자 · 숫자 · 특수문자 가운데 3 종을 섞으면 8 자 이상, 2 종이면 10 자 이상이어야 합니다.
+      규칙에 맞지 않으면 그 규칙을 알려 주는 창이 뜨고 구성은 진행되지 않습니다. Windows 권한 확인 창(UAC)이 뜨면 승인합니다.</li>
   <li>설정 작성 → 부팅 시 자동 시작 전환 → 서비스 시작 → 응답 확인이 자동으로 진행되고(서비스 등록은 설치 파일이 미리 해 둡니다), "Web 서버 구성 완료" 안내 창이 뜹니다.
       카드에는 <strong>"✔ 초기 구성 완료"</strong> 와 서비스 상태 "서비스 실행 중 (Running)" 이 표시됩니다. 이 구성은 버튼을 누르는 즉시 적용되며 마법사의 [Finish] 를 기다리지 않습니다.</li>
   <li>같은 페이지의 Web Server URL 이 <code>http://localhost:5292</code> 인지 확인하고 마법사를 끝까지 진행해 저장합니다.</li>
-  <li>브라우저에서 <code>http://localhost:5292</code> 에 접속해 로그인 화면이 뜨면 완료입니다. 계정은 <code>admin</code> / 방금 입력한 비밀번호입니다.</li>
+  <li>브라우저에서 <code>http://localhost:5292</code> 에 접속해 로그인 화면이 뜨면 완료입니다. 계정은 <code>admin</code> / 방금 입력한 비밀번호입니다.
+      이 비밀번호는 Web 서버가 처음 시작해 <code>admin</code> 계정을 만든 직후 설정 파일에서 지워지고, 계정에는 되돌릴 수 없는 형태(해시)로만 남습니다. 입력할 때 안전한 곳에 기록해 두세요.</li>
 </ol>
 <ul>
   <li>구성은 끝났는데 서비스가 멈춰 있으면(Stopped) 카드에 <strong>[서비스 시작 (관리자 권한)]</strong> 버튼이 나타납니다.
@@ -374,13 +404,15 @@ VMS 를 다시 실행하세요. 마법사는 기본 구성 라이선스가 설�
 </ul>
 
 <h4>방법 B — 별도 서버 PC 에 설치 (배포 스크립트)</h4>
+<div class="callout">방법 B(별도 서버 PC 구성)는 인증 범위 밖입니다(§1.6). 인증 시험 구성은 방법 A 를 씁니다.</div>
 <p>라인이 여러 대이거나 사무실에서 항상 접속해야 하면 서버 PC 를 따로 둡니다. <strong>Web 서버 배포 패키지</strong>는
 설치 매체에 MSI 와 함께 제공되며(없으면 공급사에 요청), 관리자 PowerShell 에서 다음을 실행합니다.</p>
 <pre><code># 관리자 PowerShell — 압축을 푼 폴더로 이동
 cd &lt;압축 푼 폴더&gt;\deploy
 .\Install-Web-Offline.ps1 -AllowLanAccess</code></pre>
 <p>스크립트가 서비스 등록 · 서명 키 생성 · 초기 관리자 비밀번호 생성 · 설정 파일 권한 제한 · 방화벽 규칙까지
-한 번에 처리하고, 화면에 초기 admin 비밀번호를 표시합니다. 기본값은 설치 폴더 <code>C:\Deploy\BodaVmsWeb</code>,
+한 번에 처리하고, 화면에 초기 admin 비밀번호를 표시합니다. 이 비밀번호는 서버가 처음 시작해 <code>admin</code> 계정을 만든 직후
+설정 파일에서 지워지므로, 표시될 때 기록해 둡니다. 기본값은 설치 폴더 <code>C:\Deploy\BodaVmsWeb</code>,
 데이터 폴더 <code>C:\ProgramData\BODA\VMS</code>, 포트 5292 입니다. 옵션으로 바꿀 수 있습니다.</p>
 <pre><code>.\Install-Web-Offline.ps1 -AllowLanAccess -Port 8080 -InstallPath "D:\BODA Web" -DataDir "D:\BODA Data"</code></pre>
 <div class="callout warn"><strong>다른 PC 에서 접속하는 서버는 반드시 <code>-AllowLanAccess</code> 를 붙여 설치합니다.</strong>
@@ -408,7 +440,7 @@ cd &lt;압축 푼 폴더&gt;\deploy
   <tr><td>라인 PC ↔ 카메라</td><td>3956 / UDP + GVSP 스트림</td><td>양방향</td><td>GigE Vision 검색 · 영상 수신 (점보 프레임 9000 권장)</td></tr>
 </table>
 <ul>
-  <li>별도 서버 PC(방법 B)는 배포 스크립트를 <code>-AllowLanAccess</code> 로 실행했을 때 모든 네트워크 주소에서 응답하고,
+  <li>별도 서버 PC(방법 B, 인증 범위 밖)는 배포 스크립트를 <code>-AllowLanAccess</code> 로 실행했을 때 모든 네트워크 주소에서 응답하고,
       방화벽 인바운드 규칙 <code>BODA VMS Web (5292/TCP)</code> 이 사내망(Domain · Private) 프로필에 만들어집니다.
       옵션 없이 설치하면 그 PC 안에서만 응답하고 규칙도 만들어지지 않습니다(§2.3).</li>
   <li>라인 PC 의 동봉 구성(방법 A)은 설치할 때부터 모든 네트워크 주소(5292)에서 응답하고, 설치 파일이 방화벽 인바운드 규칙
@@ -486,7 +518,7 @@ cd &lt;압축 푼 폴더&gt;\deploy
   <li><strong>최초 실행 자동</strong> — VMS 를 설치 후 처음 실행하면(설정 파일이 없거나 마법사를 마치지 않았으면) 안내 창과 함께 마법사가 자동으로 열립니다. 저장을 마친 뒤 VMS 를 다시 실행하세요.</li>
   <li><strong>VMS 에서 실행</strong> — 사이드 패널 External Tools 의 <strong>[System Setup]</strong> 버튼 (Supervisor · Admin 전용, §4.6).</li>
   <li><strong>시작 메뉴</strong> — VASIM 폴더의 <strong>BODA VMS 설정 마법사 (AppSetup)</strong> 바로가기. 한 PC 에서 두 라인을 운용할 때는
-      <code>VMS.AppSetup.exe --instance 이름</code> 으로 실행합니다(§9.5).</li>
+      <code>VMS.AppSetup.exe --instance 이름</code> 으로 실행합니다(§9.5, 인증 범위 밖 — §1.6).</li>
 </ul>
 <p>마법사 창의 제목은 <strong>BODA VMS Setup</strong> 이며, 오른쪽 위에 현재 단계(예: Step 2 of 5)가 표시됩니다.
 기본 구성 라이선스가 설치된 PC 에서 마법사는 총 5 단계이며, 각 단계 하단의 <strong>[← Back] / [Next]</strong> 로 이동하고 마지막 단계에서 <strong>[Finish]</strong> 를 누르면
@@ -520,9 +552,9 @@ IO 보드는 6 단계, Security &amp; License 는 7 단계가 됩니다. 마지�
   <tr><td>Client Index</td><td><img src="../gs/screenshots/v3/as_ctl/P2_default_10_TextBox_2.png" alt=""></td>
       <td>Web 서버가 이 라인을 구분하는 번호(라인 번호)입니다. <strong>0~99</strong> 만 저장되며 서버 안에서 겹치면 안 됩니다. 범위를 벗어난 값이면 [Next] 를 누를 때 "라인 번호 확인" 창이 뜨고 다음 단계로 넘어가지 않습니다. 서버가 여러 대인 공장은 십의 자리를 서버 번호로 쓰는 규칙을 권장합니다(§8.27).</td><td>1</td></tr>
   <tr><td>Web Server URL</td><td><img src="../gs/screenshots/v3/as_ctl/P2_default_13_TextBox_httplocalhost5292.png" alt=""></td>
-      <td>생산 관리 웹 주소입니다. 이 PC 안의 동봉 서버면 <code>http://localhost:5292</code>, 별도 서버면 <code>http://서버IP:5292</code>(Production 모드에서는 https 필요, §3.6).</td><td>http://localhost:5292</td></tr>
+      <td>생산 관리 웹 주소입니다. 이 PC 안의 동봉 서버면 <code>http://localhost:5292</code>, 별도 서버면 <code>http://서버IP:5292</code>(Production 모드에서는 https 필요, §3.6 — 별도 서버 구성은 인증 범위 밖, §1.6).</td><td>http://localhost:5292</td></tr>
   <tr><td>Vision Server URL</td><td><img src="../gs/screenshots/v3/as_ctl/P2_default_16_TextBox_httplocalhost5000.png" alt=""></td>
-      <td>VisionServer 연동 구성에서만 씁니다. 쓰지 않으면 그대로 둡니다.</td><td>http://localhost:5000</td></tr>
+      <td>VisionServer 연동 구성에서만 씁니다(인증 범위 밖, §1.6). 쓰지 않으면 그대로 둡니다.</td><td>http://localhost:5000</td></tr>
   <tr><td>생산 관리 — 작업자 로그인 필수</td><td><img src="../gs/screenshots/v3/as_ctl/P2_default_19_CheckBox_작업자_로그인_필수.png" alt=""></td>
       <td>체크하면 작업자가 로그인해야 [AUTO RUN] · [Grab] · [Live] 를 쓸 수 있습니다(§4.3). 끄면 작업자 로그인 없이 운전하고, 레시피 파라미터 · 생산 이력 · 품질 · 설비 현황은 그대로 Web 으로 보냅니다. 작업자는 원하면 로그인할 수 있으며, 그때는 검사 결과에 작업자가 기록됩니다.</td><td>체크</td></tr>
   <tr><td>생산 관리 — 작업지시 선택 필수</td><td><img src="../gs/screenshots/v3/as_ctl/P2_default_20_CheckBox_작업지시_선택_필수.png" alt=""></td>
@@ -532,13 +564,18 @@ IO 보드는 6 단계, Security &amp; License 는 7 단계가 됩니다. 마지�
   <tr><td>Web Client API Key (고급)</td><td><img src="../gs/screenshots/v3/as_ctl/P2_advanced_02_TextBox_TextBox.png" alt=""></td>
       <td>보통 비워 둡니다. Web 서버 관리자가 "API 키 강제"를 켠 경우에만 받은 키를 그대로 입력합니다. 값이 틀리면 작업지시 · 이력 업로드 · 작업자 로그인이 모두 끊깁니다. 단독 모드에서는 잠깁니다.</td><td>(빈 값)</td></tr>
   <tr><td>Web 서버 초기 구성 (이 PC)</td><td>—</td>
-      <td>이 PC 에 동봉된 Web 서버를 켜는 카드입니다. Web 서버를 빼고 설치한 PC 에서는 "이 PC 에는 Web 서버가 설치되어 있지 않습니다. …" 안내만 나옵니다. Web 서버를 포함한 PC 에서는 "Web Admin 비밀번호" 와 "비밀번호 확인" 에 같은 값(8 자 이상)을 넣고 [초기 구성 실행 (관리자 권한)] 을 누르면 설정 작성 → 부팅 시 자동 시작 전환 → 서비스 시작 → 응답 확인이 진행됩니다(서비스 등록은 설치 파일이 합니다). 두 값이 다르면 "비밀번호와 확인 입력이 일치하지 않습니다." 창이 뜹니다. 구성 뒤에는 "✔ 초기 구성 완료" 와 서비스 상태, [상태 새로고침] 이 표시되고, 서비스가 멈춰 있으면 [서비스 시작 (관리자 권한)] 버튼이 나타납니다. 이 카드의 버튼은 누르는 즉시 적용됩니다(§2.3).</td><td>—</td></tr>
+      <td>이 PC 에 동봉된 Web 서버를 켜는 카드입니다. Web 서버를 빼고 설치한 PC 에서는 "이 PC 에는 Web 서버가 설치되어 있지 않습니다. …" 안내만 나옵니다. Web 서버를 포함한 PC 에서는 "Web Admin 비밀번호" 와 "비밀번호 확인" 에 같은 값(대문자 · 소문자 · 숫자 · 특수문자 가운데 3 종을 섞으면 8 자 이상, 2 종이면 10 자 이상 — 맞지 않으면 규칙을 알려 주는 창이 뜨고 진행되지 않음)을 넣고 [초기 구성 실행 (관리자 권한)] 을 누르면 설정 작성 → 부팅 시 자동 시작 전환 → 서비스 시작 → 응답 확인이 진행됩니다(서비스 등록은 설치 파일이 합니다). 두 값이 다르면 "비밀번호와 확인 입력이 일치하지 않습니다." 창이 뜹니다. 구성 뒤에는 "✔ 초기 구성 완료" 와 서비스 상태, [상태 새로고침] 이 표시되고, 서비스가 멈춰 있으면 [서비스 시작 (관리자 권한)] 버튼이 나타납니다. 이 카드의 버튼은 누르는 즉시 적용됩니다(§2.3).</td><td>—</td></tr>
   <tr><td>Web SSO 활성</td><td><img src="../gs/screenshots/v3/as_ctl/P2_default_22_CheckBox_Web_SSO_활성__AdminManager_인증을_BODAVMSWeb_.png" alt=""></td>
       <td>화면 글자는 "Web SSO 활성 — VMS 사용자 로그인을 BODA.VMS.Web 계정으로 확인" 입니다. 체크하면 VMS 사용자 로그인을 Web 계정으로 해 계정을 한곳(Web)에서 관리합니다. 권한 등급은 Web 역할을 따릅니다 — Admin 은 Admin, Manager · User 는 Engineer. Web 에 닿지 못할 때는 비상 계정 <code>local-admin</code> 만 제한 권한으로 진입합니다.</td><td>해제</td></tr>
   <tr><td>VMS Admin 비밀번호</td><td><img src="../gs/screenshots/v3/as_ctl/P2_default_27_PasswordBox_InitialAdminPasswordBox.png" alt=""></td>
-      <td>"Initial Admin Passwords (보안 — 강한 비밀번호 필수)" 카드의 첫 칸으로, VMS 안의 관리자 계정 <code>admin</code> 을 처음 만들 때 쓰는 비밀번호입니다(8 자 이상, 12 자 이상 권장). <strong>처음 설치할 때 반드시 입력하세요.</strong> 비워 두거나 8 자 미만으로 넣어도 [Finish] 로 저장은 되지만 <code>admin</code> 계정이 만들어지지 않으며, 저장 완료 창(Setup Complete)에 "⚠ VMS Admin 비밀번호를 입력하지 않아 admin 계정이 아직 없습니다." 또는 "⚠ admin 비밀번호가 8자 미만이라 계정이 생성되지 않았습니다." 알림이 나옵니다 — 이때는 마법사를 다시 실행해 입력합니다. 이미 <code>admin</code> 계정이 있는 PC 에서는 이 칸으로 비밀번호를 바꿀 수 없습니다(비워 두면 그대로 유지되고, 값을 넣어도 적용되지 않으며 저장 완료 창에 그 사실이 표시됩니다 — VMS 의 User Management 에서 바꿉니다, §4.11). Web SSO 를 켜면 이 칸은 잠기고 입력한 값은 쓰이지 않습니다.</td><td>—</td></tr>
+      <td>"Initial Admin Passwords (보안 — 강한 비밀번호 필수)" 카드의 첫 칸으로, VMS 안의 관리자 계정 <code>admin</code> 을 처음 만들 때 쓰는 비밀번호입니다. 기본 비밀번호는 없으며, <strong>처음 설치할 때 반드시 입력하세요.</strong>
+비밀번호는 대문자 · 소문자 · 숫자 · 특수문자 가운데 3 종을 섞으면 8 자 이상, 2 종이면 10 자 이상이어야 합니다. 규칙에 맞지 않는 값을 넣고 [Finish] 를 누르면 "비밀번호 규칙" 창이 뜨고 저장되지 않습니다 — 고쳐서 다시 누릅니다.
+비워 두면 [Finish] 로 저장은 되지만 <code>admin</code> 계정이 만들어지지 않으며, 저장 완료 창(Setup Complete)에 "⚠ VMS Admin 비밀번호를 입력하지 않아 admin 계정이 아직 없습니다." 알림이 나옵니다 — 이때는 마법사를 다시 실행해 입력합니다. 이미 <code>admin</code> 계정이 있는 PC 에서는 이 칸으로 비밀번호를 바꿀 수 없습니다(비워 두면 그대로 유지되고, 값을 넣어도 적용되지 않으며 저장 완료 창에 그 사실이 표시됩니다 — VMS 의 User Management 에서 바꿉니다, §4.11). Web SSO 를 켜면 이 칸은 잠기고 입력한 값은 쓰이지 않습니다.</td><td>—</td></tr>
   <tr><td>Local Fallback Admin 비밀번호 (비상용)</td><td><img src="../gs/screenshots/v3/as_ctl/P2_default_30_PasswordBox_LocalAdminPasswordBox.png" alt=""></td>
-      <td>비상 계정 <code>local-admin</code> 의 비밀번호입니다(8 자 이상). Web SSO 를 쓰는 현장에서 Web 에 접속할 수 없을 때만 쓰는 제한 권한 계정입니다. <strong>처음 설치할 때 반드시 직접 정해 입력하고</strong> 안전한 곳에 따로 보관하세요 — 이 계정은 입력 여부와 관계없이 만들어지며, 비워 두면 직접 정하지 않은 초기 비밀번호로 만들어집니다. 이미 계정이 있는 PC 에서는 값을 넣으면 그 값으로 바뀌고(저장 완료 창에 "✓ local-admin 비밀번호 변경 완료."), 비워 두면 그대로 유지됩니다. 8 자 미만이면 바뀌지 않습니다.</td><td>—</td></tr>
+      <td>비상 계정 <code>local-admin</code> 의 비밀번호입니다. Web SSO 를 쓰는 현장에서 Web 에 접속할 수 없을 때만 쓰는 제한 권한 계정입니다. 비밀번호 규칙은 VMS Admin 과 같습니다.
+      <strong>초기 비밀번호는 없습니다</strong> — 이 칸에서 비밀번호를 정하기 전에는 <code>local-admin</code> 으로 로그인할 수 없습니다. 처음 설치할 때 직접 정해 입력하고 안전한 곳에 따로 보관하세요.
+      비워 둔 채 저장하면 저장 완료 창에 "⚠ 비상 계정 local-admin 의 비밀번호가 정해지지 않아 그 계정으로는 로그인할 수 없습니다." 가 나옵니다.
+      값을 넣으면 그 값으로 정해지고(저장 완료 창에 "✓ local-admin 비밀번호 변경 완료."), 이미 정해 둔 PC 에서 비워 두면 그대로 유지됩니다.</td><td>—</td></tr>
 </table>
 
 <h3 id="appsetup-s3">3.4 3 단계 — Camera Configuration (카메라)</h3>
@@ -555,7 +592,7 @@ IO 보드는 6 단계, Security &amp; License 는 7 단계가 됩니다. 마지�
   <tr><td>Camera Type</td><td><img src="../gs/screenshots/v3/as_ctl/P3_camtypes_06_ComboBox_AreaScan2D.png" alt=""></td>
       <td>AreaScan2D (2D 에어리어 카메라).</td><td>AreaScan2D</td></tr>
   <tr><td>Manufacturer</td><td><img src="../gs/screenshots/v3/as_ctl/P3_camtypes_08_ComboBox_HIK.png" alt=""></td>
-      <td>제조사. 실제 카메라로 연결되는 것은 <strong>Basler</strong> 입니다. 목록 맨 앞의 <strong>Virtual</strong> 은 카메라 없이 시험할 때 쓰는 시뮬레이션 카메라이고, 그 밖의 제조사(HIK · Matrox · Dalsa 포함)는 연결할 때 "SDK 미탑재 — 시뮬레이션 모드" 경고와 함께 시뮬레이션 영상으로 동작합니다(§2.1). [+ Add Camera] 로 만든 카드는 HIK 로 시작하므로 실제 제조사(또는 Virtual)로 바꿉니다. Matrox · Dalsa 를 고르면 Frame Grabber 항목이 나타납니다.</td><td>HIK</td></tr>
+      <td>제조사. 실제 카메라로 연결되는 것은 <strong>Basler</strong> 입니다. 목록 맨 앞의 <strong>Virtual</strong> 은 카메라 없이 시험할 때 쓰는 시뮬레이션 카메라이고, 그 밖의 제조사(HIK · Matrox · Dalsa 포함)는 연결할 때 "SDK 미탑재 — 시뮬레이션 모드" 경고와 함께 시뮬레이션 영상으로 동작합니다(§2.1, Basler 외 제조사는 인증 범위 밖 — §1.6). [+ Add Camera] 로 만든 카드는 HIK 로 시작하므로 실제 제조사(또는 Virtual)로 바꿉니다. Matrox · Dalsa 를 고르면 Frame Grabber 항목이 나타납니다.</td><td>HIK</td></tr>
   <tr><td>〈Frame Grabber〉 Board Type / Board# / Digitizer# / DCF</td><td><img src="../gs/screenshots/v3/as_ctl/P3_camtypes_54_ComboBox_ComboBox.png" alt=""> <img src="../gs/screenshots/v3/as_ctl/P3_camtypes_62_Button_unnamed.png" alt=""></td>
       <td>제조사를 Matrox · Dalsa 로 골랐을 때 나타나는 보드 타입 · 보드/디지타이저 번호 · Camera Link DCF 파일 입력란입니다. 이 제조사는 시뮬레이션으로 동작하므로(위 Manufacturer) 값은 저장만 됩니다.</td><td>SOLIOS / 0 / 0</td></tr>
 </table>
@@ -569,7 +606,7 @@ VMS 메인의 카메라 설정 창(§4.5) 또는 VisionSetup 의 스텝 카메�
 <table class="cols-2-3-4-1">
   <tr><th>항목</th><th>컨트롤</th><th>설명</th><th>기본값</th></tr>
   <tr><td>[+ Add] / [− Remove]</td><td><img src="../gs/screenshots/v3/as_ctl/P6_withboard_02_Button__Add.png" alt=""> <img src="../gs/screenshots/v3/as_ctl/P6_withboard_03_Button__Remove.png" alt=""></td><td>보드를 추가 / 선택한 보드를 제거합니다.</td><td>—</td></tr>
-  <tr><td>Vendor</td><td><img src="../gs/screenshots/v3/as_ctl/P6_withboard_06_ComboBox_AdLink.png" alt=""></td><td>화면 라벨은 "제조사 (Vendor)" 입니다. AdLink · Advantech 중에서 고릅니다(목록의 None 을 고르면 그 보드는 연결되지 않습니다).</td><td>AdLink</td></tr>
+  <tr><td>Vendor</td><td><img src="../gs/screenshots/v3/as_ctl/P6_withboard_06_ComboBox_AdLink.png" alt=""></td><td>화면 라벨은 "제조사 (Vendor)" 입니다. AdLink · Advantech 중에서 고릅니다(목록의 None 을 고르면 그 보드는 연결되지 않습니다). Advantech 보드는 인증 범위 밖입니다(§1.6).</td><td>AdLink</td></tr>
   <tr><td>Model</td><td><img src="../gs/screenshots/v3/as_ctl/P6_withboard_09_TextBox_PCI-7432.png" alt=""></td><td>보드 모델명. ADLink PCI-7432/7433/7434, Advantech PCI-1730/1750 계열.</td><td>PCI-7432</td></tr>
   <tr><td>Device ID</td><td><img src="../gs/screenshots/v3/as_ctl/P6_withboard_11_TextBox_IoBoard_1.png" alt=""></td><td>시퀀스 편집기의 장치 목록에 나타나는 이름입니다. 노드에서 이 이름으로 보드를 고릅니다(§5.10). 트리거 입력 · 판정 출력 채널은 이 단계가 아니라 시퀀스 편집기에서 노드마다 지정합니다.</td><td>IoBoard_1</td></tr>
   <tr><td>Board ID</td><td><img src="../gs/screenshots/v3/as_ctl/P6_withboard_13_TextBox_0.png" alt=""></td><td>같은 모델이 여러 장일 때 몇 번째 카드인지(0 부터).</td><td>0</td></tr>
@@ -653,6 +690,9 @@ VMS 는 64비트 프로그램이라 32비트 드라이버를 읽지 못합니다
   <li>[Login...] 을 누르면 <strong>작업자 로그인</strong> 창이 열립니다. 사번과 PIN 을 넣고 [Login] (또는 Enter) 을 누릅니다.</li>
   <li>입력값은 Web 서버의 작업자 명단과 대조됩니다. 성공하면 칩이 "이름 (사번)" 으로 바뀌고, 등급이 Lead(파랑) · Supervisor(빨강)면 뱃지가 붙습니다. Operator 등급은 뱃지가 없습니다.</li>
   <li>실패하면 창이 그대로 남고 PIN 칸이 비워지며, 창 안에 실패 사유가 표시됩니다. 사유가 "사번 또는 PIN이 올바르지 않습니다" 가 아니라 "Web 서버가 이 PC 의 키를 거부했습니다" 라면 설정 마법사의 Web Client API Key 를 확인합니다(§3.3).</li>
+  <li>같은 사번으로 PIN 을 <strong>5 번 연속</strong> 틀리면 그 작업자는 <strong>15 분 동안</strong> 로그인할 수 없고(웹 키오스크에서 틀린 횟수도 함께 셉니다), 창에
+      "PIN 을 여러 번 연속 틀려 이 작업자 계정이 잠겼습니다. N분 뒤 다시 시도하세요. (관리자가 Web 에서 PIN 을 다시 정하면 바로 풀립니다)" 가 표시됩니다.
+      시간이 지나면 다시 로그인할 수 있고, 관리자가 Web 의 작업자 마스터에서 PIN 을 새로 정하면 바로 풀립니다(§8.9). 로그인에 성공하면 틀린 횟수는 0 으로 돌아갑니다.</li>
   <li>교대 시에는 [Logout] 후 다음 작업자가 로그인합니다. VMS 를 정상 종료하면 서버의 작업자 세션도 함께 종료됩니다.</li>
 </ol>
 
@@ -899,6 +939,8 @@ VMS 는 64비트 프로그램이라 32비트 드라이버를 읽지 못합니다
   <li>Users 목록 — Username · Display Name · Grade · Last Login. 행을 선택하면 오른쪽 편집 패널에 값이 채워집니다.</li>
   <li>Add New User — Username · Display Name · Password · Grade(Operator / Engineer / Admin) → [Add User].</li>
   <li>Edit Selected User — Display Name · Grade 수정 → [Save Changes]. 저장한 뒤에도 같은 사용자가 선택된 채로 남아 이어서 New Password → [Change Password], [Delete User] 를 할 수 있습니다.</li>
+  <li>Password · New Password 는 대문자 · 소문자 · 숫자 · 특수문자 가운데 3 종을 섞으면 8 자 이상, 2 종이면 10 자 이상이어야 합니다(입력란 아래에 같은 안내가 보입니다). 맞지 않으면 창에 규칙 안내가 표시되고 추가 · 변경되지 않습니다.</li>
+  <li>연속 실패로 잠긴 사용자는 [Change Password] 로 새 비밀번호를 정하면 바로 풀립니다(완료 문구 "… 비밀번호가 변경되었습니다. (잠겨 있었다면 잠금도 풀렸습니다)", §4.12).</li>
   <li>사용자 추가 · 정보/등급 변경 · 비밀번호 변경 · 삭제는 감사 로그의 UserManagement 분류에 남습니다(비밀번호 값은 남기지 않음).</li>
 </ul>
 
@@ -966,6 +1008,17 @@ VMS 는 64비트 프로그램이라 32비트 드라이버를 읽지 못합니다
   <li>Web SSO 를 켠 현장에서는 시스템 사용자 로그인을 Web 계정으로 확인하며, 등급은 Web 역할을 따릅니다(Web Admin → Admin, Manager · User → Engineer). 서버에 닿지 못할 때는 비상 계정 <code>local-admin</code> 만 검사 시작/정지 권한으로 진입합니다.</li>
   <li>권한이 없는 기능은 버튼이 꺼지거나 보이지 않아 실행할 수 없습니다. 로그인 거부(틀린 비밀번호 등)는 감사 로그의 Authentication 분류에 Denied 로 기록됩니다.</li>
 </ul>
+<h4 id="vms-login-rules">시스템 사용자 로그인 · 비밀번호 규칙</h4>
+<ul>
+  <li><strong>기본 비밀번호는 없습니다.</strong> <code>admin</code> 과 비상 계정 <code>local-admin</code> 의 비밀번호는 설치할 때 설정 마법사 2 단계에서 정합니다(§3.3). 정하기 전에는 그 계정으로 로그인할 수 없습니다.
+      <code>local-admin</code> 비밀번호가 정해지지 않은 PC 에서 그 계정으로 로그인하면 "비상 계정 local-admin 의 비밀번호가 아직 정해지지 않았습니다. VMS 설정 마법사 2단계에서 local-admin 비밀번호를 정한 뒤 로그인하세요." 가 표시됩니다.</li>
+  <li><strong>비밀번호 규칙</strong> — 대문자 · 소문자 · 숫자 · 특수문자 가운데 3 종을 섞으면 8 자 이상, 2 종이면 10 자 이상. 사용자를 만들 때, 비밀번호를 바꿀 때, 설정 마법사에서 정할 때 확인합니다. 이미 쓰고 있는 비밀번호는 바꿀 때까지 그대로 로그인됩니다.</li>
+  <li><strong>로그인 실패</strong> — 없는 사용자와 틀린 비밀번호를 구분하지 않고 "사용자명 또는 비밀번호가 올바르지 않습니다." 로 안내합니다.</li>
+  <li><strong>연속 실패 잠금</strong> — 같은 계정으로 비밀번호를 <strong>5 번 연속</strong> 틀리면 그 계정은 <strong>15 분 동안</strong> 잠깁니다. 로그인 창에 "비밀번호를 5번 연속 틀려 이 계정이 잠겼습니다. N분 뒤 다시 시도하세요." 가 표시되며, 잠긴 동안에는 맞는 비밀번호를 넣어도 같은 안내가 나옵니다.
+      VMS 를 다시 시작해도 잠금은 유지됩니다. 시간이 지나면 다시 5 번까지 시도할 수 있고, Admin 이 User Management 에서 그 사용자의 비밀번호를 새로 정하면 바로 풀립니다(§4.11).
+      로그인에 성공하면 틀린 횟수는 0 으로 돌아갑니다. 잠금과 잠긴 동안의 시도는 감사 로그의 Authentication 분류에 Denied 로 남습니다.</li>
+  <li>Web SSO 를 켠 현장에서 Web 계정으로 로그인할 때는 Web 의 잠금 규칙(§8.1)을 따릅니다.</li>
+</ul>
 <h4>작업자 등급이 VMS 화면에 미치는 영향</h4>
 <table class="cols-3-2-2-2">
   <tr><th>항목</th><th>Operator</th><th>Lead</th><th>Supervisor</th></tr>
@@ -1009,7 +1062,7 @@ VMS 사이드 패널 External Tools 의 [Vision Tool Setup] 또는 시작 메뉴
   <tr><td>Camera → Camera Manager / Calibration Manager... / Camera Info / Acquire Image / Start · Stop Camera Live / Receive from VMS / Start · Stop Live Receive (from VMS)</td><td>카메라 등록 창 / 캘리브레이션 창(§5.9) / 선택 카메라 정보 팝업 / 촬영 · 라이브 · VMS 프레임 수신(§5.4).</td></tr>
   <tr><td>3D → Save · Load 3D Data / Generate Height Map / Save · Clear Height Slicing</td><td>점군(.vpc) 저장 · 불러오기, 높이 맵 생성, 높이 슬라이스 저장 · 지우기.</td></tr>
   <tr><td>툴바 카메라 연결 토글</td><td>선택 카메라의 연결/해제. 초록이면 연결됨. VMS 가 실행 중이면 카메라 소유권이 VMS 에 있어 비활성이며 툴팁에 사유가 표시됩니다.</td></tr>
-  <tr><td>툴바 SLM Recipe Bot</td><td>AI 챗봇에게 원하는 검사를 말로 설명하면 레시피 구성을 제안하고 [Apply Recipe] 로 작업 공간에 만들어 줍니다. 이 PC 에 로컬 언어 모델 서버와 모델이 준비돼 있어야 쓸 수 있습니다(§5.12).</td></tr>
+  <tr><td>툴바 SLM Recipe Bot</td><td>AI 챗봇에게 원하는 검사를 말로 설명하면 레시피 구성을 제안하고 [Apply Recipe] 로 작업 공간에 만들어 줍니다. 이 PC 에 로컬 언어 모델 서버와 모델이 준비돼 있어야 쓸 수 있습니다(§5.12). 인증 범위 밖 기능입니다(§1.6).</td></tr>
 </table>
 
 <h3 id="vs-recipe">5.3 레시피 · 스텝 · 카메라</h3>
@@ -1188,7 +1241,9 @@ VMS 사이드 패널 External Tools 의 [Vision Tool Setup] 또는 시작 메뉴
 <h4>Inference Settings — 딥러닝 추론 엔진</h4>
 <figure><img src="../gs/screenshots/v3/vs/dlg_InferenceSettings.png" data-width="420" alt="Inference Engine Settings"><figcaption>Inference Engine Settings — Execution Provider · TensorRT Engine Cache Folder · Enable TensorRT FP16</figcaption></figure>
 <p>ONNX Runtime 의 실행 백엔드(Execution Provider)를 고릅니다. 목록은 Auto · Cpu · Cuda · DirectML · TensorRT 이며, 이 PC 에서 쓸 수 없는 항목에는 "(이 PC 에서 사용 불가)" 가 붙습니다. 그런 항목을 고르면 다른 백엔드(최종적으로 CPU)로 실행된다는 안내가 나오고, GPU 가 없으면 CPU 로 자동 동작합니다. 창 아래 "실제 사용 백엔드" 줄에는 마지막으로 모델을 불러올 때 실제로 쓴 백엔드가 표시됩니다(도구를 한 번 실행한 뒤). TensorRT 캐시 폴더에 엔진을 저장해 두어 두 번째 실행부터 엔진 재빌드를 건너뛰며(칸을 비우고 저장하면 기본 폴더를 씁니다), FP16 은 지원 GPU 에서 속도를 높입니다. 변경은 다음 모델 로드부터 적용됩니다. VMS 운전에도 같은 설정이 쓰이며, VMS 는 시작할 때 읽으므로 바꾼 뒤에는 VMS 를 다시 시작하세요.</p>
+<div class="callout">인증 시험 구성은 CPU 추론입니다(Auto 또는 Cpu). Cuda · DirectML · TensorRT 같은 GPU 추론은 인증 범위 밖입니다(§1.6).</div>
 <h4>SLM Recipe Bot</h4>
+<div class="callout">SLM Recipe Bot 은 인증 범위 밖 기능입니다(§1.6).</div>
 <p>툴바의 말풍선 버튼으로 엽니다. 이 기능은 <strong>이 PC 에 로컬 언어 모델 서버가 실행 중이고, 창의 Model 칸에 적힌 모델이 그 서버에 받아져 있을 때만</strong> 쓸 수 있습니다. 창을 열면 자동으로 연결을 시도하며, Model 칸의 이름을 바꾼 뒤에는 [Connect] 로 다시 연결합니다. 연결할 때 서버가 응답하는지와 그 모델이 서버에 있는지를 확인합니다 — 서버가 없거나 모델이 없으면 상태 줄에 "연결 실패: …" 가 나오고, 모델이 없을 때는 서버에 받아 둔 모델 목록을 함께 알려 줍니다.</p>
 <ol>
   <li>"이 사진에서 구멍 개수를 세는 레시피를 만들어 줘" 처럼 원하는 검사를 입력하고 [Send] 를 누릅니다. 봇은 질문에 글로 설명하지 않고 언제나 <strong>도구 구성 미리보기</strong>(이미 있는 도구를 고치는 요청에는 수정 미리보기)로 답합니다. 파라미터의 뜻을 묻는 용도가 아니며, 그런 설명은 각 칸의 물음표(?)에서 봅니다.</li>
@@ -2027,7 +2082,7 @@ VMS 사이드 패널 External Tools 의 [Vision Tool Setup] 또는 시작 메뉴
   <li><strong>Detection</strong> 의 Model Path 옆 폴더 버튼을 눌러 ONNX 모델 파일을 지정합니다. D-FINE · YOLO 형식은 자동 판별됩니다.</li>
   <li>Confidence Threshold(기본 0.25)를 조정해 오검출과 미검출의 균형을 잡고, 클래스마다 기준을 달리하려면 Use Per-Class Thresholds 를 켭니다. Detection 은 NG Classes 를 하나도 체크하지 않으면 <strong>1 건 이상 검출하면 OK, 0 건이면 NG</strong> 입니다 — 부품 유무처럼 "있어야 OK" 인 검사에 맞습니다. "결함이 없으면 OK" 인 검사는 설정의 <strong>NG Classes</strong> 에서 결함 클래스를 체크합니다. 체크한 클래스가 한 건이라도 검출되면 NG, 하나도 없으면(0 건 검출 포함) OK 입니다.</li>
   <li>이상 탐지(Anomaly)는 정상 이미지를 기준으로 하는 이상 탐지 모델(ONNX)을 쓰며 Anomaly Threshold 로 판정합니다. 히트맵 오버레이로 이상 부위를 확인합니다.</li>
-  <li>GPU 가 없는 PC 는 CPU 로 동작합니다. 속도가 필요하면 Inference Settings(§5.12)에서 Cuda · DirectML · TensorRT 중 이 PC 에서 쓸 수 있는 것을 고릅니다(쓸 수 없는 항목은 목록에 "(이 PC 에서 사용 불가)" 로 표시됩니다).</li>
+  <li>GPU 가 없는 PC 는 CPU 로 동작합니다. 속도가 필요하면 Inference Settings(§5.12)에서 Cuda · DirectML · TensorRT 중 이 PC 에서 쓸 수 있는 것을 고릅니다(쓸 수 없는 항목은 목록에 "(이 PC 에서 사용 불가)" 로 표시됩니다). GPU 추론은 인증 범위 밖입니다(§1.6).</li>
 </ol>
 
 <h3 id="ex-align">7.8 얼라인 — 설비 · 스테이지 보정량 산출</h3>
@@ -2102,7 +2157,8 @@ VMS 사이드 패널 External Tools 의 [Vision Tool Setup] 또는 시작 메뉴
   <tr><td>설비 관리</td><td>비전 클라이언트 · OEE 설비종합효율 · 설비 신뢰성(MTBF/MTTR) · 예방 보전 · 불량률 예측</td><td>로그인 사용자</td></tr>
   <tr><td>시스템 관리</td><td>교대 마스터 · 사용자 승인 · 감사 로그 · SW 라이선스 · 시스템 설정</td><td>Admin 만</td></tr>
 </table>
-<p>메뉴 막대 오른쪽에는 현재 시각, 다크 모드 토글(🌙), 언어 전환(🌐 한국어 / English), 미확인 알람 수 <strong>ALM 배지</strong>(0 건이면 표시되지 않음, 누르면 알람 화면), 사용자 칩(누르면 [비밀번호 변경] · [닫기 (로그아웃)] 메뉴가 열림)이 있습니다.</p>
+<p>메뉴 막대 오른쪽에는 현재 시각, 다크 모드 토글(🌙), 언어 전환(🌐 한국어 / English), 미확인 알람 수 <strong>ALM 배지</strong>(0 건이면 표시되지 않음, 누르면 알람 화면), 사용자 칩(누르면 [비밀번호 변경] · [닫기 (로그아웃)] 메뉴가 열림)이 있습니다.
+제품 화면은 한국어로 제공하며, 언어 전환의 영어(English) 화면은 인증 범위 밖입니다(§1.6).</p>
 <h4>역할</h4>
 <table class="cols-2-7">
   <tr><th>역할</th><th>할 수 있는 일</th></tr>
@@ -2210,6 +2266,9 @@ VMS 사이드 패널 External Tools 의 [Vision Tool Setup] 또는 시작 메뉴
   <li><strong>작업자 마스터</strong> — 사번 · 이름 · 부서 · 등급(Operator 일반 작업자 / Lead 반장 / Supervisor 관리자) · PIN(4~8 자리 숫자). 등급은 VMS 화면에서 무엇을 볼 수 있는지를 정합니다(§4.12). 수정 시 PIN 을 비워 두면 기존 PIN 이 유지됩니다. 출근 이력이 있는 작업자는 삭제할 수 없으며, 수정 창의 "활성" 을 끄면(목록 상태 "비활성") 열린 세션도 함께 닫힙니다. 비활성 작업자는 "비활성 포함" 을 켜야 목록에 보입니다.</li>
   <li><strong>출근 이력</strong> — 라인 · 기간(기본 7 일 전부터 오늘까지)으로 조회. 출근 · 퇴근(근무 중이면 "근무중") · 근무 시간 · 종료 사유(로그아웃 · 교대 변경 · 자동 종료 · 검사 프로그램 종료 · 통신 끊김 · 작업자 사용 안 함). "자동 종료" 는 같은 라인에 다른 작업자가 로그인해 앞 세션이 닫힌 경우이고, 라인 PC 가 정전 등으로 사라지면 마지막 생존 신호 시각으로 닫히며 "통신 끊김" 으로 남습니다. 최신 200 건까지 표시됩니다.</li>
   <li><strong>키오스크 링크</strong> — 라인별 키오스크 주소(<code>/kiosk/라인번호</code>). 라인 단말기 브라우저에 전체 화면으로 띄워 두면 작업자가 사번 · PIN 으로 출근 · 교대 · 퇴근을 할 수 있습니다(로그인 불필요).</li>
+  <li><strong>PIN 연속 실패 잠금</strong> — 키오스크나 VMS 작업자 로그인(§4.3)에서 같은 사번으로 PIN 을 <strong>5 번 연속</strong> 틀리면 그 작업자는 <strong>15 분 동안</strong> 로그인할 수 없습니다.
+      키오스크 화면에는 "PIN을 여러 번 잘못 입력해 이 사번의 로그인이 잠겼습니다. 잠시 뒤 다시 시도하거나 관리자에게 PIN 재설정을 요청하세요." 가 표시됩니다.
+      작업자 마스터의 수정 창에서 PIN 을 새로 정하면 바로 풀립니다. 잠금과 잠긴 동안의 시도는 감사 로그에 남습니다(§8.23 — 작업 필터 "계정 잠금" · "로그인 실패").</li>
 </ul>
 <figure><img src="../gs/screenshots/v3/web/w60_kiosk.png" data-width="520" alt="키오스크"><figcaption>키오스크 화면 — 라인 번호 · 사번 · PIN · [로그인] (출근 중이면 작업자 정보와 [퇴근 / 로그아웃])</figcaption></figure>
 
@@ -2315,7 +2374,7 @@ NG 코드별 건수 · 비중 · 누적이 표로 나오고, 누적선이 80% �
 
 <h3 id="web-settings">8.25 시스템 설정 (Admin)</h3>
 <figure><img src="../gs/screenshots/v3/web/w54_settings.png" data-width="620" alt="시스템 설정"><figcaption>시스템 설정 — 시스템 정보 · 모니터링 설정 · VisionServer 연결</figcaption></figure>
-<p>시스템 정보에서 애플리케이션(BODA VMS Web) · 버전 · 플랫폼 · 데이터베이스를 확인하고, VisionServer 연동(사용 여부 · 기본 URL)을 저장합니다. 시스템 정보의 버전은 Web 서버 자체의 버전으로, 화면 왼쪽 위 로고 옆의 제품 버전 표기와 숫자가 다릅니다. VisionServer 를 쓰지 않는 일반 현장은 "단독 모드: 모든 변경이 로컬 DB 에 직접 저장됩니다." 상태로 둡니다.</p>
+<p>시스템 정보에서 애플리케이션(BODA VMS Web) · 버전 · 플랫폼 · 데이터베이스를 확인하고, VisionServer 연동(사용 여부 · 기본 URL)을 저장합니다. 시스템 정보의 버전은 Web 서버 자체의 버전으로, 화면 왼쪽 위 로고 옆의 제품 버전 표기와 숫자가 다릅니다. VisionServer 를 쓰지 않는 일반 현장은 "단독 모드: 모든 변경이 로컬 DB 에 직접 저장됩니다." 상태로 둡니다. VisionServer 연동은 인증 범위 밖입니다(§1.6).</p>
 <p>모니터링 설정 카드는 서버가 라인을 감시할 때 쓰는 값 — "오프라인 판정 (하트비트 없음)"(기본 15초)과 "감시 주기"(기본 5초) — 을 보여 주기만 합니다. 이 화면에서는 바꿀 수 없고 저장 버튼도 없습니다.</p>
 
 <h3 id="web-workflow">8.26 라인 PC 와 서버가 맞물리는 방식</h3>
@@ -2330,6 +2389,7 @@ NG 코드별 건수 · 비중 · 누적이 표로 나오고, 누적선이 80% �
 </table>
 
 <h3 id="web-multiline">8.27 여러 라인 · 여러 서버 운영</h3>
+<div class="callout">Web 서버를 여러 대 두는 구성과 한 PC 에서 두 라인을 운용하는 구성(다중 인스턴스)은 인증 범위 밖입니다(§1.6).</div>
 <ul>
   <li>라인 PC 는 설정 마법사의 라인 번호(0~99)로 구분되며, 같은 서버 안에서 번호가 겹치면 안 됩니다. 작업지시 · 레시피 · 작업자 세션은 라인별로 분리됩니다.</li>
   <li>공장 네트워크 사정으로 서버를 여러 대 두고 라인을 나누어 붙일 수도 있습니다. 이때 라인 번호는 <strong>십의 자리를 서버 번호</strong>로 쓰기를 권장합니다 — 0~9 시험 · 예비, 10~19 1 번 서버, 20~29 2 번 서버 … 90~99 9 번 서버. 나중에 서버를 합치거나 보고서를 모을 때 어느 라인인지 구분됩니다.</li>
@@ -2386,6 +2446,7 @@ NG 코드별 건수 · 비중 · 누적이 표로 나오고, 누적선이 80% �
 </ul>
 
 <h3 id="mt-instance">9.5 한 PC 에서 두 라인 운용 (다중 인스턴스)</h3>
+<div class="callout">다중 인스턴스 운용은 인증 범위 밖입니다(§1.6).</div>
 <p>PC 한 대에 카메라가 여러 대 있으면 VMS 를 두 개 띄워 각각 다른 라인으로 운용할 수 있습니다.</p>
 <ol>
   <li>바탕화면에 VMS 바로가기를 하나 더 만들고 대상 끝에 <code>--instance line2</code> 를 붙입니다(영문 · 숫자 · 하이픈 · 밑줄 1~32 자).</li>
@@ -2442,7 +2503,11 @@ NG 코드별 건수 · 비중 · 누적이 표로 나오고, 누적선이 80% �
   <tr><td>[AUTO RUN] 이 켜지지 않음</td>
       <td>① 카메라 연결(CAM n/m) ② 작업자 로그인(Operator 칩에 이름) ③ 작업지시 선택(WO 칩) ④ 작업지시 상태가 Planned 또는 InProgress 인지 — 완료된 작업지시로는 시작할 수 없습니다. ⑤ 시스템 사용자로 로그인했다면 그 계정에 시작/정지 권한이 있는지(§4.12).</td></tr>
   <tr><td>작업자 로그인 실패</td>
-      <td>로그인 창에 남는 실패 문구로 원인을 가릅니다. "사번 또는 PIN이 올바르지 않습니다." 면 Web 작업자 마스터의 사번 · PIN · 사용 여부를 확인합니다. "Web 서버가 이 PC 의 키를 거부했습니다. 설정 마법사 고급 설정의 [Web Client API Key] 를 확인하세요." 면 그 칸의 키가 서버와 다른 것입니다(⚙). 첫 문구 뒤에 "(이 PC 에 Web Client API Key 가 설정돼 있지 않습니다 …)" 가 붙어 있으면 서버가 키를 요구하는지도 함께 확인합니다(⚙). 1 분에 5 회 넘게 실패하면 잠시 막힙니다.</td></tr>
+      <td>로그인 창에 남는 실패 문구로 원인을 가릅니다. "사번 또는 PIN이 올바르지 않습니다." 면 Web 작업자 마스터의 사번 · PIN · 사용 여부를 확인합니다. "Web 서버가 이 PC 의 키를 거부했습니다. 설정 마법사 고급 설정의 [Web Client API Key] 를 확인하세요." 면 그 칸의 키가 서버와 다른 것입니다(⚙). 첫 문구 뒤에 "(이 PC 에 Web Client API Key 가 설정돼 있지 않습니다 …)" 가 붙어 있으면 서버가 키를 요구하는지도 함께 확인합니다(⚙). 1 분에 5 회 넘게 실패하면 잠시 막힙니다.
+      "PIN 을 여러 번 연속 틀려 이 작업자 계정이 잠겼습니다. …" 면 같은 사번으로 PIN 을 5 번 연속 틀린 것입니다 — 안내된 시간(15 분 이내)이 지나면 다시 로그인하거나, 관리자가 Web 작업자 마스터에서 PIN 을 새로 정하면 바로 풀립니다(§8.9).</td></tr>
+  <tr><td>시스템 사용자 로그인이 안 됨 (VMS 로그인 창)</td>
+      <td>"비밀번호를 5번 연속 틀려 이 계정이 잠겼습니다. N분 뒤 다시 시도하세요." 면 그 시간이 지난 뒤 다시 로그인하거나, 다른 Admin 계정으로 User Management 에서 비밀번호를 새로 정해 풀어 줍니다(§4.11 · §4.12).
+      <code>local-admin</code> 으로 로그인할 때 "비상 계정 local-admin 의 비밀번호가 아직 정해지지 않았습니다. …" 가 뜨면 설정 마법사 2 단계의 Local Fallback Admin 비밀번호 칸에서 비밀번호를 정한 뒤 로그인합니다(§3.3). 설정 마법사에서 정하면 그 계정의 잠금도 풀립니다.</td></tr>
   <tr><td>검사는 되는데 작업지시 수량이 올라가지 않음</td>
       <td>① 상태바가 "Running — 경고: Web 미연동" 이면 결과가 서버에 집계되지 않는 상태입니다. ② 사용 중인 레시피가 Web 에 등록된 레시피인지, 혼합 레시피 작업지시라면 그 작업지시에 등록된 레시피인지 확인합니다. ③ 작업지시가 완료/마감 상태가 아닌지, 다른 라인에 배정되지 않았는지 봅니다 — System Log 에 "다른 라인에 배정되어 있습니다" 경고가 남습니다. ④ Lot 수량만 안 오르면 선택한 Lot 이 그 작업지시 소속인지 확인합니다.</td></tr>
   <tr><td>Web 에서 만든 레시피가 VMS 에 안 보임</td>
@@ -2505,7 +2570,8 @@ NG 코드별 건수 · 비중 · 누적이 표로 나오고, 누적선이 80% �
   <tr><td>업데이트한 뒤 Web 에 접속되지 않음</td>
       <td>설정 마법사 2 단계 카드가 Running 인지 보고, 멈춰 있으면 [서비스 시작]. <code>update-bootstrap.log</code> 에 "web health check OK" 가 있으면 정상, "FAILED" 면 그 사유를 설치 담당자에게 전달합니다. "msi kept for recovery" 경로의 설치 파일을 한 번 더 실행하면 복구됩니다.</td></tr>
   <tr><td>Web 로그인이 안 됨 (admin)</td>
-      <td>승인 대기 · 잘못된 비밀번호 · 없는 계정을 구분하지 않습니다. 5 회 실패 시 15 분 잠깁니다. 비밀번호를 잊었으면 서버의 <code>appsettings.Production.json</code>(동봉 서버는 <code>{VMS 설치 폴더}\Web\</code>, 그 밖에는 Web 설치 폴더) <code>Initial</code> 항목에 새 비밀번호 <code>AdminPassword</code>(8 자 이상)와 <code>ForceAdminPasswordReset</code> 값 <code>true</code> 를 넣고 Web 서비스를 다시 시작합니다. 새 비밀번호로 로그인되면 <strong>ForceAdminPasswordReset 을 지웁니다</strong> — 남겨 두면 서비스를 시작할 때마다 그 비밀번호로 되돌아갑니다. 배포 패키지로 설치한 서버(§2.3 방법 B)는 패키지의 <code>Reset-AdminPassword.ps1</code> 이 이 과정을 대신합니다.</td></tr>
+      <td>승인 대기 · 잘못된 비밀번호 · 없는 계정을 구분하지 않습니다. 5 회 실패 시 15 분 잠깁니다. 비밀번호를 잊었으면 서버의 <code>appsettings.Production.json</code>(동봉 서버는 <code>{VMS 설치 폴더}\Web\</code>, 그 밖에는 Web 설치 폴더) <code>Initial</code> 항목에 새 비밀번호 <code>AdminPassword</code>(8 자 이상)와 <code>ForceAdminPasswordReset</code> 값 <code>true</code> 를 넣고 Web 서비스를 다시 시작합니다.
+      서버는 새 비밀번호를 <code>admin</code> 계정에 적용한 직후 이 두 값을 설정 파일에서 스스로 지우므로, 새 비밀번호는 따로 기록해 두고 그 비밀번호로 로그인되는지 확인합니다. 배포 패키지로 설치한 서버(§2.3 방법 B)는 패키지의 <code>Reset-AdminPassword.ps1</code> 이 이 과정을 대신합니다.</td></tr>
   <tr><td>안돈 보드를 열면 로그인 화면이 뜸</td>
       <td>메뉴에서 열면 로그인이 이어집니다. 즐겨찾기 · 주소 직접 입력으로 들어오면 로그인 후 안돈 보드로 복귀합니다. 상시 표시 PC 는 "로그인 유지" 를 켭니다.</td></tr>
   <tr><td>화면이 예전 모양이거나 배지가 안 보임</td>
@@ -3217,10 +3283,226 @@ NG 코드별 건수 · 비중 · 누적이 표로 나오고, 누적선이 80% �
 <h3 id="appx-version">11.5 문서 정보</h3>
 <table class="cols-3-6">
   <tr><th>항목</th><th>값</th></tr>
-  <tr><td>문서 버전</td><td>3.2 (2026-11-22)</td></tr>
+  <tr><td>문서 이름</td><td>BODA VMS 사용자 매뉴얼</td></tr>
+  <tr><td>문서 버전</td><td>3.3 (2026-12-07)</td></tr>
   <tr><td>대상 소프트웨어</td><td>BODA VMS v1.48.1 (VMS · VMS.AppSetup · VMS.VisionSetup · 생산 관리 웹)</td></tr>
   <tr><td>구성</td><td>VMS · VMS.VisionSetup · VMS.AppSetup (검사 런타임) / BODA.VMS.Web (생산 관리)</td></tr>
-  <tr><td>발행</td><td>BODA Vision AI</td></tr>
+  <tr><td>발행</td><td>주식회사 바심 (VASIM Co., Ltd.)</td></tr>
+  <tr><td>주소 · 연락처</td><td>경기도 수원시 권선구 산업로156번길 142-10, 비동 418·419호 · TEL 031-421-9063 · gdkim@vasim.co.kr</td></tr>
+  <tr><td>제공 형태</td><td>전자 문서(PDF). A4 용지에 인쇄해 쓸 수 있게 만들었습니다. 인쇄본이 필요하면 공급자에게 요청합니다.</td></tr>
+  <tr><td>문서 이력</td><td>3.0 (2026-09-17) 전면 개편 · 3.1 (2026-11-02) 인증 시험 범위 기준 정리 · 3.2 (2026-11-22) 제품 동작과 대조해 본문 정리 · 3.3 (2026-12-07) 인증 범위 밖 기능 · 장비 표시(§1.6), 로그인 잠금 · 비밀번호 규칙, 약어 · 찾아보기 추가</td></tr>
+</table>
+<h3 id="appx-abbr">11.6 약어</h3>
+<p>이 매뉴얼에 나오는 약어와 영문 머리글자입니다.</p>
+<table class="cols-2-4-4">
+  <tr><th>약어</th><th>원어</th><th>뜻</th></tr>
+  <tr><td>API</td><td>Application Programming Interface</td><td>프로그램 사이의 연동 규약</td></tr>
+  <tr><td>AVX2</td><td>Advanced Vector Extensions 2</td><td>CPU 벡터 연산 명령어. VMS 에 필수(§1.3)</td></tr>
+  <tr><td>CLAHE</td><td>Contrast Limited Adaptive Histogram Equalization</td><td>영역별 대비 보정</td></tr>
+  <tr><td>Cp / Cpk</td><td>Process Capability Index</td><td>공정 능력 지수</td></tr>
+  <tr><td>CPU</td><td>Central Processing Unit</td><td>중앙 처리 장치</td></tr>
+  <tr><td>CSV</td><td>Comma-Separated Values</td><td>쉼표로 구분한 텍스트 파일 형식</td></tr>
+  <tr><td>Cuda</td><td>Compute Unified Device Architecture</td><td>GPU 연산 방식. GPU 추론은 인증 범위 밖(§1.6)</td></tr>
+  <tr><td>DAQNavi</td><td>—</td><td>Advantech IO 보드 드라이버. Advantech 보드는 인증 범위 밖(§1.6)</td></tr>
+  <tr><td>DASK</td><td>Data Acquisition Software Kit</td><td>ADLink IO 보드 드라이버(PCIS-DASK)</td></tr>
+  <tr><td>DB</td><td>Database</td><td>데이터베이스</td></tr>
+  <tr><td>FMA</td><td>Fused Multiply-Add</td><td>곱셈과 덧셈을 한 번에 하는 CPU 명령어. VMS 에 필수(§1.3)</td></tr>
+  <tr><td>GigE</td><td>Gigabit Ethernet</td><td>1Gbps 이더넷. 카메라 연결 규격 GigE Vision</td></tr>
+  <tr><td>GPU</td><td>Graphics Processing Unit</td><td>그래픽 처리 장치</td></tr>
+  <tr><td>GS1</td><td>—</td><td>국제 상품 식별 코드 표준과 그 데이터 규격</td></tr>
+  <tr><td>HSV</td><td>Hue · Saturation · Value</td><td>색상 · 채도 · 명도 색 공간</td></tr>
+  <tr><td>HTTP / HTTPS</td><td>HyperText Transfer Protocol (Secure)</td><td>웹 통신 규약 / 암호화된 웹 통신</td></tr>
+  <tr><td>ID</td><td>Identifier</td><td>식별자, 계정 이름</td></tr>
+  <tr><td>IO</td><td>Input / Output</td><td>디지털 입출력</td></tr>
+  <tr><td>IP</td><td>Internet Protocol</td><td>네트워크 주소 체계</td></tr>
+  <tr><td>JSON</td><td>JavaScript Object Notation</td><td>설정 · 데이터 파일 형식</td></tr>
+  <tr><td>KPI</td><td>Key Performance Indicator</td><td>핵심 성과 지표</td></tr>
+  <tr><td>Lab</td><td>CIE L*a*b*</td><td>밝기 · 적녹 · 황청 축의 색 공간</td></tr>
+  <tr><td>LTSC</td><td>Long-Term Servicing Channel</td><td>Windows 장기 서비스 채널</td></tr>
+  <tr><td>MSI</td><td>Windows Installer 패키지</td><td>Windows 설치 파일 형식</td></tr>
+  <tr><td>MTBF</td><td>Mean Time Between Failures</td><td>평균 고장 간격</td></tr>
+  <tr><td>MTTR</td><td>Mean Time To Repair</td><td>평균 수리 시간</td></tr>
+  <tr><td>NCC</td><td>Normalized Cross-Correlation</td><td>정규화 상관 템플릿 매칭</td></tr>
+  <tr><td>NG / OK</td><td>No Good / OK</td><td>불량 / 양품 판정</td></tr>
+  <tr><td>OCR</td><td>Optical Character Recognition</td><td>광학 문자 인식</td></tr>
+  <tr><td>OCV</td><td>Optical Character Verification</td><td>광학 문자 검증</td></tr>
+  <tr><td>OEE</td><td>Overall Equipment Effectiveness</td><td>설비 종합 효율</td></tr>
+  <tr><td>ONNX</td><td>Open Neural Network Exchange</td><td>딥러닝 모델 교환 파일 형식</td></tr>
+  <tr><td>PC</td><td>Personal Computer</td><td>개인용 컴퓨터. 라인 PC · 서버 PC</td></tr>
+  <tr><td>PCI</td><td>Peripheral Component Interconnect</td><td>PC 확장 슬롯 규격</td></tr>
+  <tr><td>PDF</td><td>Portable Document Format</td><td>문서 파일 형식</td></tr>
+  <tr><td>PDF417</td><td>—</td><td>2D 적층형 바코드 규격</td></tr>
+  <tr><td>PIN</td><td>Personal Identification Number</td><td>작업자 숫자 비밀번호(4~8 자리)</td></tr>
+  <tr><td>PROC</td><td>Processing time</td><td>검사 1 건 처리 시간(ms)</td></tr>
+  <tr><td>QR</td><td>Quick Response code</td><td>2D 매트릭스 코드</td></tr>
+  <tr><td>RF-DETR</td><td>— (DETR = DEtection TRansformer)</td><td>트랜스포머 기반 검출 · 분할 모델 구조</td></tr>
+  <tr><td>ROI</td><td>Region of Interest</td><td>검사 관심 영역</td></tr>
+  <tr><td>S/N</td><td>Serial Number</td><td>제품 일련번호</td></tr>
+  <tr><td>SDK</td><td>Software Development Kit</td><td>소프트웨어 개발 도구</td></tr>
+  <tr><td>SHA-256</td><td>Secure Hash Algorithm 256-bit</td><td>파일 무결성 검증 해시</td></tr>
+  <tr><td>SLM</td><td>Small Language Model</td><td>소형 언어 모델. SLM Recipe Bot 은 인증 범위 밖(§1.6)</td></tr>
+  <tr><td>SPC</td><td>Statistical Process Control</td><td>통계적 공정 관리</td></tr>
+  <tr><td>SSO</td><td>Single Sign-On</td><td>통합 로그인 — VMS 로그인을 Web 계정으로 확인(§3.3)</td></tr>
+  <tr><td>SW</td><td>Software</td><td>소프트웨어</td></tr>
+  <tr><td>TACT TIME</td><td>Tact time</td><td>연속 검사 사이클 간격(초)</td></tr>
+  <tr><td>TCP / UDP</td><td>Transmission Control / User Datagram Protocol</td><td>네트워크 전송 규약</td></tr>
+  <tr><td>TensorRT</td><td>—</td><td>GPU 추론 가속 엔진. GPU 추론은 인증 범위 밖(§1.6)</td></tr>
+  <tr><td>UAC</td><td>User Account Control</td><td>Windows 권한 확인 창</td></tr>
+  <tr><td>UI</td><td>User Interface</td><td>사용자 화면</td></tr>
+  <tr><td>URL</td><td>Uniform Resource Locator</td><td>웹 주소</td></tr>
+  <tr><td>.vpc</td><td>—</td><td>VMS 3D 점군 저장 파일(제품 고유 형식)</td></tr>
+  <tr><td>WO</td><td>Work Order</td><td>작업지시</td></tr>
+  <tr><td>ZIP</td><td>—</td><td>압축 파일 형식</td></tr>
+</table>
+<h3 id="appx-index">11.7 찾아보기</h3>
+<p>용어와 화면 이름을 가나다 · 알파벳 순으로 모았습니다. 오른쪽은 설명이 있는 절 번호입니다.</p>
+<table class="cols-1-5-3">
+  <tr><th>구분</th><th>용어</th><th>절</th></tr>
+  <tr><td>숫자 · 기호</td><td>3D Geometry</td><td>§6.10</td></tr>
+  <tr><td></td><td>3D 검사</td><td>§6.9 · §6.10 · §7.9</td></tr>
+  <tr><td>ㄱ</td><td>감사 로그</td><td>§4.11 · §8.23</td></tr>
+  <tr><td></td><td>계정과 권한</td><td>§4.12</td></tr>
+  <tr><td></td><td>관리자 도구</td><td>§4.11</td></tr>
+  <tr><td></td><td>교대 리포트</td><td>§8.14</td></tr>
+  <tr><td></td><td>교대 마스터</td><td>§8.21</td></tr>
+  <tr><td></td><td>권장 사양</td><td>§1.3</td></tr>
+  <tr><td></td><td>기하 계산</td><td>§6.6</td></tr>
+  <tr><td>ㄴ</td><td>네트워크 · 방화벽</td><td>§2.4 · §10.5</td></tr>
+  <tr><td></td><td>노드 (시퀀스)</td><td>§5.10</td></tr>
+  <tr><td>ㄷ</td><td>단독 모드</td><td>§3.3 · §4.9</td></tr>
+  <tr><td></td><td>단축키</td><td>§11.1</td></tr>
+  <tr><td></td><td>대시보드</td><td>§8.3</td></tr>
+  <tr><td></td><td>데이터 보존</td><td>§4.11 · §9.2</td></tr>
+  <tr><td></td><td>도구 배치 · 연결</td><td>§5.5</td></tr>
+  <tr><td></td><td>딥러닝 추론</td><td>§5.12 · §6.11 · §7.7</td></tr>
+  <tr><td>ㄹ</td><td>라이선스</td><td>§2.5 · §3.6 · §8.24 · §9.4</td></tr>
+  <tr><td></td><td>라인 번호 (Client Index)</td><td>§1.4 · §3.3 · §8.27</td></tr>
+  <tr><td></td><td>레시피</td><td>§1.4 · §4.6 · §5.3</td></tr>
+  <tr><td></td><td>레시피 파라미터 (검사 기준값)</td><td>§5.7 · §8.10</td></tr>
+  <tr><td></td><td>로그 · 데이터 위치</td><td>§9.6</td></tr>
+  <tr><td></td><td>로그인</td><td>§4.3 · §8.1</td></tr>
+  <tr><td></td><td>로그인 잠금 (연속 실패)</td><td>§4.3 · §4.12 · §8.1 · §8.9</td></tr>
+  <tr><td>ㅁ</td><td>문제 보고</td><td>§9.7</td></tr>
+  <tr><td></td><td>문제점 및 조치</td><td>10 장</td></tr>
+  <tr><td>ㅂ</td><td>배치 테스트</td><td>§5.11</td></tr>
+  <tr><td></td><td>백업 · 복원</td><td>§4.11 · §9.1</td></tr>
+  <tr><td></td><td>보안 모드 (Production / Development)</td><td>§3.6 · §2.4</td></tr>
+  <tr><td></td><td>불량 코드</td><td>§8.13</td></tr>
+  <tr><td></td><td>불량률 예측</td><td>§8.20</td></tr>
+  <tr><td></td><td>비밀번호 규칙</td><td>§3.3 · §4.11 · §4.12 · §8.1</td></tr>
+  <tr><td></td><td>비밀번호 변경</td><td>§8.1</td></tr>
+  <tr><td></td><td>비전 클라이언트 (라인)</td><td>§8.16</td></tr>
+  <tr><td>ㅅ</td><td>사용자 승인</td><td>§8.22</td></tr>
+  <tr><td></td><td>사이드 패널</td><td>§4.6</td></tr>
+  <tr><td></td><td>상태바</td><td>§4.7</td></tr>
+  <tr><td></td><td>생산 이력</td><td>§4.10 · §8.6</td></tr>
+  <tr><td></td><td>설비 신뢰성 (MTBF / MTTR)</td><td>§8.18</td></tr>
+  <tr><td></td><td>설정 마법사</td><td>3 장</td></tr>
+  <tr><td></td><td>설치</td><td>§2.1 · §2.2</td></tr>
+  <tr><td></td><td>수동 검사</td><td>§4.5</td></tr>
+  <tr><td></td><td>스텝</td><td>§1.4 · §5.3</td></tr>
+  <tr><td></td><td>시스템 설정 (웹)</td><td>§8.25</td></tr>
+  <tr><td></td><td>시퀀스 편집기</td><td>§5.10</td></tr>
+  <tr><td>ㅇ</td><td>안돈 보드</td><td>§8.4</td></tr>
+  <tr><td></td><td>알람</td><td>§8.5</td></tr>
+  <tr><td></td><td>약어</td><td>§11.6</td></tr>
+  <tr><td></td><td>얼라인</td><td>§6.4 · §7.8</td></tr>
+  <tr><td></td><td>업그레이드 · 제거</td><td>§2.6</td></tr>
+  <tr><td></td><td>업데이트 (인앱)</td><td>§2.6 · §4.6</td></tr>
+  <tr><td></td><td>예방 보전</td><td>§8.19</td></tr>
+  <tr><td></td><td>예제 템플릿 갤러리</td><td>§5.8</td></tr>
+  <tr><td></td><td>운영 흐름</td><td>§1.2 · §4.3</td></tr>
+  <tr><td></td><td>이미지 가져오기</td><td>§5.4</td></tr>
+  <tr><td></td><td>이미지 저장</td><td>§4.6</td></tr>
+  <tr><td></td><td>인증 범위 밖 기능 · 장비</td><td>§1.6</td></tr>
+  <tr><td>ㅈ</td><td>자동 백업</td><td>§4.11 · §9.1</td></tr>
+  <tr><td></td><td>작업 절차</td><td>§4.8</td></tr>
+  <tr><td></td><td>작업자</td><td>§1.4 · §4.3 · §8.9</td></tr>
+  <tr><td></td><td>작업지시</td><td>§1.4 · §4.3 · §8.7</td></tr>
+  <tr><td></td><td>점군 (.vpc)</td><td>§6.9 · §6.10 · §7.9</td></tr>
+  <tr><td></td><td>제품 (기준 정보)</td><td>§8.8</td></tr>
+  <tr><td></td><td>좌석 (라이선스)</td><td>§2.5 · §9.4</td></tr>
+  <tr><td></td><td>지원 패키지</td><td>§4.11 · §9.7</td></tr>
+  <tr><td>ㅊ</td><td>추적 정보 (Ctx)</td><td>§4.3</td></tr>
+  <tr><td>ㅋ</td><td>카메라 교체 · IP 변경</td><td>§9.3</td></tr>
+  <tr><td></td><td>카메라 설정</td><td>§3.4 · §4.5 · §5.3</td></tr>
+  <tr><td></td><td>카메라 캘리브레이션</td><td>§5.9</td></tr>
+  <tr><td></td><td>키오스크</td><td>§8.9</td></tr>
+  <tr><td>ㅍ</td><td>파레토 분석</td><td>§8.11</td></tr>
+  <tr><td></td><td>판정 규칙</td><td>§5.6</td></tr>
+  <tr><td>ㅎ</td><td>핵심 용어</td><td>§1.4</td></tr>
+  <tr><td></td><td>화면 구성 (VisionSetup)</td><td>§5.1</td></tr>
+  <tr><td></td><td>화면 구성 (VMS)</td><td>§4.2</td></tr>
+  <tr><td></td><td>회원가입</td><td>§8.1</td></tr>
+  <tr><td>A</td><td>Anomaly</td><td>§6.11</td></tr>
+  <tr><td></td><td>Audit Log Viewer</td><td>§4.11</td></tr>
+  <tr><td></td><td>Auto Backup Settings</td><td>§4.11</td></tr>
+  <tr><td></td><td>AUTO RUN / STOP</td><td>§4.3</td></tr>
+  <tr><td>B</td><td>Backup / Restore</td><td>§4.11</td></tr>
+  <tr><td></td><td>Blob</td><td>§6.5 · §7.1</td></tr>
+  <tr><td></td><td>Blur</td><td>§6.1</td></tr>
+  <tr><td>C</td><td>Calibration</td><td>§5.9 · §6.14</td></tr>
+  <tr><td></td><td>Caliper</td><td>§6.6 · §7.2</td></tr>
+  <tr><td></td><td>Camera Manager</td><td>§5.12</td></tr>
+  <tr><td></td><td>Circle Fit</td><td>§6.6</td></tr>
+  <tr><td></td><td>Classify</td><td>§6.11</td></tr>
+  <tr><td></td><td>Code Reader</td><td>§6.8 · §7.5</td></tr>
+  <tr><td></td><td>Color Extract</td><td>§6.13 · §7.4</td></tr>
+  <tr><td></td><td>Color Match</td><td>§6.13</td></tr>
+  <tr><td>D</td><td>Detection</td><td>§6.11</td></tr>
+  <tr><td>E</td><td>Edge Detection</td><td>§6.2</td></tr>
+  <tr><td></td><td>Ensemble</td><td>§6.12</td></tr>
+  <tr><td>F</td><td>Feature Match</td><td>§6.3 · §7.3</td></tr>
+  <tr><td></td><td>Fixture</td><td>§1.4 · §7.3</td></tr>
+  <tr><td>G</td><td>Geometry</td><td>§6.6</td></tr>
+  <tr><td></td><td>Grayscale</td><td>§6.2</td></tr>
+  <tr><td>H</td><td>Health Check</td><td>§4.11</td></tr>
+  <tr><td></td><td>Height Slicer</td><td>§6.10</td></tr>
+  <tr><td></td><td>Histogram</td><td>§6.2</td></tr>
+  <tr><td>I</td><td>Image Enhance</td><td>§6.1</td></tr>
+  <tr><td></td><td>Image Rectify</td><td>§6.14</td></tr>
+  <tr><td></td><td>Image Saving</td><td>§4.6</td></tr>
+  <tr><td></td><td>Inference Settings</td><td>§5.12</td></tr>
+  <tr><td>K</td><td>KPI 스트립</td><td>§4.4</td></tr>
+  <tr><td>L</td><td>Line Fit</td><td>§6.6</td></tr>
+  <tr><td></td><td>local-admin (비상 계정)</td><td>§3.3 · §4.12</td></tr>
+  <tr><td></td><td>Lot</td><td>§1.4 · §8.7</td></tr>
+  <tr><td>M</td><td>Match Align</td><td>§6.4</td></tr>
+  <tr><td></td><td>Morphology</td><td>§6.1</td></tr>
+  <tr><td></td><td>Multi-Step Align</td><td>§6.4</td></tr>
+  <tr><td>O</td><td>OCR</td><td>§6.7 · §7.6</td></tr>
+  <tr><td></td><td>OCV</td><td>§6.7 · §7.6</td></tr>
+  <tr><td></td><td>OEE</td><td>§8.17</td></tr>
+  <tr><td>P</td><td>PDF 리포트</td><td>§8.15</td></tr>
+  <tr><td></td><td>Photometric Stereo</td><td>§6.15</td></tr>
+  <tr><td></td><td>PIN (작업자)</td><td>§4.3 · §8.9</td></tr>
+  <tr><td></td><td>Plane Fit</td><td>§6.10</td></tr>
+  <tr><td></td><td>PointCloud Cluster</td><td>§6.9</td></tr>
+  <tr><td></td><td>PointCloud Deviation</td><td>§6.10</td></tr>
+  <tr><td></td><td>PointCloud Filter</td><td>§6.9</td></tr>
+  <tr><td></td><td>PointCloud Line Fit</td><td>§6.10</td></tr>
+  <tr><td></td><td>PointCloud Mask Crop</td><td>§6.9</td></tr>
+  <tr><td></td><td>PointCloud Registration</td><td>§6.9</td></tr>
+  <tr><td></td><td>Polar Unwrap</td><td>§6.1</td></tr>
+  <tr><td>R</td><td>Recent Inspections</td><td>§4.6</td></tr>
+  <tr><td></td><td>Recipe Manager</td><td>§5.3</td></tr>
+  <tr><td></td><td>Result</td><td>§5.6 · §6.12</td></tr>
+  <tr><td></td><td>Retention Settings</td><td>§4.11</td></tr>
+  <tr><td></td><td>RF-DETR-seg</td><td>§6.11</td></tr>
+  <tr><td></td><td>ROI</td><td>§1.4 · §5.5</td></tr>
+  <tr><td>S</td><td>Segmentation</td><td>§6.11</td></tr>
+  <tr><td></td><td>Shape Match</td><td>§6.3</td></tr>
+  <tr><td></td><td>SLM Recipe Bot</td><td>§5.12</td></tr>
+  <tr><td></td><td>SPC 관리도</td><td>§8.12</td></tr>
+  <tr><td></td><td>Statistics</td><td>§4.6</td></tr>
+  <tr><td></td><td>Support Package</td><td>§4.11 · §9.7</td></tr>
+  <tr><td></td><td>System Log</td><td>§4.7</td></tr>
+  <tr><td>T</td><td>Threshold</td><td>§6.2</td></tr>
+  <tr><td>U</td><td>Updates</td><td>§4.6</td></tr>
+  <tr><td></td><td>User Management</td><td>§4.11</td></tr>
+  <tr><td>W</td><td>Web Parameters</td><td>§4.6</td></tr>
+  <tr><td></td><td>Web SSO</td><td>§3.3 · §4.12</td></tr>
+  <tr><td></td><td>Web 서버 설치</td><td>§2.3</td></tr>
 </table>
 </section>
 
