@@ -78,9 +78,11 @@ namespace VMS.Tests.Services
         }
 
         [Fact]
-        public void SeedInitialAdmin_minimum_8_chars_accepted()
+        public void SeedInitialAdmin_follows_password_policy()
         {
-            Assert.True(_service.SeedInitialAdmin("12345678"));
+            // Web 과 같은 규칙 — 숫자 8자(1종)는 거부, 3종 8자는 통과
+            Assert.False(_service.SeedInitialAdmin("12345678"));
+            Assert.True(_service.SeedInitialAdmin("Abcd123!"));
         }
 
         [Fact]

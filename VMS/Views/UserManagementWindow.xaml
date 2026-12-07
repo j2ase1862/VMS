@@ -103,7 +103,8 @@
                         <TextBlock Text="Password" Foreground="{StaticResource Brush.Text.Secondary}" FontSize="11" Margin="0,0,0,2"/>
                         <PasswordBox x:Name="NewPasswordBox"
                                      Background="{StaticResource Brush.Surface.Overlay}" Foreground="White" BorderBrush="#3D3D3D"
-                                     Padding="6,4" Margin="0,0,0,6" CaretBrush="White"/>
+                                     Padding="6,4" Margin="0,0,0,2" CaretBrush="White"/>
+                        <TextBlock Text="3종(대·소문자·숫자·특수문자) 섞어 8자 이상, 2종이면 10자 이상" Foreground="{StaticResource Brush.Text.Secondary}" FontSize="10" TextWrapping="Wrap" Margin="0,0,0,6"/>
 
                         <TextBlock Text="Grade" Foreground="{StaticResource Brush.Text.Secondary}" FontSize="11" Margin="0,0,0,2"/>
                         <ComboBox ItemsSource="{Binding GradeValues}"
@@ -151,7 +152,8 @@
                         <TextBlock Text="New Password" Foreground="{StaticResource Brush.Text.Secondary}" FontSize="11" Margin="0,8,0,2"/>
                         <PasswordBox x:Name="ChangePasswordBox"
                                      Background="{StaticResource Brush.Surface.Overlay}" Foreground="White" BorderBrush="#3D3D3D"
-                                     Padding="6,4" Margin="0,0,0,6" CaretBrush="White"/>
+                                     Padding="6,4" Margin="0,0,0,2" CaretBrush="White"/>
+                        <TextBlock Text="3종(대·소문자·숫자·특수문자) 섞어 8자 이상, 2종이면 10자 이상" Foreground="{StaticResource Brush.Text.Secondary}" FontSize="10" TextWrapping="Wrap" Margin="0,0,0,6"/>
 
                         <Button Content="Change Password"
                                 Command="{Binding ChangePasswordCommand}"

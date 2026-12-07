@@ -30,7 +30,8 @@ namespace VMS.Tests.ViewModels
             _tempDir = Path.Combine(Path.GetTempPath(), $"users_lvm_{Guid.NewGuid():N}");
             _userService = new UserService(_tempDir);
             // Option C: admin 명시 시드 (디폴트 시드 제거됨)
-            _userService.SeedInitialAdmin("admin123", "Administrator");
+            _userService.SeedInitialAdmin("Admin#123", "Administrator");
+            _userService.SetLocalFallbackPassword("Fallback#123");   // 설정 마법사에서 정한 것으로 친다
         }
 
         public void Dispose()
@@ -51,7 +52,7 @@ namespace VMS.Tests.ViewModels
                 url => throw new InvalidOperationException("Web should not be called"));
 
             vm.Username = "admin";
-            vm.Password = "admin123";
+            vm.Password = "Admin#123";
             await vm.LoginCommand.ExecuteAsync(null);
 
             Assert.True(vm.IsAuthenticated);
@@ -84,7 +85,7 @@ namespace VMS.Tests.ViewModels
                 url => throw new InvalidOperationException("local-admin must not call Web"));
 
             vm.Username = UserService.LocalFallbackUsername;
-            vm.Password = UserService.LocalFallbackDefaultPassword;
+            vm.Password = "Fallback#123";
             await vm.LoginCommand.ExecuteAsync(null);
 
             Assert.True(vm.IsAuthenticated);
@@ -100,7 +101,7 @@ namespace VMS.Tests.ViewModels
                 url => throw new InvalidOperationException("local-admin must not call Web"));
 
             vm.Username = "LOCAL-ADMIN";
-            vm.Password = UserService.LocalFallbackDefaultPassword;
+            vm.Password = "Fallback#123";
             await vm.LoginCommand.ExecuteAsync(null);
 
             Assert.True(vm.IsAuthenticated);

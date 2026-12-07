@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using Microsoft.Data.Sqlite;
+using VMS.Core.Security;
 
 namespace VMS.AppSetup.Services
 {
@@ -15,12 +16,19 @@ namespace VMS.AppSetup.Services
     /// wizard 첫 실행에서 비밀번호 시드가 완료되도록. VMS 측 CREATE TABLE IF NOT EXISTS /
     /// local-admin 조건부 시드는 idempotent 라 이후 부팅과 충돌 없음.
     /// 비밀번호는 BCrypt 해시로만 저장. 평문은 호출 후 즉시 폐기.
+    /// 비밀번호 규칙은 <see cref="PasswordPolicy"/> (VMS 사용자 관리 · Web 과 같다).
     /// </summary>
     public static class InitialAdminSeeder
     {
         private const string DbFileName = "BodaVision.db";
         private const string LocalFallbackUsername = "local-admin";
         private const int AdminGrade = 2;   // VMS.Models.UserGrade.Admin
+
+        /// <summary>VMS UserService.LocalFallbackUnsetHash 와 같은 값 — 비밀번호가 정해지지 않은 local-admin</summary>
+        internal const string LocalFallbackUnsetHash = "!unset";
+
+        /// <summary>VMS UserService.LegacyLocalFallbackPassword 와 같은 값 — 예전 판의 초기 비밀번호(로그인 거부 대상)</summary>
+        internal const string LegacyLocalFallbackPassword = "vasim1234";
 
         /// <summary>VMS UserService 가 사용하는 DB 경로 (인스턴스별 AppData).</summary>
         public static string GetDefaultDbPath() =>
@@ -54,7 +62,50 @@ namespace VMS.AppSetup.Services
                     LastLoginAt TEXT
                 )";
             create.ExecuteNonQuery();
+            EnsureLockoutColumns(conn);
             return conn;
+        }
+
+        /// <summary>연속 실패 잠금 열 — VMS UserService.EnsureLockoutColumns 와 같다 (없을 때만 더한다).</summary>
+        private static void EnsureLockoutColumns(SqliteConnection conn)
+        {
+            var columns = new System.Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            using (var info = conn.CreateCommand())
+            {
+                info.CommandText = "PRAGMA table_info(Users)";
+                using var r = info.ExecuteReader();
+                while (r.Read()) columns.Add(r.GetString(1));
+            }
+            if (!columns.Contains("FailedLoginCount"))
+            {
+                using var alter = conn.CreateCommand();
+                alter.CommandText = "ALTER TABLE Users ADD COLUMN FailedLoginCount INTEGER NOT NULL DEFAULT 0";
+                alter.ExecuteNonQuery();
+            }
+            if (!columns.Contains("LockoutUntil"))
+            {
+                using var alter = conn.CreateCommand();
+                alter.CommandText = "ALTER TABLE Users ADD COLUMN LockoutUntil TEXT";
+                alter.ExecuteNonQuery();
+            }
+        }
+
+        /// <summary>
+        /// 비상 계정 local-admin 을 지금 쓸 수 없는지 — 행이 없거나, 비밀번호가 정해지지 않았거나, 예전 초기 비밀번호 그대로.
+        /// 저장 완료 창에서 "정하지 않으면 비상 계정을 쓸 수 없다" 고 알리는 데 쓴다. DB 파일이 없으면 true (만들지 않음).
+        /// </summary>
+        public static bool LocalFallbackNeedsPassword(string dbPath = "")
+        {
+            if (string.IsNullOrEmpty(dbPath)) dbPath = GetDefaultDbPath();
+            if (!File.Exists(dbPath)) return true;
+
+            using var conn = OpenWithSchema(dbPath);
+            using var q = conn.CreateCommand();
+            q.CommandText = "SELECT PasswordHash FROM Users WHERE Username = @username COLLATE NOCASE";
+            q.Parameters.AddWithValue("@username", LocalFallbackUsername);
+            if (q.ExecuteScalar() is not string hash || hash == LocalFallbackUnsetHash) return true;
+            try { return BCrypt.Net.BCrypt.Verify(LegacyLocalFallbackPassword, hash); }
+            catch (BCrypt.Net.SaltParseException) { return true; }
         }
 
         /// <summary>
@@ -74,13 +125,13 @@ namespace VMS.AppSetup.Services
         }
 
         /// <summary>
-        /// admin 시드 — 빈 비밀번호면 skip, 길이 8 미만이면 false.
+        /// admin 시드 — 빈 비밀번호면 skip, 비밀번호 규칙(<see cref="PasswordPolicy"/>)에 맞지 않으면 false.
         /// 이미 admin 존재시 false 반환 (덮어쓰기 안 함).
         /// DB 파일이 없으면 생성 후 시드 (신규 install 첫 wizard 실행 지원).
         /// </summary>
         public static bool SeedAdminIfMissing(string password, string dbPath = "")
         {
-            if (string.IsNullOrWhiteSpace(password) || password.Length < 8) return false;
+            if (!PasswordPolicy.IsComplexEnough(password)) return false;
             if (string.IsNullOrEmpty(dbPath)) dbPath = GetDefaultDbPath();
 
             using var conn = OpenWithSchema(dbPath);
@@ -100,14 +151,15 @@ namespace VMS.AppSetup.Services
         }
 
         /// <summary>
-        /// local-admin 비밀번호 변경 — 빈 비밀번호면 skip, 8 미만이면 false.
+        /// local-admin 비밀번호 변경 — 빈 비밀번호면 skip, 비밀번호 규칙에 맞지 않거나 예전 초기 비밀번호면 false.
+        /// 새로 정하면 연속 실패 잠금도 푼다.
         /// 행이 없으면 시드 (신규 install 에서 VMS 가 아직 안 떠 local-admin 미생성인 경우).
         /// VMS InitializeDatabase 의 local-admin 조건부 시드는 행이 있으면 건드리지 않으므로
         /// 여기서 넣은 비밀번호가 이후 VMS 부팅에서 디폴트로 덮이지 않음.
         /// </summary>
         public static bool SetLocalFallbackPassword(string newPassword, string dbPath = "")
         {
-            if (string.IsNullOrWhiteSpace(newPassword) || newPassword.Length < 8) return false;
+            if (!PasswordPolicy.IsComplexEnough(newPassword) || newPassword == LegacyLocalFallbackPassword) return false;
             if (string.IsNullOrEmpty(dbPath)) dbPath = GetDefaultDbPath();
 
             using var conn = OpenWithSchema(dbPath);
@@ -115,7 +167,7 @@ namespace VMS.AppSetup.Services
 
             using var upd = conn.CreateCommand();
             upd.CommandText = @"
-                UPDATE Users SET PasswordHash = @hash
+                UPDATE Users SET PasswordHash = @hash, FailedLoginCount = 0, LockoutUntil = NULL
                 WHERE Username = @username COLLATE NOCASE";
             upd.Parameters.AddWithValue("@hash", hash);
             upd.Parameters.AddWithValue("@username", LocalFallbackUsername);

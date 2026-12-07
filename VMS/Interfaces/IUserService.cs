@@ -12,6 +12,9 @@ namespace VMS.Interfaces
 
         bool Authenticate(string username, string password);
 
+        /// <summary>로컬 로그인 — 거절 이유(연속 실패 잠금 · local-admin 비밀번호 미설정 등)와 화면 문장을 함께 돌려준다.</summary>
+        LoginOutcome AuthenticateDetailed(string username, string password);
+
         /// <summary>
         /// BODA.VMS.Web 의 /api/auth/login 으로 SSO 위임. Web 응답이 Success 면 CurrentUser 를
         /// in-memory User 로 set (DB 영속 없음). 실패 분기는 AuditLog 기록 + false 반환 — 호출자가

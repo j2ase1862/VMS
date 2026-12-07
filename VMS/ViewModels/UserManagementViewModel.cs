@@ -73,6 +73,12 @@ namespace VMS.ViewModels
                 return;
             }
 
+            if (!VMS.Core.Security.PasswordPolicy.IsComplexEnough(NewPassword))
+            {
+                StatusMessage = VMS.Core.Security.PasswordPolicy.Rule;
+                return;
+            }
+
             var displayName = string.IsNullOrWhiteSpace(NewDisplayName)
                 ? NewUsername
                 : NewDisplayName;
@@ -123,9 +129,15 @@ namespace VMS.ViewModels
                 return;
             }
 
+            if (!VMS.Core.Security.PasswordPolicy.IsComplexEnough(ChangePasswordValue))
+            {
+                StatusMessage = VMS.Core.Security.PasswordPolicy.Rule;
+                return;
+            }
+
             if (_userService.ChangePassword(SelectedUser.UserId, ChangePasswordValue))
             {
-                StatusMessage = $"'{SelectedUser.Username}'의 비밀번호가 변경되었습니다.";
+                StatusMessage = $"'{SelectedUser.Username}'의 비밀번호가 변경되었습니다. (잠겨 있었다면 잠금도 풀렸습니다)";
                 ChangePasswordValue = string.Empty;
             }
             else

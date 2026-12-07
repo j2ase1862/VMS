@@ -334,7 +334,7 @@
                                         부팅 자동시작으로 전환된 뒤 바로 시작됩니다 (관리자 권한 승인 필요).
                                     </TextBlock>
 
-                                    <TextBlock Style="{StaticResource LabelStyle}"><Run Text="Web Admin 비밀번호"/><InlineUIContainer BaselineAlignment="Center"><controls:HelpIcon CustomTitle="Web Admin 비밀번호" CustomDescription="Web 서버 관리자(admin) 계정의 초기 비밀번호입니다. 최소 8자, 12자 이상을 권장합니다. 첫 로그인 후 Web 관리 화면에서 변경할 수 있습니다." Margin="5,0,0,0"/></InlineUIContainer></TextBlock>
+                                    <TextBlock Style="{StaticResource LabelStyle}"><Run Text="Web Admin 비밀번호"/><InlineUIContainer BaselineAlignment="Center"><controls:HelpIcon CustomTitle="Web Admin 비밀번호" CustomDescription="Web 서버 관리자(admin) 계정의 초기 비밀번호입니다. 3종(대문자 · 소문자 · 숫자 · 특수문자)을 섞으면 8자 이상, 2종이면 10자 이상이어야 합니다. 첫 로그인 후 Web 관리 화면에서 변경할 수 있습니다." Margin="5,0,0,0"/></InlineUIContainer></TextBlock>
                                     <PasswordBox x:Name="WebAdminPasswordBox"
                                                  PasswordChanged="WebAdminPasswordBox_PasswordChanged"
                                                  IsVisibleChanged="WebAdminPasswordBox_IsVisibleChanged"
@@ -431,10 +431,10 @@
                                 <TextBlock TextWrapping="Wrap" FontSize="11" Margin="0,0,0,12"
                                            Foreground="{StaticResource BrushTextMuted}">
                                     <Bold>처음 설치할 때는 두 비밀번호를 모두 입력해야 합니다.</Bold> 기본 비밀번호는 제공되지 않습니다.
-                                    최소 8 자, 12 자 이상을 권장합니다. 이미 admin · local-admin 계정이 있는 PC 에서 비워 두면 기존 비밀번호가 그대로 유지됩니다.
+                                    대문자 · 소문자 · 숫자 · 특수문자 가운데 3종을 섞으면 8자 이상, 2종이면 10자 이상이어야 합니다. 이미 admin · local-admin 계정이 있는 PC 에서 비워 두면 기존 비밀번호가 그대로 유지됩니다. local-admin 비밀번호를 한 번도 정하지 않으면 비상 계정으로 로그인할 수 없습니다.
                                 </TextBlock>
 
-                                <TextBlock Style="{StaticResource LabelStyle}"><Run Text="VMS Admin 비밀번호"/><InlineUIContainer BaselineAlignment="Center"><controls:HelpIcon CustomTitle="VMS Admin 비밀번호" CustomDescription="VMS 관리자(admin) 계정의 초기 비밀번호입니다. 최소 8자, 12자 이상을 권장합니다. Web SSO 활성 시에는 admin 로그인이 Web 계정으로 위임되어 이 값은 사용되지 않습니다." Margin="5,0,0,0"/></InlineUIContainer></TextBlock>
+                                <TextBlock Style="{StaticResource LabelStyle}"><Run Text="VMS Admin 비밀번호"/><InlineUIContainer BaselineAlignment="Center"><controls:HelpIcon CustomTitle="VMS Admin 비밀번호" CustomDescription="VMS 관리자(admin) 계정의 초기 비밀번호입니다. 3종(대문자 · 소문자 · 숫자 · 특수문자)을 섞으면 8자 이상, 2종이면 10자 이상이어야 합니다. Web SSO 활성 시에는 admin 로그인이 Web 계정으로 위임되어 이 값은 사용되지 않습니다." Margin="5,0,0,0"/></InlineUIContainer></TextBlock>
                                 <!-- SSO 활성 시 로컬 admin 은 로그인에 사용되지 않으므로 입력을 막아
                                      "비밀번호를 설정했다" 는 착각을 차단. 비활성화 시 code-behind 가 입력값도 폐기. -->
                                 <PasswordBox x:Name="InitialAdminPasswordBox"

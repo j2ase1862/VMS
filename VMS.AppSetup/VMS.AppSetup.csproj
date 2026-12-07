@@ -93,6 +93,8 @@
     <Compile Include="..\VMS.Core\Security\Licensing\LicenseOptions.cs" Link="Licensing\LicenseOptions.cs" />
     <!-- 제품명 · 버전 단일 원천 — internal 로 컴파일 (VMS 가 AppSetup · VMS.Core 를 함께 참조) -->
     <Compile Include="..\VMS.Core\ProductInfo.cs" Link="ProductInfo.cs" />
+    <!-- 비밀번호 규칙 단일 원천 — VMS 사용자 관리 · 설정 마법사가 같은 규칙을 쓴다 (internal, PRODUCTINFO_INTERNAL) -->
+    <Compile Include="..\VMS.Core\Security\PasswordPolicy.cs" Link="Security\PasswordPolicy.cs" />
     <Compile Include="..\VMS.Core\Security\Licensing\LicenseCanonicalJson.cs" Link="Licensing\LicenseCanonicalJson.cs" />
     <Compile Include="..\VMS.Core\Security\Licensing\LicenseCrypto.cs" Link="Licensing\LicenseCrypto.cs" />
     <Compile Include="..\VMS.Core\Security\Licensing\LicenseKeyring.cs" Link="Licensing\LicenseKeyring.cs" />
