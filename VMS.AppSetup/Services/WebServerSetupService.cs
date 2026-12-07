@@ -98,8 +98,8 @@ namespace VMS.AppSetup.Services
                 ConfigJson: BuildConfigJson(adminPassword, GenerateJwtKey(), Path.Combine(_dataDir, "BodaVision.db")));
 
             // 비밀번호가 명령줄(프로세스 목록에 노출)에 실리지 않도록 사용자 프로필 임시 파일로
-            // 전달하고 적용 직후 삭제. 최종 산출물(appsettings.Production.json)의 시크릿 보관은
-            // 오프라인 설치 스크립트와 동일한 운영 방식이다.
+            // 전달하고 적용 직후 삭제. 최종 산출물(appsettings.Production.json)은 관리자 전용 ACL 이고,
+            // 그 안의 초기 admin 비밀번호는 Web 이 첫 시작에서 admin 을 만든 뒤 지운다(오프라인 설치 스크립트와 같다).
             var stamp = Guid.NewGuid().ToString("N");
             var payloadPath = Path.Combine(Path.GetTempPath(), $"boda-web-cfg-{stamp}.json");
             var resultPath = Path.Combine(Path.GetTempPath(), $"boda-web-cfg-{stamp}.result.json");
@@ -212,7 +212,7 @@ namespace VMS.AppSetup.Services
 
         /// <summary>
         /// 오프라인 설치 스크립트(Install-Web-Offline.ps1)와 동일한 형태의 운영 설정.
-        /// Initial:AdminPassword 는 첫 부팅 admin 시드에만 쓰이고 이후 무시된다.
+        /// Initial:AdminPassword 는 첫 부팅 admin 시드에만 쓰이고, Web(1.12.1~)이 시드 직후 이 파일에서 지운다.
         /// </summary>
         internal static string BuildConfigJson(string adminPassword, string jwtKey, string dbPath)
         {
