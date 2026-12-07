@@ -60,6 +60,8 @@ namespace VMS.VisionSetup.Services
                 }).ToList()
             };
 
+            WriteROIShape(tool, config);
+
             // 도구 타입별 파라미터 직렬화
             switch (tool)
             {
@@ -815,6 +817,7 @@ namespace VMS.VisionSetup.Services
             tool.ROIAngle = config.ROIAngle;
             tool.ROICenterX = config.ROICenterX;
             tool.ROICenterY = config.ROICenterY;
+            tool.AssociatedROIShape = ReadROIShape(tool, config);
 
             // FeatureMatch 구 레시피: 학습 원점이 없던 모델을 이제 확정된 ROI 로 재계산 (2026-09-04)
             if (tool is FeatureMatchTool legacyFm)
@@ -2199,6 +2202,94 @@ namespace VMS.VisionSetup.Services
                 if (p.TryGetValue("ValueMax", out var vmx)) tool.ValueMax = GetInt(vmx);
             }
             return tool;
+        }
+
+        #endregion
+
+        #region ROI Shape (Circle / Ellipse / Polygon)
+
+        // 원 · 타원 · 다각형 ROI 는 ROI 사각형(외접 사각형)만으로는 모양을 되살릴 수 없어 따로 저장한다.
+        // 저장하지 않던 시절에는 레시피를 다시 열거나 VMS 에서 운전하면 모양 마스크가 사라져
+        // 외접 사각형 전체를 검사했다(VS-38). 사각형 · 회전 사각형은 ROI · ROIAngle · ROICenter 로
+        // 충분하므로 쓰지 않는다(기존 레시피와 같은 모양). Circle Fit · Polar Unwrap 은 원 · 고리를
+        // 도구 자체 파라미터(중심 · 반지름)로 갖고 있어 제외한다.
+        private static bool KeepsOwnShape(VisionToolBase tool) => tool is CircleFitTool or PolarUnwrapTool;
+
+        private static void WriteROIShape(VisionToolBase tool, ToolConfig config)
+        {
+            if (!tool.UseROI || KeepsOwnShape(tool)) return;
+
+            switch (tool.AssociatedROIShape)
+            {
+                case CircleROI c when c.Radius > 0:
+                    config.ROIShapeType = nameof(ROIShapeType.Circle);
+                    config.ROIShapeData = new Dictionary<string, object>
+                    {
+                        ["CenterX"] = c.CenterX, ["CenterY"] = c.CenterY, ["Radius"] = c.Radius,
+                    };
+                    break;
+                case EllipseROI e when e.RadiusX > 0 && e.RadiusY > 0:
+                    config.ROIShapeType = nameof(ROIShapeType.Ellipse);
+                    config.ROIShapeData = new Dictionary<string, object>
+                    {
+                        ["CenterX"] = e.CenterX, ["CenterY"] = e.CenterY,
+                        ["RadiusX"] = e.RadiusX, ["RadiusY"] = e.RadiusY, ["Angle"] = e.Angle,
+                    };
+                    break;
+                case PolygonROI p when p.Points.Count >= 3:
+                    config.ROIShapeType = nameof(ROIShapeType.Polygon);
+                    config.ROIShapeData = new Dictionary<string, object>
+                    {
+                        // [x0, y0, x1, y1, …]
+                        ["Points"] = p.Points.SelectMany(pt => new[] { pt.X, pt.Y }).ToList(),
+                    };
+                    break;
+            }
+        }
+
+        private static ROIShape? ReadROIShape(VisionToolBase tool, ToolConfig config)
+        {
+            if (!config.UseROI || KeepsOwnShape(tool) || config.ROIShapeType == null || config.ROIShapeData == null)
+                return null;
+
+            var d = config.ROIShapeData;
+            double Num(string key) => d.TryGetValue(key, out var v) && v != null ? GetDouble(v) : 0.0;
+            string name = $"{config.Name} ROI";
+
+            switch (config.ROIShapeType)
+            {
+                case nameof(ROIShapeType.Circle):
+                    return Num("Radius") > 0
+                        ? new CircleROI(Num("CenterX"), Num("CenterY"), Num("Radius")) { Name = name }
+                        : null;
+                case nameof(ROIShapeType.Ellipse):
+                    return Num("RadiusX") > 0 && Num("RadiusY") > 0
+                        ? new EllipseROI(Num("CenterX"), Num("CenterY"), Num("RadiusX"), Num("RadiusY"), Num("Angle")) { Name = name }
+                        : null;
+                case nameof(ROIShapeType.Polygon):
+                    if (!d.TryGetValue("Points", out var raw) || raw == null) return null;
+                    var flat = ReadDoubleList(raw);
+                    if (flat.Count < 6 || flat.Count % 2 != 0) return null;
+                    var pts = new List<System.Windows.Point>(flat.Count / 2);
+                    for (int i = 0; i < flat.Count; i += 2)
+                        pts.Add(new System.Windows.Point(flat[i], flat[i + 1]));
+                    return new PolygonROI(pts) { Name = name };
+                default:
+                    return null;
+            }
+        }
+
+        /// <summary>파일에서 읽은 JsonElement 배열 · 메모리의 숫자 목록 모두 받는다.</summary>
+        private static List<double> ReadDoubleList(object value)
+        {
+            if (value is JsonElement je)
+            {
+                if (je.ValueKind != JsonValueKind.Array) return new List<double>();
+                return je.EnumerateArray().Select(x => GetDouble(x)).ToList();
+            }
+            if (value is System.Collections.IEnumerable seq and not string)
+                return seq.Cast<object>().Select(GetDouble).ToList();
+            return new List<double>();
         }
 
         #endregion
