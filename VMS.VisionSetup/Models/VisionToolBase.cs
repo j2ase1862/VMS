@@ -408,7 +408,31 @@ namespace VMS.VisionSetup.Models
             var shape = AssociatedROIShape;
             if (shape == null) return null;
             if (shape is RectangleROI || shape is RectangleAffineROI) return null;
-            return shape.CreateMask(inputImage.Width, inputImage.Height);
+
+            var mask = shape.CreateMask(inputImage.Width, inputImage.Height);
+            if (shape is not (CircleROI or EllipseROI or PolygonROI)) return mask;
+
+            // 원 · 타원 · 다각형의 ROI 는 도형의 외접 사각형이다. Fixture 가 ROI 를 옮기면(부품 위치 추종)
+            // 도형은 그린 자리에 남으므로 마스크도 같은 만큼 옮긴다 — 안 옮기면 옮겨 간 ROI 를
+            // 엉뚱한 자리의 도형으로 잘라 버린다. 크기가 다르면(ROI 를 숫자로 고침 등) 도형을 믿을 수 없어
+            // 외접 사각형 전체를 쓴다(도형 저장 전 동작).
+            var b = shape.GetBoundingRect();
+            if (ROI.Width <= 0 || ROI.Height <= 0
+                || Math.Abs(b.Width - ROI.Width) > 1 || Math.Abs(b.Height - ROI.Height) > 1)
+            {
+                mask.Dispose();
+                return null;
+            }
+            int dx = ROI.X - b.X, dy = ROI.Y - b.Y;
+            if (dx == 0 && dy == 0) return mask;
+
+            using var shift = new Mat(2, 3, MatType.CV_64FC1);
+            shift.Set(0, 0, 1.0); shift.Set(0, 1, 0.0); shift.Set(0, 2, (double)dx);
+            shift.Set(1, 0, 0.0); shift.Set(1, 1, 1.0); shift.Set(1, 2, (double)dy);
+            var moved = new Mat();
+            Cv2.WarpAffine(mask, moved, shift, mask.Size(), InterpolationFlags.Nearest, BorderTypes.Constant, Scalar.Black);
+            mask.Dispose();
+            return moved;
         }
 
         /// <summary>
