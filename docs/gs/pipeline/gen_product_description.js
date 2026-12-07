@@ -11,6 +11,8 @@ const {
 
 const SHOT = path.join(__dirname, "..", "screenshots");
 const OUT = path.join(__dirname, "..", "VMS_제품설명서_v1.3.docx");
+// GS 신청 기능 리스트(70 항목) — KTR 기능 리스트 xlsx · 사용자 매뉴얼 11.4 와 같은 원본
+const FEATURES = JSON.parse(fs.readFileSync(path.join(__dirname, "feature_list.json"), "utf8")).items;
 
 // ---- A4 ----
 const PAGE_W = 11906, PAGE_H = 16838, MARGIN = 1440;
@@ -310,9 +312,32 @@ children.push(new Paragraph({ children: [new PageBreak()] }));
 
 // ---- 6. 기능 명세 ----
 children.push(H1("6. 기능 명세 (Function List)"));
-children.push(P("아래 기능명(UI 라벨)은 실제 화면의 버튼/메뉴 텍스트와 일치한다. 영문 라벨은 화면 표기를 그대로 표기하였다. 글자 없이 아이콘만 있는 버튼은 「아이콘」으로 표기하고 마우스를 올리면 나오는 안내를 설명에 적었다."));
+children.push(P(`6.1 은 GS 인증 신청 기능 리스트(${FEATURES.length} 항목)와 같은 번호 · 내용이다. 시험은 이 번호를 기준으로 한다. 6.2 ~ 6.5 는 같은 기능을 프로그램 · 화면별 버튼과 메뉴 이름으로 풀어 쓴 것이다.`));
 
-children.push(H2("6.1 시스템 설정 — VMS.AppSetup"));
+children.push(H2(`6.1 기능 리스트 (${FEATURES.length} 항목)`));
+{
+  const ratio = [5, 15, 13, 22, 45];
+  const sum = ratio.reduce((a, x) => a + x, 0);
+  const w = ratio.map((x) => Math.floor(CONTENT_W * x / sum));
+  w[w.length - 1] += CONTENT_W - w.reduce((a, x) => a + x, 0);
+  const rows = FEATURES.map((f, i) => {
+    const fill = i % 2 ? "F4F7FB" : "FFFFFF";
+    const det = [new TextRun({ text: f.detail, size: 19 })];
+    if (f.note) det.push(new TextRun({ text: "※ " + f.note, size: 17, color: "595959", break: 1 }));
+    return new TableRow({ cantSplit: true, children: [
+      cell(String(f.no), w[0], { bold: true, fill }), cell(f.big, w[1], { fill }), cell(f.mid, w[2], { fill }),
+      cell(f.small, w[3], { bold: true, fill }), cell(det, w[4], { fill }),
+    ] });
+  });
+  children.push(new Table({ width: { size: CONTENT_W, type: WidthType.DXA }, columnWidths: w, rows: [
+    new TableRow({ tableHeader: true, children: ["번호", "대분류", "중분류", "기능", "상세 내용"].map((h, i) => hcell(h, w[i])) }),
+    ...rows,
+  ] }));
+}
+children.push(P("※ 표시는 시험 구성 · 조건에 관한 참고 사항이다.", { italics: true, size: 18, color: "595959" }));
+
+children.push(H2("6.2 시스템 설정 — VMS.AppSetup"));
+children.push(P("6.2 ~ 6.5 의 기능명(UI 라벨)은 실제 화면의 버튼/메뉴 텍스트와 일치한다. 영문 라벨은 화면 표기를 그대로 표기하였다. 글자 없이 아이콘만 있는 버튼은 「아이콘」으로 표기하고 마우스를 올리면 나오는 안내를 설명에 적었다."));
 children.push(funcTable([
   ["AS-01", "Application Settings", "애플리케이션 기본 설정 및 네트워크(Web 서버 주소 등) 구성"],
   ["AS-02", "Camera Configuration", "카메라 제조사·IP 등 연결 설정"],
@@ -321,8 +346,8 @@ children.push(funcTable([
   ["AS-05", "Security & License", "보안 모드(Production / Development) 저장, SW 라이선스 설치 · 상태 확인"],
 ]));
 
-children.push(H2("6.2 운영 클라이언트 — VMS (메인 화면)"));
-children.push(H3("6.2.1 카메라 제어 / 검사 실행"));
+children.push(H2("6.3 운영 클라이언트 — VMS (메인 화면)"));
+children.push(H3("6.3.1 카메라 제어 / 검사 실행"));
 children.push(funcTable([
   ["OP-01", "Grab", "카메라에서 단일 이미지 1장 취득"],
   ["OP-02", "Live", "연속 라이브 그랩 시작"],
@@ -331,7 +356,7 @@ children.push(funcTable([
   ["OP-05", "STOP", "자동 운영 정지"],
   ["OP-06", "Inspect", "현재 이미지로 검사 1회 수동 실행"],
 ]));
-children.push(H3("6.2.2 레시피 관리"));
+children.push(H3("6.3.2 레시피 관리"));
 children.push(funcTable([
   ["RC-01", "Load", "선택한 레시피 로드"],
   ["RC-02", "New", "새 레시피 생성"],
@@ -340,31 +365,31 @@ children.push(funcTable([
   ["RC-05", "「아이콘」 가져오기", "레시피 파일 가져오기 — 안내 「레시피 파일을 가져옵니다」"],
   ["RC-06", "Available Recipes", "사용 가능한 레시피 목록 표시/선택"],
 ]));
-children.push(H3("6.2.3 작업지시 / 추적성"));
+children.push(H3("6.3.3 작업지시 / 추적성"));
 children.push(funcTable([
   ["WO-01", "Work Orders", "작업지시 목록 조회·선택(Order No / Product / Recipe / Progress / Status / Planned Start)"],
   ["WO-02", "Operator (Login / Logout)", "작업자 로그인/로그아웃"],
   ["WO-03", "Ctx: WO / Lot / S/N", "작업지시·Lot·시리얼 컨텍스트 입력(추적성 첨부). Lot 은 Web 에서 발행한 열린 Lot 목록에서 선택(여러 Lot 병행 운영)"],
 ]));
-children.push(H3("6.2.4 통계 / 결과 모니터링"));
+children.push(H3("6.3.4 통계 / 결과 모니터링"));
 children.push(funcTable([
   ["ST-01", "TACT TIME / YIELD / TOTAL / OK / NG", "실시간 검사 KPI 표시"],
   ["ST-02", "Recent Inspections", "최근 검사 이력(Total / Pass / Fail) 및 Clear"],
   ["ST-03", "NG History", "불량 이미지 히스토리 표시"],
   ["ST-04", "전체 이력", "이 PC 에 저장된 검사 이력 조회(기간·판정·레시피 필터, 일별 집계, NG 파레토, CSV) — Web 서버 없이 운전하는 단독 모드 포함"],
 ]));
-children.push(H3("6.2.5 이미지 저장 / Web 연동 / 업데이트"));
+children.push(H3("6.3.5 이미지 저장 / Web 연동 / 업데이트"));
 children.push(funcTable([
   ["IM-01", "Image Save Settings", "양품/불량 이미지 저장(저장 경로·포맷/품질·파일명 규칙·보존 기간·Web 전송) 설정"],
   ["SY-01", "Sync Parameters", "Web 서버와 레시피 파라미터 동기화"],
   ["UP-01", "Check for updates", "신규 버전 확인"],
 ]));
-children.push(H3("6.2.6 외부 도구 실행"));
+children.push(H3("6.3.6 외부 도구 실행"));
 children.push(funcTable([
   ["EX-01", "Vision Tool Setup", "비전 설정(VMS.VisionSetup) 실행"],
   ["EX-02", "System Setup", "시스템 설정(VMS.AppSetup) 실행"],
 ]));
-children.push(H3("6.2.7 관리자 도구 (Admin 전용)"));
+children.push(H3("6.3.7 관리자 도구 (Admin 전용)"));
 children.push(funcTable([
   ["AD-01", "User Management", "사용자 계정·권한 관리, 비밀번호 변경(연속 실패 잠금 해제)"],
   ["AD-02", "Audit Log Viewer", "감사 로그 조회"],
@@ -375,8 +400,8 @@ children.push(funcTable([
   ["AD-07", "Support Package...", "원격 지원용 진단 패키지 생성"],
 ]));
 
-children.push(H2("6.3 비전 설정 — VMS.VisionSetup"));
-children.push(H3("6.3.1 워크스페이스 / 카메라 / 레시피"));
+children.push(H2("6.4 비전 설정 — VMS.VisionSetup"));
+children.push(H3("6.4.1 워크스페이스 / 카메라 / 레시피"));
 children.push(funcTable([
   ["VS-01", "Camera", "카메라 선택 및 이미지 취득(미연결 시 파일 불러오기)"],
   ["VS-02", "Steps", "검사 스텝 추가/삭제/순서 변경"],
@@ -388,7 +413,7 @@ children.push(funcTable([
   ["VS-08", "3D (Load 3D Data / Save 3D Data / Generate Height Map)", "저장 점군(.vpc) 불러오기 · 저장, 높이 맵 생성 — 3D 검사 도구의 입력"],
   ["VS-09", "예제 Template", "예제 템플릿 갤러리 — 검사 유형별 예제 템플릿을 골라 선택한 스텝에 적용"],
 ]));
-children.push(H3("6.3.2 ROI(검사 영역) 지정"));
+children.push(H3("6.4.2 ROI(검사 영역) 지정"));
 children.push(funcTable([
   ["RoI-01", "Select", "ROI 선택/편집 모드"],
   ["RoI-02", "Rectangle", "사각형 ROI 지정"],
@@ -397,13 +422,13 @@ children.push(funcTable([
   ["RoI-05", "Ellipse", "타원 ROI 지정"],
   ["RoI-06", "Polygon", "다각형 ROI 지정"],
 ]));
-children.push(H3("6.3.3 이미지 뷰"));
+children.push(H3("6.4.3 이미지 뷰"));
 children.push(funcTable([
   ["IV-01", "2D Image / Depth Map / Point Cloud", "2D·깊이맵·포인트클라우드 뷰 전환"],
   ["IV-02", "Save Image", "현재 표시 이미지 저장"],
   ["IV-03", "- / + / Fit / Delete / Clear All", "축소/확대·화면 맞춤·ROI 삭제·전체 지우기"],
 ]));
-children.push(H3("6.3.4 비전 도구 팔레트 (15 카테고리 · 40종)"));
+children.push(H3("6.4.4 비전 도구 팔레트 (15 카테고리 · 40종)"));
 children.push(funcTable([
   ["TP-01", "Preprocessing (Color)", "컬러 전처리 — Blur / Morphology / Image Enhance / Polar Unwrap (4종)"],
   ["TP-02", "Conversion (Gray)", "그레이 변환 — Grayscale / Threshold / Edge Detection / Histogram (4종)"],
@@ -422,7 +447,7 @@ children.push(funcTable([
   ["TP-15", "Surface Analysis", "표면 분석 — Photometric Stereo (1종)"],
 ]));
 
-children.push(H2("6.4 생산 관리 웹 — BODA.VMS.Web"));
+children.push(H2("6.5 생산 관리 웹 — BODA.VMS.Web"));
 children.push(funcTable([
   ["WB-01", "대시보드 (Dashboard)", "라인 생산/품질 KPI 대시보드"],
   ["WB-02", "안돈 보드 (Andon Board)", "현장 표시용 라인 상태 보드"],
@@ -582,7 +607,7 @@ children.push(H1("문서 이력"));
     new TableRow({ children: [cell("1.0", c1), cell("2026-06-12", c2), cell("최초 작성 (제품 개요·동작환경·기능명세·대표화면)", c3)] }),
     new TableRow({ children: [cell("1.1", c1), cell("2026-11-02", c2), cell("제품명 · 버전 BODA VMS v1.48.1 반영, 시험범위 기준으로 기능 명세 정리(PLC 연동 · 롤러 검사 제외), 운영체제 표기 통일, 신청 기업 · 작성자 기입, 대표 화면 갱신", c3)] }),
     new TableRow({ children: [cell("1.2", c1), cell("2026-11-22", c2), cell("제품 화면 · 동작과 대조해 기능 이름을 화면 글자로 통일, 동작 환경(AVX2 필수 · 메모리 16GB 이상 권장)을 사용자 매뉴얼과 일치, 생산 관리 웹 기능 목록 정리", c3)] }),
-    new TableRow({ children: [cell("1.3", c1), cell("2026-12-07", c2), cell("용도 · 대상 사용자, 인증 범위 밖 기능 · 장비, 의존 소프트웨어 버전, 성능 · 용량, 적용 표준, 설치 주체 · 시험 구성, 인터페이스 · 화면 언어, 보안(인증 · 권한 · 암호화 · 감사 · 라이선스), 신뢰성(오류 방지 · 오류 시 운영 · 백업 · 복구), 유지보수, 공급자, 제약사항 추가", c3)] }),
+    new TableRow({ children: [cell("1.3", c1), cell("2026-12-07", c2), cell("용도 · 대상 사용자, 인증 범위 밖 기능 · 장비, 의존 소프트웨어 버전, 성능 · 용량, 적용 표준, 설치 주체 · 시험 구성, 인터페이스 · 화면 언어, 보안(인증 · 권한 · 암호화 · 감사 · 라이선스), 신뢰성(오류 방지 · 오류 시 운영 · 백업 · 복구), 유지보수, 공급자, 제약사항 추가. 6장에 GS 신청 기능 리스트 70 항목(6.1)을 넣고 화면별 기능을 6.2 ~ 6.5 로 옮김", c3)] }),
   ] }));
 }
 

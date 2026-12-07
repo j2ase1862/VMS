@@ -13041,14 +13041,14 @@
     "m": false
    },
    {
-    "s": " — 도구를 선택하고 Tool Settings 의 Use ROI 를 켠 뒤, 이미지 뷰 툴바에서 Rectangle · RectAffine(회전 사각형) · Circle · Ellipse · Polygon 을 골라 이미지 위에 그립니다. 흰 원 핸들로 크기, 금색 원 핸들로 회전을 조정하고 [Delete] / [Clear All] 로 지웁니다. [Show ROI] · [Draw ROI] · [Clear ROI] 버튼은 Tool Settings 의 ROI Settings 에 있습니다.",
+    "s": " — 도구를 선택하고 Tool Settings 의 Use ROI 를 켠 뒤, 이미지 뷰 툴바에서 Rectangle · RectAffine(회전 사각형) · Circle · Ellipse · Polygon 을 골라 이미지 위에 그립니다. 흰 원 핸들로 크기, 금색 원 핸들로 회전을 조정하고 [Delete] / [Clear All] 로 지웁니다. [Show ROI] · [Draw ROI] · [Clear ROI] 버튼은 Tool Settings 의 ROI Settings 에 있습니다. 그린 모양은 레시피와 함께 저장되어 다시 열거나 VMS 에서 운전할 때도 그대로 쓰이고, Coordinates(Fixture) 연결로 ROI 가 옮겨 가면 모양도 함께 옮겨 갑니다. 도구마다 ROI 모양을 쓰는 방식은 아래 표와 같습니다.",
     "b": false,
     "m": false
    }
   ],
   "ordered": true,
   "depth": 0,
-  "text": "ROI 그리기 — 도구를 선택하고 Tool Settings 의 Use ROI 를 켠 뒤, 이미지 뷰 툴바에서 Rectangle · RectAffine(회전 사각형) · Circle · Ellipse · Polygon 을 골라 이미지 위에 그립니다. 흰 원 핸들로 크기, 금색 원 핸들로 회전을 조정하고 [Delete] / [Clear All] 로 지웁니다. [Show ROI] · [Draw ROI] · [Clear ROI] 버튼은 Tool Settings 의 ROI Settings 에 있습니다."
+  "text": "ROI 그리기 — 도구를 선택하고 Tool Settings 의 Use ROI 를 켠 뒤, 이미지 뷰 툴바에서 Rectangle · RectAffine(회전 사각형) · Circle · Ellipse · Polygon 을 골라 이미지 위에 그립니다. 흰 원 핸들로 크기, 금색 원 핸들로 회전을 조정하고 [Delete] / [Clear All] 로 지웁니다. [Show ROI] · [Draw ROI] · [Clear ROI] 버튼은 Tool Settings 의 ROI Settings 에 있습니다. 그린 모양은 레시피와 함께 저장되어 다시 열거나 VMS 에서 운전할 때도 그대로 쓰이고, Coordinates(Fixture) 연결로 ROI 가 옮겨 가면 모양도 함께 옮겨 갑니다. 도구마다 ROI 모양을 쓰는 방식은 아래 표와 같습니다."
  },
  {
   "t": "li",
@@ -13103,6 +13103,446 @@
   "ordered": true,
   "depth": 0,
   "text": "화면 확대 · 이동 — 도구가 많아 한 화면에 들어오지 않으면 Tool Workspace 위에서 마우스 휠로 확대 · 축소하고 빈 곳을 드래그해 옮깁니다. 오른쪽 아래 [전체 보기] 는 도구와 연결선이 모두 보이게 맞추고, [100%] 는 원래 크기로 되돌립니다."
+ },
+ {
+  "t": "p",
+  "segs": [
+   {
+    "s": "도구별 ROI 모양",
+    "b": true,
+    "m": false
+   },
+   {
+    "s": " — ROI 는 어느 도구에나 다섯 가지 모양으로 그릴 수 있지만, 모양을 그대로 쓰는지는 도구마다 다릅니다. \"둘러싼 사각형\" 은 그린 모양을 꼭 맞게 감싸는 수평 사각형 영역 전체를 본다는 뜻입니다.",
+    "b": false,
+    "m": false
+   }
+  ],
+  "text": "도구별 ROI 모양 — ROI 는 어느 도구에나 다섯 가지 모양으로 그릴 수 있지만, 모양을 그대로 쓰는지는 도구마다 다릅니다. \"둘러싼 사각형\" 은 그린 모양을 꼭 맞게 감싸는 수평 사각형 영역 전체를 본다는 뜻입니다."
+ },
+ {
+  "t": "table",
+  "rows": [
+   [
+    {
+     "segs": [
+      {
+       "s": "도구",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": true,
+     "imgs": [],
+     "text": "도구"
+    },
+    {
+     "segs": [
+      {
+       "s": "회전 사각형",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": true,
+     "imgs": [],
+     "text": "회전 사각형"
+    },
+    {
+     "segs": [
+      {
+       "s": "원 · 타원 · 다각형",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": true,
+     "imgs": [],
+     "text": "원 · 타원 · 다각형"
+    }
+   ],
+   [
+    {
+     "segs": [
+      {
+       "s": "Blob · Code Reader · OCR",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "Blob · Code Reader · OCR"
+    },
+    {
+     "segs": [
+      {
+       "s": "기운 영역을 펴서 검사",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "기운 영역을 펴서 검사"
+    },
+    {
+     "segs": [
+      {
+       "s": "모양 안쪽만 검사",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "모양 안쪽만 검사"
+    }
+   ],
+   [
+    {
+     "segs": [
+      {
+       "s": "Caliper · Line Fit",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "Caliper · Line Fit"
+    },
+    {
+     "segs": [
+      {
+       "s": "기운 방향으로 탐색([Draw ROI] 는 회전 사각형으로 그림)",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "기운 방향으로 탐색([Draw ROI] 는 회전 사각형으로 그림)"
+    },
+    {
+     "segs": [
+      {
+       "s": "둘러싼 사각형",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "둘러싼 사각형"
+    }
+   ],
+   [
+    {
+     "segs": [
+      {
+       "s": "Circle Fit",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "Circle Fit"
+    },
+    {
+     "segs": [
+      {
+       "s": "—",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "—"
+    },
+    {
+     "segs": [
+      {
+       "s": "원으로 탐색([Draw ROI] 는 원으로 그림). 타원 · 다각형은 둘러싼 사각형 안에 꼭 맞는 원",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "원으로 탐색([Draw ROI] 는 원으로 그림). 타원 · 다각형은 둘러싼 사각형 안에 꼭 맞는 원"
+    }
+   ],
+   [
+    {
+     "segs": [
+      {
+       "s": "Blur · Morphology · Image Enhance · Grayscale · Threshold · Edge Detection · Histogram · Height Slicer",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "Blur · Morphology · Image Enhance · Grayscale · Threshold · Edge Detection · Histogram · Height Slicer"
+    },
+    {
+     "segs": [
+      {
+       "s": "둘러싼 사각형",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "둘러싼 사각형"
+    },
+    {
+     "segs": [
+      {
+       "s": "둘러싼 사각형을 처리하고 결과 이미지에서 모양 밖은 검게 채움(Histogram 의 통계는 둘러싼 사각형 전체)",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "둘러싼 사각형을 처리하고 결과 이미지에서 모양 밖은 검게 채움(Histogram 의 통계는 둘러싼 사각형 전체)"
+    }
+   ],
+   [
+    {
+     "segs": [
+      {
+       "s": "Feature Match",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "Feature Match"
+    },
+    {
+     "segs": [
+      {
+       "s": "학습 영역을 펴서 학습",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "학습 영역을 펴서 학습"
+    },
+    {
+     "segs": [
+      {
+       "s": "둘러싼 사각형으로 학습. 찾기는 Search Region(사각형)",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "둘러싼 사각형으로 학습. 찾기는 Search Region(사각형)"
+    }
+   ],
+   [
+    {
+     "segs": [
+      {
+       "s": "Shape Match · Color Extract · Color Match · OCV",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "Shape Match · Color Extract · Color Match · OCV"
+    },
+    {
+     "segs": [
+      {
+       "s": "둘러싼 사각형으로 학습",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "둘러싼 사각형으로 학습"
+    },
+    {
+     "segs": [
+      {
+       "s": "둘러싼 사각형으로 학습. 찾기는 Search Region(사각형)",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "둘러싼 사각형으로 학습. 찾기는 Search Region(사각형)"
+    }
+   ],
+   [
+    {
+     "segs": [
+      {
+       "s": "Detection · RF-DETR-seg · Segmentation · Classify · Anomaly · Plane Fit",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "Detection · RF-DETR-seg · Segmentation · Classify · Anomaly · Plane Fit"
+    },
+    {
+     "segs": [
+      {
+       "s": "둘러싼 사각형",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "둘러싼 사각형"
+    },
+    {
+     "segs": [
+      {
+       "s": "둘러싼 사각형",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "둘러싼 사각형"
+    }
+   ],
+   [
+    {
+     "segs": [
+      {
+       "s": "PointCloud Mask Crop",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "PointCloud Mask Crop"
+    },
+    {
+     "segs": [
+      {
+       "s": "둘러싼 사각형",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "둘러싼 사각형"
+    },
+    {
+     "segs": [
+      {
+       "s": "모양 안쪽만 남김",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "모양 안쪽만 남김"
+    }
+   ],
+   [
+    {
+     "segs": [
+      {
+       "s": "Polar Unwrap",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "Polar Unwrap"
+    },
+    {
+     "segs": [
+      {
+       "s": "ROI 대신 중심 · 반지름 값으로 펼칠 고리를 정함",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "ROI 대신 중심 · 반지름 값으로 펼칠 고리를 정함"
+    },
+    {
+     "segs": [
+      {
+       "s": "ROI 대신 중심 · 반지름 값으로 펼칠 고리를 정함",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "ROI 대신 중심 · 반지름 값으로 펼칠 고리를 정함"
+    }
+   ],
+   [
+    {
+     "segs": [
+      {
+       "s": "그 밖의 도구(Image Rectify · Geometry · 3D Geometry · Match Align · Multi-Step Align · Result · Ensemble · Photometric Stereo · 점군 처리 · 3D 측정의 나머지)",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "그 밖의 도구(Image Rectify · Geometry · 3D Geometry · Match Align · Multi-Step Align · Result · Ensemble · Photometric Stereo · 점군 처리 · 3D 측정의 나머지)"
+    },
+    {
+     "segs": [
+      {
+       "s": "ROI 를 쓰지 않음",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "ROI 를 쓰지 않음"
+    },
+    {
+     "segs": [
+      {
+       "s": "ROI 를 쓰지 않음 — 앞 도구의 결과나 이미지 전체를 씀",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "ROI 를 쓰지 않음 — 앞 도구의 결과나 이미지 전체를 씀"
+    }
+   ]
+  ],
+  "cls": "cols-3-3-4"
  },
  {
   "t": "figure",
@@ -53902,17 +54342,29 @@
   "t": "p",
   "segs": [
    {
-    "s": "제품 기능 목록의 항목마다 이 매뉴얼에서 화면과 사용법을 설명하는 절입니다.",
+    "s": "제품 기능 목록(제품설명서 6.1 과 같은 번호)의 항목마다 이 매뉴얼에서 화면과 사용법을 설명하는 절입니다.",
     "b": false,
     "m": false
    }
   ],
-  "text": "제품 기능 목록의 항목마다 이 매뉴얼에서 화면과 사용법을 설명하는 절입니다."
+  "text": "제품 기능 목록(제품설명서 6.1 과 같은 번호)의 항목마다 이 매뉴얼에서 화면과 사용법을 설명하는 절입니다."
  },
  {
   "t": "table",
   "rows": [
    [
+    {
+     "segs": [
+      {
+       "s": "번호",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": true,
+     "imgs": [],
+     "text": "번호"
+    },
     {
      "segs": [
       {
@@ -53966,6 +54418,18 @@
     {
      "segs": [
       {
+       "s": "1",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "1"
+    },
+    {
+     "segs": [
+      {
        "s": "검사 운전 (VMS 메인)",
        "b": false,
        "m": false
@@ -54013,6 +54477,18 @@
     }
    ],
    [
+    {
+     "segs": [
+      {
+       "s": "2",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "2"
+    },
     {
      "segs": [
       {
@@ -54066,6 +54542,18 @@
     {
      "segs": [
       {
+       "s": "3",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "3"
+    },
+    {
+     "segs": [
+      {
        "s": "검사 운전 (VMS 메인)",
        "b": false,
        "m": false
@@ -54113,6 +54601,18 @@
     }
    ],
    [
+    {
+     "segs": [
+      {
+       "s": "4",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "4"
+    },
     {
      "segs": [
       {
@@ -54166,6 +54666,18 @@
     {
      "segs": [
       {
+       "s": "5",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "5"
+    },
+    {
+     "segs": [
+      {
        "s": "검사 운전 (VMS 메인)",
        "b": false,
        "m": false
@@ -54213,6 +54725,18 @@
     }
    ],
    [
+    {
+     "segs": [
+      {
+       "s": "6",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "6"
+    },
     {
      "segs": [
       {
@@ -54266,6 +54790,18 @@
     {
      "segs": [
       {
+       "s": "7",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "7"
+    },
+    {
+     "segs": [
+      {
        "s": "검사 운전 (VMS 메인)",
        "b": false,
        "m": false
@@ -54313,6 +54849,18 @@
     }
    ],
    [
+    {
+     "segs": [
+      {
+       "s": "8",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "8"
+    },
     {
      "segs": [
       {
@@ -54366,6 +54914,18 @@
     {
      "segs": [
       {
+       "s": "9",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "9"
+    },
+    {
+     "segs": [
+      {
        "s": "검사 운전 (VMS 메인)",
        "b": false,
        "m": false
@@ -54413,6 +54973,18 @@
     }
    ],
    [
+    {
+     "segs": [
+      {
+       "s": "10",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "10"
+    },
     {
      "segs": [
       {
@@ -54466,6 +55038,18 @@
     {
      "segs": [
       {
+       "s": "11",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "11"
+    },
+    {
+     "segs": [
+      {
        "s": "검사 운전 (VMS 메인)",
        "b": false,
        "m": false
@@ -54516,403 +55100,15 @@
     {
      "segs": [
       {
-       "s": "검사 운전 (VMS 메인)",
+       "s": "12",
        "b": false,
        "m": false
       }
      ],
      "header": false,
      "imgs": [],
-     "text": "검사 운전 (VMS 메인)"
+     "text": "12"
     },
-    {
-     "segs": [
-      {
-       "s": "레시피",
-       "b": false,
-       "m": false
-      }
-     ],
-     "header": false,
-     "imgs": [],
-     "text": "레시피"
-    },
-    {
-     "segs": [
-      {
-       "s": "레시피 불러오기 · 새로 만들기 · 저장 · 내보내기 · 가져오기",
-       "b": false,
-       "m": false
-      }
-     ],
-     "header": false,
-     "imgs": [],
-     "text": "레시피 불러오기 · 새로 만들기 · 저장 · 내보내기 · 가져오기"
-    },
-    {
-     "segs": [
-      {
-       "s": "§4.6",
-       "b": false,
-       "m": false
-      }
-     ],
-     "header": false,
-     "imgs": [],
-     "text": "§4.6"
-    }
-   ],
-   [
-    {
-     "segs": [
-      {
-       "s": "검사 운전 (VMS 메인)",
-       "b": false,
-       "m": false
-      }
-     ],
-     "header": false,
-     "imgs": [],
-     "text": "검사 운전 (VMS 메인)"
-    },
-    {
-     "segs": [
-      {
-       "s": "설정",
-       "b": false,
-       "m": false
-      }
-     ],
-     "header": false,
-     "imgs": [],
-     "text": "설정"
-    },
-    {
-     "segs": [
-      {
-       "s": "이미지 저장 설정 (Image Save Settings)",
-       "b": false,
-       "m": false
-      }
-     ],
-     "header": false,
-     "imgs": [],
-     "text": "이미지 저장 설정 (Image Save Settings)"
-    },
-    {
-     "segs": [
-      {
-       "s": "§4.6 · §9.2",
-       "b": false,
-       "m": false
-      }
-     ],
-     "header": false,
-     "imgs": [],
-     "text": "§4.6 · §9.2"
-    }
-   ],
-   [
-    {
-     "segs": [
-      {
-       "s": "검사 운전 (VMS 메인)",
-       "b": false,
-       "m": false
-      }
-     ],
-     "header": false,
-     "imgs": [],
-     "text": "검사 운전 (VMS 메인)"
-    },
-    {
-     "segs": [
-      {
-       "s": "설정",
-       "b": false,
-       "m": false
-      }
-     ],
-     "header": false,
-     "imgs": [],
-     "text": "설정"
-    },
-    {
-     "segs": [
-      {
-       "s": "검사 기준값 동기화 (Sync Parameters)",
-       "b": false,
-       "m": false
-      }
-     ],
-     "header": false,
-     "imgs": [],
-     "text": "검사 기준값 동기화 (Sync Parameters)"
-    },
-    {
-     "segs": [
-      {
-       "s": "§4.6 · §5.7",
-       "b": false,
-       "m": false
-      }
-     ],
-     "header": false,
-     "imgs": [],
-     "text": "§4.6 · §5.7"
-    }
-   ],
-   [
-    {
-     "segs": [
-      {
-       "s": "검사 운전 (VMS 메인)",
-       "b": false,
-       "m": false
-      }
-     ],
-     "header": false,
-     "imgs": [],
-     "text": "검사 운전 (VMS 메인)"
-    },
-    {
-     "segs": [
-      {
-       "s": "관리자 도구",
-       "b": false,
-       "m": false
-      }
-     ],
-     "header": false,
-     "imgs": [],
-     "text": "관리자 도구"
-    },
-    {
-     "segs": [
-      {
-       "s": "감사 로그 조회 (Audit Log Viewer)",
-       "b": false,
-       "m": false
-      }
-     ],
-     "header": false,
-     "imgs": [],
-     "text": "감사 로그 조회 (Audit Log Viewer)"
-    },
-    {
-     "segs": [
-      {
-       "s": "§4.11",
-       "b": false,
-       "m": false
-      }
-     ],
-     "header": false,
-     "imgs": [],
-     "text": "§4.11"
-    }
-   ],
-   [
-    {
-     "segs": [
-      {
-       "s": "검사 운전 (VMS 메인)",
-       "b": false,
-       "m": false
-      }
-     ],
-     "header": false,
-     "imgs": [],
-     "text": "검사 운전 (VMS 메인)"
-    },
-    {
-     "segs": [
-      {
-       "s": "관리자 도구",
-       "b": false,
-       "m": false
-      }
-     ],
-     "header": false,
-     "imgs": [],
-     "text": "관리자 도구"
-    },
-    {
-     "segs": [
-      {
-       "s": "시스템 상태 점검 (Health Check)",
-       "b": false,
-       "m": false
-      }
-     ],
-     "header": false,
-     "imgs": [],
-     "text": "시스템 상태 점검 (Health Check)"
-    },
-    {
-     "segs": [
-      {
-       "s": "§4.11",
-       "b": false,
-       "m": false
-      }
-     ],
-     "header": false,
-     "imgs": [],
-     "text": "§4.11"
-    }
-   ],
-   [
-    {
-     "segs": [
-      {
-       "s": "검사 운전 (VMS 메인)",
-       "b": false,
-       "m": false
-      }
-     ],
-     "header": false,
-     "imgs": [],
-     "text": "검사 운전 (VMS 메인)"
-    },
-    {
-     "segs": [
-      {
-       "s": "관리자 도구",
-       "b": false,
-       "m": false
-      }
-     ],
-     "header": false,
-     "imgs": [],
-     "text": "관리자 도구"
-    },
-    {
-     "segs": [
-      {
-       "s": "백업 · 복원 · 자동 백업 (Backup / Restore · Auto Backup Settings)",
-       "b": false,
-       "m": false
-      }
-     ],
-     "header": false,
-     "imgs": [],
-     "text": "백업 · 복원 · 자동 백업 (Backup / Restore · Auto Backup Settings)"
-    },
-    {
-     "segs": [
-      {
-       "s": "§4.11 · §9.1",
-       "b": false,
-       "m": false
-      }
-     ],
-     "header": false,
-     "imgs": [],
-     "text": "§4.11 · §9.1"
-    }
-   ],
-   [
-    {
-     "segs": [
-      {
-       "s": "검사 운전 (VMS 메인)",
-       "b": false,
-       "m": false
-      }
-     ],
-     "header": false,
-     "imgs": [],
-     "text": "검사 운전 (VMS 메인)"
-    },
-    {
-     "segs": [
-      {
-       "s": "관리자 도구",
-       "b": false,
-       "m": false
-      }
-     ],
-     "header": false,
-     "imgs": [],
-     "text": "관리자 도구"
-    },
-    {
-     "segs": [
-      {
-       "s": "데이터 보존 정책 (Retention Settings)",
-       "b": false,
-       "m": false
-      }
-     ],
-     "header": false,
-     "imgs": [],
-     "text": "데이터 보존 정책 (Retention Settings)"
-    },
-    {
-     "segs": [
-      {
-       "s": "§4.11 · §9.2",
-       "b": false,
-       "m": false
-      }
-     ],
-     "header": false,
-     "imgs": [],
-     "text": "§4.11 · §9.2"
-    }
-   ],
-   [
-    {
-     "segs": [
-      {
-       "s": "검사 운전 (VMS 메인)",
-       "b": false,
-       "m": false
-      }
-     ],
-     "header": false,
-     "imgs": [],
-     "text": "검사 운전 (VMS 메인)"
-    },
-    {
-     "segs": [
-      {
-       "s": "관리자 도구",
-       "b": false,
-       "m": false
-      }
-     ],
-     "header": false,
-     "imgs": [],
-     "text": "관리자 도구"
-    },
-    {
-     "segs": [
-      {
-       "s": "진단 패키지 (Support Package)",
-       "b": false,
-       "m": false
-      }
-     ],
-     "header": false,
-     "imgs": [],
-     "text": "진단 패키지 (Support Package)"
-    },
-    {
-     "segs": [
-      {
-       "s": "§4.11 · §9.7",
-       "b": false,
-       "m": false
-      }
-     ],
-     "header": false,
-     "imgs": [],
-     "text": "§4.11 · §9.7"
-    }
-   ],
-   [
     {
      "segs": [
       {
@@ -54952,17 +55148,29 @@
     {
      "segs": [
       {
-       "s": "§5.3 · §8.10",
+       "s": "§4.6 · §5.3 · §8.10",
        "b": false,
        "m": false
       }
      ],
      "header": false,
      "imgs": [],
-     "text": "§5.3 · §8.10"
+     "text": "§4.6 · §5.3 · §8.10"
     }
    ],
    [
+    {
+     "segs": [
+      {
+       "s": "13",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "13"
+    },
     {
      "segs": [
       {
@@ -55016,6 +55224,18 @@
     {
      "segs": [
       {
+       "s": "14",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "14"
+    },
+    {
+     "segs": [
+      {
        "s": "레시피 편집 (Vision Setup)",
        "b": false,
        "m": false
@@ -55052,17 +55272,29 @@
     {
      "segs": [
       {
-       "s": "§3.4 · §4.5 · §5.4 · §5.12",
+       "s": "§3.4 · §4.5 · §5.1 · §5.4 · §5.12",
        "b": false,
        "m": false
       }
      ],
      "header": false,
      "imgs": [],
-     "text": "§3.4 · §4.5 · §5.4 · §5.12"
+     "text": "§3.4 · §4.5 · §5.1 · §5.4 · §5.12"
     }
    ],
    [
+    {
+     "segs": [
+      {
+       "s": "15",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "15"
+    },
     {
      "segs": [
       {
@@ -55102,117 +55334,29 @@
     {
      "segs": [
       {
-       "s": "§4.5 · §5.4",
+       "s": "§4.5 · §5.1 · §5.4",
        "b": false,
        "m": false
       }
      ],
      "header": false,
      "imgs": [],
-     "text": "§4.5 · §5.4"
+     "text": "§4.5 · §5.1 · §5.4"
     }
    ],
    [
     {
      "segs": [
       {
-       "s": "레시피 편집 (Vision Setup)",
+       "s": "16",
        "b": false,
        "m": false
       }
      ],
      "header": false,
      "imgs": [],
-     "text": "레시피 편집 (Vision Setup)"
+     "text": "16"
     },
-    {
-     "segs": [
-      {
-       "s": "카메라·영상 취득",
-       "b": false,
-       "m": false
-      }
-     ],
-     "header": false,
-     "imgs": [],
-     "text": "카메라·영상 취득"
-    },
-    {
-     "segs": [
-      {
-       "s": "3D 데이터 불러오기 · 저장 · 높이 맵 생성",
-       "b": false,
-       "m": false
-      }
-     ],
-     "header": false,
-     "imgs": [],
-     "text": "3D 데이터 불러오기 · 저장 · 높이 맵 생성"
-    },
-    {
-     "segs": [
-      {
-       "s": "§5.2 · §5.4",
-       "b": false,
-       "m": false
-      }
-     ],
-     "header": false,
-     "imgs": [],
-     "text": "§5.2 · §5.4"
-    }
-   ],
-   [
-    {
-     "segs": [
-      {
-       "s": "레시피 편집 (Vision Setup)",
-       "b": false,
-       "m": false
-      }
-     ],
-     "header": false,
-     "imgs": [],
-     "text": "레시피 편집 (Vision Setup)"
-    },
-    {
-     "segs": [
-      {
-       "s": "카메라·영상 취득",
-       "b": false,
-       "m": false
-      }
-     ],
-     "header": false,
-     "imgs": [],
-     "text": "카메라·영상 취득"
-    },
-    {
-     "segs": [
-      {
-       "s": "이미지 뷰 (2D Image · Depth Map · Point Cloud, 이미지 저장)",
-       "b": false,
-       "m": false
-      }
-     ],
-     "header": false,
-     "imgs": [],
-     "text": "이미지 뷰 (2D Image · Depth Map · Point Cloud, 이미지 저장)"
-    },
-    {
-     "segs": [
-      {
-       "s": "§5.1 · §5.4",
-       "b": false,
-       "m": false
-      }
-     ],
-     "header": false,
-     "imgs": [],
-     "text": "§5.1 · §5.4"
-    }
-   ],
-   [
     {
      "segs": [
       {
@@ -55240,14 +55384,14 @@
     {
      "segs": [
       {
-       "s": "ROI 설정(사각형 · 회전 사각형 · 원 · 타원 · 다각형)",
+       "s": "ROI 설정(사각형/회전 사각형/원/타원/다각형)",
        "b": false,
        "m": false
       }
      ],
      "header": false,
      "imgs": [],
-     "text": "ROI 설정(사각형 · 회전 사각형 · 원 · 타원 · 다각형)"
+     "text": "ROI 설정(사각형/회전 사각형/원/타원/다각형)"
     },
     {
      "segs": [
@@ -55263,6 +55407,18 @@
     }
    ],
    [
+    {
+     "segs": [
+      {
+       "s": "17",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "17"
+    },
     {
      "segs": [
       {
@@ -55316,6 +55472,18 @@
     {
      "segs": [
       {
+       "s": "18",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "18"
+    },
+    {
+     "segs": [
+      {
        "s": "레시피 편집 (Vision Setup)",
        "b": false,
        "m": false
@@ -55363,6 +55531,18 @@
     }
    ],
    [
+    {
+     "segs": [
+      {
+       "s": "19",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "19"
+    },
     {
      "segs": [
       {
@@ -55416,6 +55596,18 @@
     {
      "segs": [
       {
+       "s": "20",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "20"
+    },
+    {
+     "segs": [
+      {
        "s": "레시피 편집 (Vision Setup)",
        "b": false,
        "m": false
@@ -55463,6 +55655,18 @@
     }
    ],
    [
+    {
+     "segs": [
+      {
+       "s": "21",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "21"
+    },
     {
      "segs": [
       {
@@ -55516,6 +55720,18 @@
     {
      "segs": [
       {
+       "s": "22",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "22"
+    },
+    {
+     "segs": [
+      {
        "s": "레시피 편집 (Vision Setup)",
        "b": false,
        "m": false
@@ -55563,6 +55779,18 @@
     }
    ],
    [
+    {
+     "segs": [
+      {
+       "s": "23",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "23"
+    },
     {
      "segs": [
       {
@@ -55616,6 +55844,18 @@
     {
      "segs": [
       {
+       "s": "24",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "24"
+    },
+    {
+     "segs": [
+      {
        "s": "레시피 편집 (Vision Setup)",
        "b": false,
        "m": false
@@ -55663,6 +55903,18 @@
     }
    ],
    [
+    {
+     "segs": [
+      {
+       "s": "25",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "25"
+    },
     {
      "segs": [
       {
@@ -55716,6 +55968,18 @@
     {
      "segs": [
       {
+       "s": "26",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "26"
+    },
+    {
+     "segs": [
+      {
        "s": "레시피 편집 (Vision Setup)",
        "b": false,
        "m": false
@@ -55740,14 +56004,14 @@
     {
      "segs": [
       {
-       "s": "Code Reader (1D 바코드 · QR · DataMatrix · PDF417 · GS1)",
+       "s": "Code Reader (DataMatrix · GS1)",
        "b": false,
        "m": false
       }
      ],
      "header": false,
      "imgs": [],
-     "text": "Code Reader (1D 바코드 · QR · DataMatrix · PDF417 · GS1)"
+     "text": "Code Reader (DataMatrix · GS1)"
     },
     {
      "segs": [
@@ -55763,6 +56027,18 @@
     }
    ],
    [
+    {
+     "segs": [
+      {
+       "s": "27",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "27"
+    },
     {
      "segs": [
       {
@@ -55816,6 +56092,18 @@
     {
      "segs": [
       {
+       "s": "28",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "28"
+    },
+    {
+     "segs": [
+      {
        "s": "레시피 편집 (Vision Setup)",
        "b": false,
        "m": false
@@ -55863,6 +56151,18 @@
     }
    ],
    [
+    {
+     "segs": [
+      {
+       "s": "29",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "29"
+    },
     {
      "segs": [
       {
@@ -55916,6 +56216,18 @@
     {
      "segs": [
       {
+       "s": "30",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "30"
+    },
+    {
+     "segs": [
+      {
        "s": "레시피 편집 (Vision Setup)",
        "b": false,
        "m": false
@@ -55963,6 +56275,18 @@
     }
    ],
    [
+    {
+     "segs": [
+      {
+       "s": "31",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "31"
+    },
     {
      "segs": [
       {
@@ -56016,6 +56340,18 @@
     {
      "segs": [
       {
+       "s": "32",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "32"
+    },
+    {
+     "segs": [
+      {
        "s": "레시피 편집 (Vision Setup)",
        "b": false,
        "m": false
@@ -56063,6 +56399,18 @@
     }
    ],
    [
+    {
+     "segs": [
+      {
+       "s": "33",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "33"
+    },
     {
      "segs": [
       {
@@ -56116,6 +56464,18 @@
     {
      "segs": [
       {
+       "s": "34",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "34"
+    },
+    {
+     "segs": [
+      {
        "s": "레시피 편집 (Vision Setup)",
        "b": false,
        "m": false
@@ -56163,6 +56523,18 @@
     }
    ],
    [
+    {
+     "segs": [
+      {
+       "s": "35",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "35"
+    },
     {
      "segs": [
       {
@@ -56216,6 +56588,18 @@
     {
      "segs": [
       {
+       "s": "36",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "36"
+    },
+    {
+     "segs": [
+      {
        "s": "레시피 편집 (Vision Setup)",
        "b": false,
        "m": false
@@ -56263,6 +56647,18 @@
     }
    ],
    [
+    {
+     "segs": [
+      {
+       "s": "37",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "37"
+    },
     {
      "segs": [
       {
@@ -56316,6 +56712,18 @@
     {
      "segs": [
       {
+       "s": "38",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "38"
+    },
+    {
+     "segs": [
+      {
        "s": "레시피 편집 (Vision Setup)",
        "b": false,
        "m": false
@@ -56366,6 +56774,18 @@
     {
      "segs": [
       {
+       "s": "39",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "39"
+    },
+    {
+     "segs": [
+      {
        "s": "레시피 편집 (Vision Setup)",
        "b": false,
        "m": false
@@ -56402,17 +56822,29 @@
     {
      "segs": [
       {
-       "s": "§6.10 · §7.9",
+       "s": "§5.2 · §5.4 · §6.10 · §7.9",
        "b": false,
        "m": false
       }
      ],
      "header": false,
      "imgs": [],
-     "text": "§6.10 · §7.9"
+     "text": "§5.2 · §5.4 · §6.10 · §7.9"
     }
    ],
    [
+    {
+     "segs": [
+      {
+       "s": "40",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "40"
+    },
     {
      "segs": [
       {
@@ -56466,6 +56898,18 @@
     {
      "segs": [
       {
+       "s": "41",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "41"
+    },
+    {
+     "segs": [
+      {
        "s": "레시피 편집 (Vision Setup)",
        "b": false,
        "m": false
@@ -56513,6 +56957,18 @@
     }
    ],
    [
+    {
+     "segs": [
+      {
+       "s": "42",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "42"
+    },
     {
      "segs": [
       {
@@ -56566,6 +57022,18 @@
     {
      "segs": [
       {
+       "s": "43",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "43"
+    },
+    {
+     "segs": [
+      {
        "s": "레시피 편집 (Vision Setup)",
        "b": false,
        "m": false
@@ -56613,6 +57081,18 @@
     }
    ],
    [
+    {
+     "segs": [
+      {
+       "s": "44",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "44"
+    },
     {
      "segs": [
       {
@@ -56666,6 +57146,18 @@
     {
      "segs": [
       {
+       "s": "45",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "45"
+    },
+    {
+     "segs": [
+      {
        "s": "시스템 구성 (App Setup)",
        "b": false,
        "m": false
@@ -56713,6 +57205,18 @@
     }
    ],
    [
+    {
+     "segs": [
+      {
+       "s": "46",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "46"
+    },
     {
      "segs": [
       {
@@ -56766,6 +57270,18 @@
     {
      "segs": [
       {
+       "s": "47",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "47"
+    },
+    {
+     "segs": [
+      {
        "s": "생산 관리 웹 (동봉 BODA.VMS.Web)",
        "b": false,
        "m": false
@@ -56813,6 +57329,18 @@
     }
    ],
    [
+    {
+     "segs": [
+      {
+       "s": "48",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "48"
+    },
     {
      "segs": [
       {
@@ -56866,6 +57394,18 @@
     {
      "segs": [
       {
+       "s": "49",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "49"
+    },
+    {
+     "segs": [
+      {
        "s": "생산 관리 웹 (동봉 BODA.VMS.Web)",
        "b": false,
        "m": false
@@ -56913,6 +57453,18 @@
     }
    ],
    [
+    {
+     "segs": [
+      {
+       "s": "50",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "50"
+    },
     {
      "segs": [
       {
@@ -56966,6 +57518,18 @@
     {
      "segs": [
       {
+       "s": "51",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "51"
+    },
+    {
+     "segs": [
+      {
        "s": "생산 관리 웹 (동봉 BODA.VMS.Web)",
        "b": false,
        "m": false
@@ -57016,6 +57580,18 @@
     {
      "segs": [
       {
+       "s": "52",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "52"
+    },
+    {
+     "segs": [
+      {
        "s": "생산 관리 웹 (동봉 BODA.VMS.Web)",
        "b": false,
        "m": false
@@ -57052,17 +57628,29 @@
     {
      "segs": [
       {
-       "s": "§5.7 · §8.10",
+       "s": "§4.6 · §5.7 · §8.10",
        "b": false,
        "m": false
       }
      ],
      "header": false,
      "imgs": [],
-     "text": "§5.7 · §8.10"
+     "text": "§4.6 · §5.7 · §8.10"
     }
    ],
    [
+    {
+     "segs": [
+      {
+       "s": "53",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "53"
+    },
     {
      "segs": [
       {
@@ -57116,6 +57704,18 @@
     {
      "segs": [
       {
+       "s": "54",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "54"
+    },
+    {
+     "segs": [
+      {
        "s": "생산 관리 웹 (동봉 BODA.VMS.Web)",
        "b": false,
        "m": false
@@ -57163,6 +57763,18 @@
     }
    ],
    [
+    {
+     "segs": [
+      {
+       "s": "55",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "55"
+    },
     {
      "segs": [
       {
@@ -57216,6 +57828,18 @@
     {
      "segs": [
       {
+       "s": "56",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "56"
+    },
+    {
+     "segs": [
+      {
        "s": "생산 관리 웹 (동봉 BODA.VMS.Web)",
        "b": false,
        "m": false
@@ -57263,6 +57887,18 @@
     }
    ],
    [
+    {
+     "segs": [
+      {
+       "s": "57",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "57"
+    },
     {
      "segs": [
       {
@@ -57316,6 +57952,18 @@
     {
      "segs": [
       {
+       "s": "58",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "58"
+    },
+    {
+     "segs": [
+      {
        "s": "생산 관리 웹 (동봉 BODA.VMS.Web)",
        "b": false,
        "m": false
@@ -57363,6 +58011,18 @@
     }
    ],
    [
+    {
+     "segs": [
+      {
+       "s": "59",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "59"
+    },
     {
      "segs": [
       {
@@ -57416,6 +58076,18 @@
     {
      "segs": [
       {
+       "s": "60",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "60"
+    },
+    {
+     "segs": [
+      {
        "s": "생산 관리 웹 (동봉 BODA.VMS.Web)",
        "b": false,
        "m": false
@@ -57463,6 +58135,18 @@
     }
    ],
    [
+    {
+     "segs": [
+      {
+       "s": "61",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "61"
+    },
     {
      "segs": [
       {
@@ -57516,6 +58200,18 @@
     {
      "segs": [
       {
+       "s": "62",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "62"
+    },
+    {
+     "segs": [
+      {
        "s": "생산 관리 웹 (동봉 BODA.VMS.Web)",
        "b": false,
        "m": false
@@ -57563,6 +58259,18 @@
     }
    ],
    [
+    {
+     "segs": [
+      {
+       "s": "63",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "63"
+    },
     {
      "segs": [
       {
@@ -57616,6 +58324,18 @@
     {
      "segs": [
       {
+       "s": "64",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "64"
+    },
+    {
+     "segs": [
+      {
        "s": "공통",
        "b": false,
        "m": false
@@ -57666,6 +58386,18 @@
     {
      "segs": [
       {
+       "s": "65",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "65"
+    },
+    {
+     "segs": [
+      {
        "s": "공통",
        "b": false,
        "m": false
@@ -57711,9 +58443,319 @@
      "imgs": [],
      "text": "§2.6 · §4.6"
     }
+   ],
+   [
+    {
+     "segs": [
+      {
+       "s": "66",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "66"
+    },
+    {
+     "segs": [
+      {
+       "s": "시스템 관리 (VMS 관리자 도구)",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "시스템 관리 (VMS 관리자 도구)"
+    },
+    {
+     "segs": [
+      {
+       "s": "백업·복원",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "백업·복원"
+    },
+    {
+     "segs": [
+      {
+       "s": "수동 백업 / 복원 · 자동 백업",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "수동 백업 / 복원 · 자동 백업"
+    },
+    {
+     "segs": [
+      {
+       "s": "§4.11 · §9.1",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "§4.11 · §9.1"
+    }
+   ],
+   [
+    {
+     "segs": [
+      {
+       "s": "67",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "67"
+    },
+    {
+     "segs": [
+      {
+       "s": "시스템 관리 (VMS 관리자 도구)",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "시스템 관리 (VMS 관리자 도구)"
+    },
+    {
+     "segs": [
+      {
+       "s": "데이터 관리",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "데이터 관리"
+    },
+    {
+     "segs": [
+      {
+       "s": "데이터 보존 정책",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "데이터 보존 정책"
+    },
+    {
+     "segs": [
+      {
+       "s": "§4.11 · §9.2",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "§4.11 · §9.2"
+    }
+   ],
+   [
+    {
+     "segs": [
+      {
+       "s": "68",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "68"
+    },
+    {
+     "segs": [
+      {
+       "s": "시스템 관리 (VMS 관리자 도구)",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "시스템 관리 (VMS 관리자 도구)"
+    },
+    {
+     "segs": [
+      {
+       "s": "데이터 관리",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "데이터 관리"
+    },
+    {
+     "segs": [
+      {
+       "s": "검사 이미지 저장 설정",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "검사 이미지 저장 설정"
+    },
+    {
+     "segs": [
+      {
+       "s": "§4.6 · §9.2",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "§4.6 · §9.2"
+    }
+   ],
+   [
+    {
+     "segs": [
+      {
+       "s": "69",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "69"
+    },
+    {
+     "segs": [
+      {
+       "s": "시스템 관리 (VMS 관리자 도구)",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "시스템 관리 (VMS 관리자 도구)"
+    },
+    {
+     "segs": [
+      {
+       "s": "점검·지원",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "점검·지원"
+    },
+    {
+     "segs": [
+      {
+       "s": "시스템 상태 점검 · 지원 패키지",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "시스템 상태 점검 · 지원 패키지"
+    },
+    {
+     "segs": [
+      {
+       "s": "§4.11 · §9.7",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "§4.11 · §9.7"
+    }
+   ],
+   [
+    {
+     "segs": [
+      {
+       "s": "70",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "70"
+    },
+    {
+     "segs": [
+      {
+       "s": "시스템 관리 (VMS 관리자 도구)",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "시스템 관리 (VMS 관리자 도구)"
+    },
+    {
+     "segs": [
+      {
+       "s": "점검·지원",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "점검·지원"
+    },
+    {
+     "segs": [
+      {
+       "s": "감사 로그 조회 (데스크톱)",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "감사 로그 조회 (데스크톱)"
+    },
+    {
+     "segs": [
+      {
+       "s": "§4.11",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "§4.11"
+    }
    ]
   ],
-  "cls": "cols-2-2-3-2"
+  "cls": "cols-1-3-3-4-3"
  },
  {
   "t": "h",
@@ -57954,14 +58996,14 @@
     {
      "segs": [
       {
-       "s": "3.0 (2026-09-17) 전면 개편 · 3.1 (2026-11-02) 인증 시험 범위 기준 정리 · 3.2 (2026-11-22) 제품 동작과 대조해 본문 정리 · 3.3 (2026-12-07) 인증 범위 밖 기능 · 장비 표시(§1.6), 로그인 잠금 · 비밀번호 규칙, 약어 · 찾아보기 추가",
+       "s": "3.0 (2026-09-17) 전면 개편 · 3.1 (2026-11-02) 인증 시험 범위 기준 정리 · 3.2 (2026-11-22) 제품 동작과 대조해 본문 정리 · 3.3 (2026-12-07) 인증 범위 밖 기능 · 장비 표시(§1.6), 로그인 잠금 · 비밀번호 규칙, 도구별 ROI 모양(§5.5), 기능 목록 70 항목(§11.4), 약어 · 찾아보기 추가",
        "b": false,
        "m": false
       }
      ],
      "header": false,
      "imgs": [],
-     "text": "3.0 (2026-09-17) 전면 개편 · 3.1 (2026-11-02) 인증 시험 범위 기준 정리 · 3.2 (2026-11-22) 제품 동작과 대조해 본문 정리 · 3.3 (2026-12-07) 인증 범위 밖 기능 · 장비 표시(§1.6), 로그인 잠금 · 비밀번호 규칙, 약어 · 찾아보기 추가"
+     "text": "3.0 (2026-09-17) 전면 개편 · 3.1 (2026-11-02) 인증 시험 범위 기준 정리 · 3.2 (2026-11-22) 제품 동작과 대조해 본문 정리 · 3.3 (2026-12-07) 인증 범위 밖 기능 · 장비 표시(§1.6), 로그인 잠금 · 비밀번호 규칙, 도구별 ROI 모양(§5.5), 기능 목록 70 항목(§11.4), 약어 · 찾아보기 추가"
     }
    ]
   ],
