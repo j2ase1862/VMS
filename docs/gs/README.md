@@ -19,7 +19,7 @@ docs/gs/
 |------|--------|
 | `VMS_사용자매뉴얼_v3.3.docx` (+ 동명 `.pdf` 내보내기본) | `pipeline/parse_manual.py` → `pipeline/gen_user_manual.js` |
 | `../manuals/BODA-VMS-AI-Tools-Manual.html` (별책 — AI 학습 도구, 인증 범위 외) | 수동 편집 HTML (본편 6장 분리, 2026-09-08). docx 생성기 없음 — 필요 시 브라우저 인쇄로 PDF |
-| `VMS_제품설명서_v1.3.docx` | `pipeline/gen_product_description.js` |
+| `VMS_제품설명서_v1.3.docx` (+ 동명 `.pdf` 내보내기본) | `pipeline/gen_product_description.js` → `pipeline/docx2pdf_render.ps1` |
 | `VMS_OSS_라이선스_확인서_v1.0.docx` `VMS_GS_신청서_템플릿_v1.0.docx` `VMS_GS_신청_체크리스트_v1.0.docx` | `pipeline/gen_gs_supporting_docs.js` |
 
 **docx 를 직접 편집하지 말 것** — 재생성 시 유실된다. 매뉴얼 본문은
