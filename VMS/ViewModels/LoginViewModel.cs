@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using VMS.Core.Security;
 using VMS.Core.Services;
 using VMS.Interfaces;
+using VMS.Models;
 using VMS.Services;
 
 namespace VMS.ViewModels
@@ -86,18 +87,19 @@ namespace VMS.ViewModels
                     return;
                 }
 
+                WebAuthResult result;
                 using (client)
                 {
-                    if (await _userService.AuthenticateViaWebAsync(Username, Password, client))
-                    {
-                        IsAuthenticated = true;
-                        return;
-                    }
+                    result = await _userService.AuthenticateViaWebDetailedAsync(Username, Password, client);
+                }
+                if (result.IsSuccess)
+                {
+                    IsAuthenticated = true;
+                    return;
                 }
 
-                // Web 거부 / 도달 불가 — 일반 사용자에게는 폴백 미허용. 안내 메시지로 구분.
-                ErrorMessage = "Web 인증에 실패했습니다. " +
-                               $"네트워크 단절 시에는 비상 계정 '{UserService.LocalFallbackUsername}' 만 로그인 가능합니다.";
+                // 일반 사용자에게는 로컬 폴백 미허용. 서버가 거절했는지 · 닿지 못했는지에 따라 안내를 나눈다.
+                ErrorMessage = LoginMessages.DescribeWebFailure(result);
                 return;
             }
 

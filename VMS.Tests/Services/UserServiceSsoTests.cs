@@ -112,6 +112,34 @@ namespace VMS.Tests.Services
             Assert.Null(_service.CurrentUser);
         }
 
+        // ─── 결과 종류 (VO-21 — 로그인 창이 거절 · 닿지 못함을 나눠 안내) ─────
+
+        [Theory]
+        [InlineData(HttpStatusCode.Unauthorized, WebAuthResultKind.InvalidCredentials)]
+        [InlineData(HttpStatusCode.TooManyRequests, WebAuthResultKind.TooManyAttempts)]
+        [InlineData(HttpStatusCode.ServiceUnavailable, WebAuthResultKind.WebUnreachable)]
+        [InlineData(HttpStatusCode.NotFound, WebAuthResultKind.ServerError)]
+        public async Task AuthenticateViaWebDetailedAsync_returns_result_kind(HttpStatusCode status, WebAuthResultKind expected)
+        {
+            using var client = BuildClient(status, "");
+
+            var result = await _service.AuthenticateViaWebDetailedAsync("admin", "x", client);
+
+            Assert.Equal(expected, result.Kind);
+            Assert.Null(_service.CurrentUser);
+        }
+
+        [Fact]
+        public async Task AuthenticateViaWebDetailedAsync_invalid_input_is_InvalidCredentials()
+        {
+            var http = new HttpClient(new ThrowingHandler(new InvalidOperationException("should not call Web")));
+            using var client = new WebAuthClient("http://localhost:5292", http);
+
+            var result = await _service.AuthenticateViaWebDetailedAsync("user\0null", "pw", client);
+
+            Assert.Equal(WebAuthResultKind.InvalidCredentials, result.Kind);
+        }
+
         // ─── 입력 검증 ──────────────────────────────────────────
 
         [Theory]

@@ -23,6 +23,13 @@ namespace VMS.Interfaces
         Task<bool> AuthenticateViaWebAsync(string username, string password,
             WebAuthClient client, CancellationToken ct = default);
 
+        /// <summary>
+        /// <see cref="AuthenticateViaWebAsync"/> 와 같되 결과 종류(틀림 · 횟수 제한 · 서버에 닿지 못함 · 서버 오류)를
+        /// 돌려준다 — 로그인 창이 "비밀번호가 틀렸다" 와 "네트워크가 끊겼다" 를 다르게 안내하는 데 쓴다.
+        /// </summary>
+        Task<WebAuthResult> AuthenticateViaWebDetailedAsync(string username, string password,
+            WebAuthClient client, CancellationToken ct = default);
+
         void Logout();
         /// <summary>권한 판정 — 거부되면 감사 로그(PermissionDenied)를 남긴다. 실제 조작 시도에 쓴다.</summary>
         bool HasPermission(UserPermission permission);

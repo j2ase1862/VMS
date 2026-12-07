@@ -122,6 +122,33 @@ namespace VMS.Core.Tests.Services
             Assert.Equal(WebAuthResultKind.ServerError, result.Kind);
         }
 
+        [Fact]
+        public async Task LoginAsync_returns_TooManyAttempts_on_429_with_retry_after()
+        {
+            // Web 로그인 횟수 제한(IP 단위 · 기본 1분 5회) — 서버가 답했으므로 "닿지 못함" 이 아니다
+            var handler = new StubHandler(HttpStatusCode.TooManyRequests, "", retryAfterSeconds: 42);
+            using var http = new HttpClient(handler);
+            using var client = new WebAuthClient(WebUrl, http);
+
+            var result = await client.LoginAsync("admin", "x");
+
+            Assert.Equal(WebAuthResultKind.TooManyAttempts, result.Kind);
+            Assert.False(result.IsSuccess);
+            Assert.Equal(TimeSpan.FromSeconds(42), result.RetryAfter);
+        }
+
+        [Fact]
+        public async Task LoginAsync_returns_TooManyAttempts_on_429_without_retry_after()
+        {
+            using var http = new HttpClient(new StubHandler(HttpStatusCode.TooManyRequests, ""));
+            using var client = new WebAuthClient(WebUrl, http);
+
+            var result = await client.LoginAsync("admin", "x");
+
+            Assert.Equal(WebAuthResultKind.TooManyAttempts, result.Kind);
+            Assert.Null(result.RetryAfter);
+        }
+
         [Theory]
         [InlineData(null, "pw")]
         [InlineData("", "pw")]
@@ -166,13 +193,20 @@ namespace VMS.Core.Tests.Services
         {
             private readonly HttpStatusCode _status;
             private readonly string _body;
-            public StubHandler(HttpStatusCode status, string body) { _status = status; _body = body; }
+            private readonly int? _retryAfterSeconds;
+            public StubHandler(HttpStatusCode status, string body, int? retryAfterSeconds = null)
+            { _status = status; _body = body; _retryAfterSeconds = retryAfterSeconds; }
             protected override Task<HttpResponseMessage> SendAsync(
                 HttpRequestMessage request, CancellationToken cancellationToken)
-                => Task.FromResult(new HttpResponseMessage(_status)
+            {
+                var resp = new HttpResponseMessage(_status)
                 {
                     Content = new StringContent(_body, Encoding.UTF8, "application/json")
-                });
+                };
+                if (_retryAfterSeconds is { } s)
+                    resp.Headers.RetryAfter = new System.Net.Http.Headers.RetryConditionHeaderValue(TimeSpan.FromSeconds(s));
+                return Task.FromResult(resp);
+            }
         }
 
         private sealed class ThrowingHandler : HttpMessageHandler

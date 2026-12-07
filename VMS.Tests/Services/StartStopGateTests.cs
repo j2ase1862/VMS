@@ -82,6 +82,10 @@ namespace VMS.Tests.Services
                 VMS.Core.Services.WebAuthClient client, CancellationToken ct = default)
                 => Task.FromResult(false);
 
+            public Task<VMS.Core.Services.WebAuthResult> AuthenticateViaWebDetailedAsync(string username, string password,
+                VMS.Core.Services.WebAuthClient client, CancellationToken ct = default)
+                => Task.FromResult(VMS.Core.Services.WebAuthResult.Invalid("fake"));
+
             public void Logout() { }
             public bool SeedInitialAdmin(string password, string displayName = "Administrator") => false;
             public bool SetLocalFallbackPassword(string newPassword) => false;

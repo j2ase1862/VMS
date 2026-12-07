@@ -16,7 +16,9 @@ namespace VMS.Core.Services
     ///
     /// 결과 분류 (WebAuthResultKind):
     /// - Success    — JWT 발급, Token / DisplayName / Role 반환
-    /// - InvalidCredentials — Web 이 401 반환 (사용자에게 표시)
+    /// - InvalidCredentials — Web 이 401 반환 (사용자에게 표시). Web 은 계정 열거를 막으려고
+    ///   틀린 비밀번호 · 없는 계정 · 잠긴 계정 · 승인 대기를 모두 같은 401 로 준다.
+    /// - TooManyAttempts — Web 이 429 반환 (IP 단위 로그인 횟수 제한). Retry-After 를 함께 돌려준다.
     /// - WebUnreachable — 네트워크 오류 / 5xx / timeout — 호출자는 비상 폴백 정책 판단
     /// - ServerError — Web 이 예상치 못한 응답 (4xx 외 / 빈 응답) — 가이드 메시지 표시
     /// </summary>
@@ -88,6 +90,14 @@ namespace VMS.Core.Services
             {
                 return WebAuthResult.Invalid("Web rejected credentials (401)");
             }
+            if (resp.StatusCode == HttpStatusCode.TooManyRequests)
+            {
+                // 서버가 답은 했다 — "닿지 못함" 이 아니므로 네트워크 단절 안내를 띄우면 안 된다.
+                TimeSpan? retryAfter = resp.Headers.RetryAfter?.Delta
+                    ?? (resp.Headers.RetryAfter?.Date is { } at ? at - DateTimeOffset.UtcNow : null);
+                if (retryAfter is { } d && d < TimeSpan.Zero) retryAfter = null;
+                return WebAuthResult.TooMany(retryAfter);
+            }
             if ((int)resp.StatusCode >= 500)
             {
                 return WebAuthResult.Unreachable($"server 5xx: {(int)resp.StatusCode}");
@@ -155,7 +165,9 @@ namespace VMS.Core.Services
         /// <summary>네트워크 / 5xx / timeout — 호출자가 비상 폴백 판단.</summary>
         WebUnreachable,
         /// <summary>Web 이 예상치 못한 응답 형식 — 운영 가이드 메시지 표시.</summary>
-        ServerError
+        ServerError,
+        /// <summary>Web 이 429 — 짧은 시간에 로그인 시도가 너무 많음. <see cref="WebAuthResult.RetryAfter"/> 참고.</summary>
+        TooManyAttempts
     }
 
     /// <summary>WebAuthClient.LoginAsync 결과.</summary>
@@ -167,6 +179,8 @@ namespace VMS.Core.Services
         public string? DisplayName { get; init; }
         public string? Role { get; init; }
         public string? ErrorDetail { get; init; }
+        /// <summary><see cref="WebAuthResultKind.TooManyAttempts"/> 일 때 서버가 알려 준 대기 시간(없으면 null).</summary>
+        public TimeSpan? RetryAfter { get; init; }
 
         public bool IsSuccess => Kind == WebAuthResultKind.Success;
 
@@ -188,5 +202,13 @@ namespace VMS.Core.Services
 
         public static WebAuthResult ServerError(string detail)
             => new() { Kind = WebAuthResultKind.ServerError, ErrorDetail = detail };
+
+        public static WebAuthResult TooMany(TimeSpan? retryAfter)
+            => new()
+            {
+                Kind = WebAuthResultKind.TooManyAttempts,
+                RetryAfter = retryAfter,
+                ErrorDetail = retryAfter is { } d ? $"rate limited (429), retry after {d.TotalSeconds:F0}s" : "rate limited (429)"
+            };
     }
 }
