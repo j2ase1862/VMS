@@ -76,6 +76,7 @@ namespace VMS.Tests.Services
 
             // ── 이하 테스트에서 사용하지 않는 멤버 ──
             public bool Authenticate(string username, string password) => false;
+            public LoginOutcome AuthenticateDetailed(string username, string password) => LoginOutcome.Fail(LoginFailure.InvalidCredentials);
 
             public Task<bool> AuthenticateViaWebAsync(string username, string password,
                 VMS.Core.Services.WebAuthClient client, CancellationToken ct = default)

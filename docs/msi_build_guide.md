@@ -331,16 +331,18 @@ VMS Admin/Manager 인증을 BODA.VMS.Web 으로 위임해 **단일 사용자 계
 
 | 항목 | 값 / 정책 |
 |------|----------|
-| 디폴트 비밀번호 | `vasim1234` |
+| 초기 비밀번호 | **없음** — 시드 때는 정해지지 않은 상태라 로그인되지 않는다. 설정 마법사 2 단계에서 정한다. 예전 판의 `vasim1234` 가 남은 PC 는 그 비밀번호로 로그인이 거부되고 마법사에서 새로 정하라고 안내한다 |
+| 비밀번호 규칙 | 대문자 · 소문자 · 숫자 · 특수문자 3종 8자 이상 또는 2종 10자 이상 (Web 과 같다) |
+| 연속 실패 잠금 | 5회 연속 실패 → 15분 잠금 (모든 로컬 계정 공통, 비밀번호를 새로 정하면 풀린다) |
 | 허용 권한 | `StartStop`, `ViewStatistics`, `RestartWebService` (키오스크 운영 + 진단 + Web 재시작) |
 | 거부 권한 | `ManageUsers`, `EditRecipe`, `SystemConfiguration` 등 운영 데이터 변경 전체 |
 | 사용 로그 | `AuditCategory.Authentication / Success` 에 `IsLocalFallback=true (restricted permissions apply)` 명시 |
 | 거부 로그 | `AuditCategory.Authorization / Denied` + "Web SSO 로그인 후 수행하세요" 안내 |
 
-### 10.4 운영 첫 가동 시 — local-admin 비밀번호 변경 (필수)
-1. SSO 활성 + 운영 PC 재시작
-2. **VMS 로그인 화면 → username `local-admin` + 디폴트 비밀번호** 로 1회 로그인
-3. VMS 사용자 관리 UI → "비밀번호 변경" 으로 강한 비밀번호로 교체
+### 10.4 운영 첫 가동 시 — local-admin 비밀번호 정하기 (필수)
+1. 설정 마법사 2 단계의 **Local Fallback Admin 비밀번호** 에 비밀번호를 넣고 저장 (비워 두면 저장 완료 창이 "비상 계정을 쓸 수 없다" 고 알린다)
+2. SSO 활성 + 운영 PC 재시작
+3. **VMS 로그인 화면 → username `local-admin` + 마법사에서 정한 비밀번호** 로 1회 로그인해 폴백 진입 확인
 4. 이후 일반 사용자는 Web admin 계정으로 로그인, local-admin 은 Web 도달 불가 시 응급 진입용
 
 ### 10.5 운영 검증

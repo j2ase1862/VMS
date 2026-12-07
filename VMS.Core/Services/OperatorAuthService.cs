@@ -89,13 +89,14 @@ namespace VMS.Core.Services
                 var errorMsg = resp.StatusCode switch
                 {
                     System.Net.HttpStatusCode.Unauthorized => DescribeUnauthorized(resp, _hasApiKey),
+                    LockedStatus => DescribeLocked(resp),
                     System.Net.HttpStatusCode.NotFound => $"ClientIndex {_clientIndex}가 Web에 등록되어 있지 않습니다.",
                     _ => $"로그인 실패: {resp.StatusCode}"
                 };
                 Debug.WriteLine($"[OperatorAuth] Login failed: {resp.StatusCode}");
                 AuditLogger.Instance.Log(
                     AuditCategory.Authentication, "OperatorLogin",
-                    resp.StatusCode == System.Net.HttpStatusCode.Unauthorized ? AuditOutcome.Denied : AuditOutcome.Failure,
+                    resp.StatusCode is System.Net.HttpStatusCode.Unauthorized or LockedStatus ? AuditOutcome.Denied : AuditOutcome.Failure,
                     userName: employeeNumber, source: nameof(OperatorAuthService),
                     details: $"HTTP {(int)resp.StatusCode}");
                 return (false, null, errorMsg);
@@ -126,6 +127,24 @@ namespace VMS.Core.Services
         /// 현장은 올바른 사번·PIN 을 넣고도 "사번 또는 PIN이 올바르지 않습니다" 만 보게 되고,
         /// 원인을 찾을 단서가 화면에도 로그에도 남지 않는다.</para>
         /// </summary>
+        /// <summary>HTTP 423 — Web 이 PIN 연속 실패로 작업자를 잠갔다 (Web 사용자 로그인과 같은 5회 · 15분).</summary>
+        internal const System.Net.HttpStatusCode LockedStatus = (System.Net.HttpStatusCode)423;
+
+        /// <summary>
+        /// 잠김 안내 — 남은 시간은 Web 이 붙여 주는 <c>Retry-After</c>(초)로 말한다. 없으면 시간 없이 안내.
+        /// 관리자가 Web 에서 그 작업자의 PIN 을 다시 정하면 바로 풀린다.
+        /// </summary>
+        internal static string DescribeLocked(HttpResponseMessage resp)
+        {
+            var retry = resp.Headers.RetryAfter;
+            TimeSpan? wait = retry?.Delta
+                ?? (retry?.Date is { } at ? at - DateTimeOffset.UtcNow : null);
+            var when = wait is { } w && w > TimeSpan.Zero
+                ? $"{Math.Max(1, (int)Math.Ceiling(w.TotalMinutes))}분 뒤 다시 시도하세요."
+                : "잠시 뒤 다시 시도하세요.";
+            return $"PIN 을 여러 번 연속 틀려 이 작업자 계정이 잠겼습니다. {when} (관리자가 Web 에서 PIN 을 다시 정하면 바로 풀립니다)";
+        }
+
         internal static string DescribeUnauthorized(HttpResponseMessage resp, bool hasApiKey)
         {
             var apiKeyGate = resp.Headers.WwwAuthenticate

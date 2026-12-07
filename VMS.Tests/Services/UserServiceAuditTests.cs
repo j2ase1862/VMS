@@ -27,9 +27,9 @@ namespace VMS.Tests.Services
             // 감사 기록은 메모리로 받는다 — 실제 %LocalAppData% 파일은 다른 테스트 프로세스와 함께 써서
             // 공유 위반으로 줄이 빠질 수 있었다(2026-11-17 CI 간헐 실패).
             _service = new UserService(_tempDir, _audit);
-            _service.SeedInitialAdmin("admin123", "Administrator");
-            Assert.True(_service.Authenticate("admin", "admin123"));
-            Assert.True(_service.CreateUser(_target, "pass1234", "Audit Target", UserGrade.Operator));
+            _service.SeedInitialAdmin("Admin#123", "Administrator");
+            Assert.True(_service.Authenticate("admin", "Admin#123"));
+            Assert.True(_service.CreateUser(_target, "Pass#1234", "Audit Target", UserGrade.Operator));
         }
 
         public void Dispose()

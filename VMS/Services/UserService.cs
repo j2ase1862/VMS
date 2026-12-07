@@ -114,6 +114,7 @@ namespace VMS.Services
                     LastLoginAt TEXT
                 )";
             cmd.ExecuteNonQuery();
+            EnsureLockoutColumns(conn);
 
             // Option C (사용자 결정 2026-06-04): admin/admin123 디폴트 시드 제거.
             // 약한 디폴트 비밀번호가 GS 보안성 위반 + 양쪽 시스템 admin 비밀번호 불일치 운영 부담.
@@ -122,7 +123,8 @@ namespace VMS.Services
 
             // 비상 local-admin 시드 (SSO Migration Plan §2.3 / SSO PR3).
             // 항상 존재 보장 — SSO 활성 시 Web 도달 불가 상황의 유일한 폴백 진입점.
-            // 기본 비밀번호는 PR4 AppSetup wizard 에서 운영자가 변경 권장 (인스톨러 가이드 §9 갱신 예정).
+            // 비밀번호는 정해지지 않은 상태(LocalFallbackUnsetHash)로 만든다 — 설정 마법사에서 정하기 전에는
+            // 로그인되지 않는다. 모두가 아는 초기 비밀번호를 두지 않는다 (GS 보안성).
             cmd.CommandText = "SELECT COUNT(*) FROM Users WHERE Username = @username COLLATE NOCASE";
             cmd.Parameters.Clear();
             cmd.Parameters.AddWithValue("@username", LocalFallbackUsername);
@@ -133,7 +135,7 @@ namespace VMS.Services
                     VALUES (@username, @hash, @display, @grade, @created)";
                 cmd.Parameters.Clear();
                 cmd.Parameters.AddWithValue("@username", LocalFallbackUsername);
-                cmd.Parameters.AddWithValue("@hash", BCrypt.Net.BCrypt.HashPassword(LocalFallbackDefaultPassword));
+                cmd.Parameters.AddWithValue("@hash", LocalFallbackUnsetHash);
                 cmd.Parameters.AddWithValue("@display", "Local Fallback Administrator");
                 // Admin grade 로 저장 — 실제 권한 게이트는 HasPermission 이 IsLocalFallback 으로 제한
                 cmd.Parameters.AddWithValue("@grade", (int)UserGrade.Admin);
@@ -145,8 +147,45 @@ namespace VMS.Services
         /// <summary>비상 폴백 계정 username (대소문자 무시). 변경시 운영 가이드/매뉴얼 동기 필요.</summary>
         public const string LocalFallbackUsername = "local-admin";
 
-        /// <summary>초기 시드 비밀번호 — AppSetup wizard 에서 운영 첫 가동시 변경 권장.</summary>
-        public const string LocalFallbackDefaultPassword = "vasim1234";
+        /// <summary>
+        /// 비밀번호가 아직 정해지지 않은 local-admin 의 PasswordHash 자리값. BCrypt 해시가 아니므로 어떤 입력도 맞지 않는다.
+        /// AppSetup <c>InitialAdminSeeder</c> 도 같은 값을 본다.
+        /// </summary>
+        public const string LocalFallbackUnsetHash = "!unset";
+
+        /// <summary>
+        /// 예전 판이 local-admin 에 넣던 초기 비밀번호. 모두가 아는 값이라 이 비밀번호로는 로그인을 받지 않는다
+        /// (이미 설치된 PC 에서 바꾸지 않고 둔 경우 — 설정 마법사에서 새로 정하게 안내한다).
+        /// </summary>
+        internal const string LegacyLocalFallbackPassword = "vasim1234";
+
+        /// <summary>연속 실패 허용 횟수 · 잠금 시간 — Web(AccountLockoutOptions 기본값)과 같다.</summary>
+        public const int MaxFailedLoginAttempts = 5;
+        public static readonly TimeSpan LockoutDuration = TimeSpan.FromMinutes(15);
+
+        /// <summary>잠금 열 — 기존 DB 에는 없으므로 없을 때만 더한다 (Web 의 Users 와 같은 이름).</summary>
+        internal static void EnsureLockoutColumns(SqliteConnection conn)
+        {
+            var columns = new System.Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            using (var info = conn.CreateCommand())
+            {
+                info.CommandText = "PRAGMA table_info(Users)";
+                using var r = info.ExecuteReader();
+                while (r.Read()) columns.Add(r.GetString(1));
+            }
+            if (!columns.Contains("FailedLoginCount"))
+            {
+                using var alter = conn.CreateCommand();
+                alter.CommandText = "ALTER TABLE Users ADD COLUMN FailedLoginCount INTEGER NOT NULL DEFAULT 0";
+                alter.ExecuteNonQuery();
+            }
+            if (!columns.Contains("LockoutUntil"))
+            {
+                using var alter = conn.CreateCommand();
+                alter.CommandText = "ALTER TABLE Users ADD COLUMN LockoutUntil TEXT";
+                alter.ExecuteNonQuery();
+            }
+        }
 
         /// <summary>
         /// 비상 local-admin 폴백 세션에서 허용되는 권한 집합 (SSO Migration Plan §2.3).
@@ -160,7 +199,14 @@ namespace VMS.Services
             UserPermission.RestartWebService
         };
 
-        public bool Authenticate(string username, string password)
+        public bool Authenticate(string username, string password) => AuthenticateDetailed(username, password).Success;
+
+        /// <summary>
+        /// 로컬 로그인 — 성공 여부와 거절 이유(잠금 · 초기 비밀번호 등)를 함께 돌려준다. 화면은 <see cref="LoginOutcome.Message"/> 를 그대로 보여 준다.
+        /// <para>잠금: 같은 계정이 연속 <see cref="MaxFailedLoginAttempts"/>번 틀리면 <see cref="LockoutDuration"/> 동안 비밀번호를 비교하지 않고 거절한다
+        /// (Web 사용자 로그인과 같은 규칙). 잠금 기록은 DB 에 남겨 프로그램을 다시 켜도 풀리지 않는다. 성공하면 횟수를 0 으로.</para>
+        /// </summary>
+        public LoginOutcome AuthenticateDetailed(string username, string password)
         {
             // DoS / control-char 주입 방어 — 잘못된 입력은 DB 호출 없이 즉시 거부.
             try
@@ -175,51 +221,104 @@ namespace VMS.Services
                     AuditCategory.Authentication, "UserLogin", AuditOutcome.Denied,
                     userName: username, source: nameof(UserService),
                     details: $"Invalid input: {ex.Message}");
-                return false;
+                return LoginOutcome.Fail(LoginFailure.InvalidCredentials);
             }
 
             using var conn = new SqliteConnection(_connectionString);
             conn.Open();
 
-            using var cmd = conn.CreateCommand();
-            cmd.CommandText = "SELECT * FROM Users WHERE Username = @username";
-            cmd.Parameters.AddWithValue("@username", username);
-
-            using var reader = cmd.ExecuteReader();
-            if (!reader.Read())
+            User user;
+            int failedCount;
+            DateTime? lockoutUntil;
+            using (var cmd = conn.CreateCommand())
             {
-                _audit.Log(
-                    AuditCategory.Authentication, "UserLogin", AuditOutcome.Failure,
-                    userName: username, source: nameof(UserService),
-                    details: "User not found");
-                return false;
+                cmd.CommandText = "SELECT * FROM Users WHERE Username = @username";
+                cmd.Parameters.AddWithValue("@username", username);
+                using var reader = cmd.ExecuteReader();
+                if (!reader.Read())
+                {
+                    _audit.Log(
+                        AuditCategory.Authentication, "UserLogin", AuditOutcome.Failure,
+                        userName: username, source: nameof(UserService),
+                        details: "User not found");
+                    return LoginOutcome.Fail(LoginFailure.InvalidCredentials);
+                }
+                user = ReadUser(reader);
+                failedCount = reader.GetInt32(reader.GetOrdinal("FailedLoginCount"));
+                int lockOrdinal = reader.GetOrdinal("LockoutUntil");
+                lockoutUntil = reader.IsDBNull(lockOrdinal)
+                    ? null
+                    : DateTime.Parse(reader.GetString(lockOrdinal), null, System.Globalization.DateTimeStyles.RoundtripKind);
             }
 
-            var hash = reader.GetString(reader.GetOrdinal("PasswordHash"));
-            if (!BCrypt.Net.BCrypt.Verify(password, hash))
+            var now = DateTime.UtcNow;
+            bool isLocalFallback = string.Equals(user.Username, LocalFallbackUsername, StringComparison.OrdinalIgnoreCase);
+
+            if (lockoutUntil is { } until && until > now)
             {
                 _audit.Log(
                     AuditCategory.Authentication, "UserLogin", AuditOutcome.Denied,
                     userName: username, source: nameof(UserService),
-                    details: "Password mismatch");
-                return false;
+                    details: $"Locked out until {until:o}");
+                return LoginOutcome.Locked(until - now);
             }
 
-            CurrentUser = ReadUser(reader);
+            if (isLocalFallback && user.PasswordHash == LocalFallbackUnsetHash)
+            {
+                // 정해지지 않은 비밀번호는 맞힐 수 없으므로 횟수를 세지 않는다
+                _audit.Log(
+                    AuditCategory.Authentication, "UserLogin", AuditOutcome.Denied,
+                    userName: username, source: nameof(UserService),
+                    details: "local-admin password not set");
+                return LoginOutcome.Fail(LoginFailure.LocalFallbackPasswordNotSet);
+            }
 
+            bool verified;
+            try { verified = BCrypt.Net.BCrypt.Verify(password, user.PasswordHash); }
+            catch (BCrypt.Net.SaltParseException) { verified = false; }
+
+            if (!verified)
+            {
+                failedCount++;
+                bool lockNow = failedCount >= MaxFailedLoginAttempts;
+                using var upd = conn.CreateCommand();
+                upd.CommandText = "UPDATE Users SET FailedLoginCount = @count, LockoutUntil = @until WHERE UserId = @id";
+                upd.Parameters.AddWithValue("@count", lockNow ? 0 : failedCount);   // 잠금이 풀리면 다시 5번 허용
+                upd.Parameters.AddWithValue("@until", lockNow ? (now + LockoutDuration).ToString("o") : DBNull.Value);
+                upd.Parameters.AddWithValue("@id", user.UserId);
+                upd.ExecuteNonQuery();
+
+                _audit.Log(
+                    AuditCategory.Authentication, "UserLogin", AuditOutcome.Denied,
+                    userName: username, source: nameof(UserService),
+                    details: lockNow
+                        ? $"Password mismatch — {MaxFailedLoginAttempts} consecutive failures, locked for {LockoutDuration.TotalMinutes:0} min"
+                        : $"Password mismatch ({failedCount}/{MaxFailedLoginAttempts})");
+                return lockNow ? LoginOutcome.Locked(LockoutDuration) : LoginOutcome.Fail(LoginFailure.InvalidCredentials);
+            }
+
+            if (isLocalFallback && password == LegacyLocalFallbackPassword)
+            {
+                // 맞는 비밀번호지만 모두가 아는 예전 초기값 — 받지 않고 새로 정하게 한다
+                _audit.Log(
+                    AuditCategory.Authentication, "UserLogin", AuditOutcome.Denied,
+                    userName: username, source: nameof(UserService),
+                    details: "local-admin legacy default password refused");
+                return LoginOutcome.Fail(LoginFailure.LocalFallbackPasswordNotSet);
+            }
+
+            CurrentUser = user;
             // SSO Migration §2.3: 비상 폴백 계정 식별. HasPermission 이 제한 권한 적용.
-            // username 대소문자 무관 비교 — DB 컬럼이 COLLATE NOCASE.
-            CurrentUser.IsLocalFallback = string.Equals(
-                CurrentUser.Username, LocalFallbackUsername, StringComparison.OrdinalIgnoreCase);
+            CurrentUser.IsLocalFallback = isLocalFallback;
 
-            // Update last login time
-            using var updateCmd = conn.CreateCommand();
-            updateCmd.CommandText = "UPDATE Users SET LastLoginAt = @now WHERE UserId = @id";
-            updateCmd.Parameters.AddWithValue("@now", DateTime.UtcNow.ToString("o"));
-            updateCmd.Parameters.AddWithValue("@id", CurrentUser.UserId);
-            updateCmd.ExecuteNonQuery();
-
-            CurrentUser.LastLoginAt = DateTime.UtcNow;
+            using (var updateCmd = conn.CreateCommand())
+            {
+                updateCmd.CommandText = "UPDATE Users SET LastLoginAt = @now, FailedLoginCount = 0, LockoutUntil = NULL WHERE UserId = @id";
+                updateCmd.Parameters.AddWithValue("@now", now.ToString("o"));
+                updateCmd.Parameters.AddWithValue("@id", CurrentUser.UserId);
+                updateCmd.ExecuteNonQuery();
+            }
+            CurrentUser.LastLoginAt = now;
 
             // 비상 폴백 세션은 별도 details 로 표시 — 사후 분석시 식별 용이
             var loginDetails = CurrentUser.IsLocalFallback
@@ -229,7 +328,7 @@ namespace VMS.Services
                 AuditCategory.Authentication, "UserLogin", AuditOutcome.Success,
                 userName: username, source: nameof(UserService),
                 details: loginDetails);
-            return true;
+            return LoginOutcome.Ok;
         }
 
         public void Logout()
@@ -401,7 +500,7 @@ namespace VMS.Services
         /// 동작:
         /// - admin 이 이미 존재 → false (보존). 기존 install 호환.
         /// - admin 없음 → 입력 비밀번호로 BCrypt 해시 후 시드 + AuditLog 기록. true.
-        /// - 비밀번호 최소 길이 8.
+        /// - 비밀번호는 <see cref="PasswordPolicy"/> (Web 과 같은 복잡도 규칙).
         ///
         /// 호출자는 평문 비밀번호 인자를 즉시 폐기 권장 (메모리 transit 최소화).
         /// </summary>
@@ -411,6 +510,7 @@ namespace VMS.Services
             try
             {
                 CredentialGuard.ValidateSecret(password, nameof(password), minLength: 8);
+                if (!PasswordPolicy.IsComplexEnough(password)) throw new ArgumentException(PasswordPolicy.Rule);
             }
             catch (ArgumentException ex)
             {
@@ -452,12 +552,13 @@ namespace VMS.Services
 
         /// <summary>
         /// 비상 local-admin 의 비밀번호를 변경 (SSO Migration §3 — AppSetup wizard 사용).
-        /// 디폴트 시드 비밀번호 (LocalFallbackDefaultPassword) 를 운영 환경에서 변경하는 유일한 경로.
+        /// 시드 때는 비밀번호가 정해지지 않은 상태(<see cref="LocalFallbackUnsetHash"/>)라, 이 경로로 정하기 전에는 로그인되지 않는다.
         /// AppSetup wizard 가 SaveConfiguration 시점에 호출 — 빈 값 전달시 무동작.
         ///
         /// 보안:
         /// - newPassword 는 BCrypt 해시로만 DB 저장 (평문 보관 X)
-        /// - 최소 길이 8 (LocalFallbackDefaultPassword 보다 강한 정책)
+        /// - <see cref="PasswordPolicy"/> (Web 과 같은 복잡도 규칙), 예전 초기값은 거부
+        /// - 새로 정하면 연속 실패 잠금도 풀린다
         /// - 호출자는 평문을 메모리에서 즉시 폐기 권장
         /// </summary>
         public bool SetLocalFallbackPassword(string newPassword)
@@ -466,6 +567,8 @@ namespace VMS.Services
             try
             {
                 CredentialGuard.ValidateSecret(newPassword, nameof(newPassword), minLength: 8);
+                if (!PasswordPolicy.IsComplexEnough(newPassword)) throw new ArgumentException(PasswordPolicy.Rule);
+                if (newPassword == LegacyLocalFallbackPassword) throw new ArgumentException("예전 초기 비밀번호는 쓸 수 없습니다.");
             }
             catch (ArgumentException ex)
             {
@@ -480,7 +583,7 @@ namespace VMS.Services
             conn.Open();
             using var cmd = conn.CreateCommand();
             cmd.CommandText = @"
-                UPDATE Users SET PasswordHash = @hash
+                UPDATE Users SET PasswordHash = @hash, FailedLoginCount = 0, LockoutUntil = NULL
                 WHERE Username = @username COLLATE NOCASE";
             cmd.Parameters.AddWithValue("@hash", BCrypt.Net.BCrypt.HashPassword(newPassword));
             cmd.Parameters.AddWithValue("@username", LocalFallbackUsername);
@@ -504,11 +607,12 @@ namespace VMS.Services
 
         public bool CreateUser(string username, string password, string displayName, UserGrade grade)
         {
-            // 신규 사용자 생성 시점에 강한 입력 검증 — 최소 길이 4 (산업 운영자 기준, 정책 변경 시 조정).
+            // 신규 사용자 생성 시점에 입력 검증 — 비밀번호는 Web 과 같은 복잡도 규칙(PasswordPolicy).
             try
             {
                 CredentialGuard.ValidateIdentifier(username, nameof(username));
-                CredentialGuard.ValidateSecret(password, nameof(password), minLength: 4);
+                CredentialGuard.ValidateSecret(password, nameof(password), minLength: 8);
+                if (!PasswordPolicy.IsComplexEnough(password)) throw new ArgumentException(PasswordPolicy.Rule);
                 CredentialGuard.ValidateIdentifier(displayName, nameof(displayName));
             }
             catch (ArgumentException ex)
@@ -598,6 +702,19 @@ namespace VMS.Services
             string target = $"UserId={userId}";
             try
             {
+                CredentialGuard.ValidateSecret(newPassword, nameof(newPassword), minLength: 8);
+                if (!PasswordPolicy.IsComplexEnough(newPassword)) throw new ArgumentException(PasswordPolicy.Rule);
+            }
+            catch (ArgumentException ex)
+            {
+                _audit.Log(
+                    AuditCategory.UserManagement, "ChangePassword", AuditOutcome.Denied,
+                    userName: CurrentUser?.Username, source: nameof(UserService),
+                    details: $"Target='{target}', Invalid input: {ex.Message}");
+                return false;
+            }
+            try
+            {
                 using var conn = new SqliteConnection(_connectionString);
                 conn.Open();
 
@@ -605,7 +722,8 @@ namespace VMS.Services
                 if (before != null) target = before.Value.Username;
 
                 using var cmd = conn.CreateCommand();
-                cmd.CommandText = "UPDATE Users SET PasswordHash = @hash WHERE UserId = @id";
+                // 새 비밀번호를 정하면 연속 실패 잠금도 푼다 (관리자가 잠긴 사용자를 풀어 주는 길)
+                cmd.CommandText = "UPDATE Users SET PasswordHash = @hash, FailedLoginCount = 0, LockoutUntil = NULL WHERE UserId = @id";
                 cmd.Parameters.AddWithValue("@hash", BCrypt.Net.BCrypt.HashPassword(newPassword));
                 cmd.Parameters.AddWithValue("@id", userId);
                 bool changed = cmd.ExecuteNonQuery() > 0;

@@ -88,8 +88,8 @@ namespace VMS.AppSetup.Services
                 return new WebServerConfigureResult(false, "이 PC 에 Web 서버가 설치되어 있지 않습니다.");
             if (status.State == WebServerInstallState.Configured)
                 return new WebServerConfigureResult(false, "이미 구성되어 있습니다. 비밀번호 재설정은 Reset-AdminPassword 도구를 사용하세요.");
-            if (adminPassword.Length < 8)
-                return new WebServerConfigureResult(false, "admin 비밀번호는 8자 이상이어야 합니다 (12자 이상 권장).");
+            if (!VMS.Core.Security.PasswordPolicy.IsComplexEnough(adminPassword))
+                return new WebServerConfigureResult(false, "admin " + VMS.Core.Security.PasswordPolicy.Rule);
 
             var payload = new WebServerConfigApplier.Payload(
                 WebDir: _webDir,

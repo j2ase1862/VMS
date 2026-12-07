@@ -21,8 +21,8 @@ namespace VMS.Tests.ViewModels
         public UserManagementViewModelTests()
         {
             _service = new UserService(_tempDir);
-            _service.SeedInitialAdmin("admin123", "Administrator");
-            _service.CreateUser("op1", "pw123456", "Operator One", UserGrade.Operator);
+            _service.SeedInitialAdmin("Admin#123", "Administrator");
+            _service.CreateUser("op1", "Pw#123456", "Operator One", UserGrade.Operator);
         }
 
         public void Dispose()

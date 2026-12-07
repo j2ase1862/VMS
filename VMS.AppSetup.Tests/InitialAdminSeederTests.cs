@@ -153,8 +153,47 @@ namespace VMS.AppSetup.Tests
             while (reader.Read()) cols.Add(reader.GetString(1));
 
             Assert.Equal(
-                new[] { "UserId", "Username", "PasswordHash", "DisplayName", "Grade", "CreatedAt", "LastLoginAt" },
+                new[] { "UserId", "Username", "PasswordHash", "DisplayName", "Grade", "CreatedAt", "LastLoginAt",
+                        "FailedLoginCount", "LockoutUntil" },   // 연속 실패 잠금 열 — VMS UserService.EnsureLockoutColumns 와 같다
                 cols);
+        }
+
+        [Theory]
+        [InlineData("12345678")]     // 1종
+        [InlineData("abcd1234")]     // 2종 8자
+        public void Passwords_must_follow_the_policy(string password)
+        {
+            Assert.False(InitialAdminSeeder.SeedAdminIfMissing(password, _dbPath));
+            Assert.False(InitialAdminSeeder.SetLocalFallbackPassword(password, _dbPath));
+        }
+
+        [Fact]
+        public void Emergency_account_needs_a_password_until_one_is_set()
+        {
+            Assert.True(InitialAdminSeeder.LocalFallbackNeedsPassword(_dbPath));   // DB 없음
+            Assert.False(File.Exists(_dbPath), "조회만 한다 — DB 를 만들지 않는다");
+
+            Assert.True(InitialAdminSeeder.SeedAdminIfMissing("StrongPass12!", _dbPath));
+            Assert.True(InitialAdminSeeder.LocalFallbackNeedsPassword(_dbPath));   // 행 없음
+
+            Assert.True(InitialAdminSeeder.SetLocalFallbackPassword("Fallback#123", _dbPath));
+            Assert.False(InitialAdminSeeder.LocalFallbackNeedsPassword(_dbPath));
+        }
+
+        [Fact]
+        public void Legacy_default_password_counts_as_not_set()
+        {
+            Assert.True(InitialAdminSeeder.SetLocalFallbackPassword("Fallback#123", _dbPath));
+            using (var conn = new SqliteConnection($"Data Source={_dbPath}"))
+            {
+                conn.Open();
+                using var cmd = conn.CreateCommand();
+                cmd.CommandText = "UPDATE Users SET PasswordHash = @h WHERE Username = 'local-admin'";
+                cmd.Parameters.AddWithValue("@h", BCrypt.Net.BCrypt.HashPassword(InitialAdminSeeder.LegacyLocalFallbackPassword));
+                cmd.ExecuteNonQuery();
+            }
+            Assert.True(InitialAdminSeeder.LocalFallbackNeedsPassword(_dbPath));
+            Assert.False(InitialAdminSeeder.SetLocalFallbackPassword(InitialAdminSeeder.LegacyLocalFallbackPassword, _dbPath));
         }
     }
 }

@@ -21,12 +21,16 @@ namespace VMS.Tests.Services
         private readonly string _tempDir;
         private readonly UserService _service;
 
+        /// <summary>설정 마법사에서 정한 것으로 치는 local-admin 비밀번호 (시드 때는 정해지지 않은 상태)</summary>
+        private const string FallbackPw = "Fallback#123";
+
         public UserServiceLocalFallbackTests()
         {
             _tempDir = Path.Combine(Path.GetTempPath(), $"users_fb_{Guid.NewGuid():N}");
             _service = new UserService(_tempDir);
             // Option C: admin 명시 시드 (디폴트 시드 제거됨)
-            _service.SeedInitialAdmin("admin123", "Administrator");
+            _service.SeedInitialAdmin("Admin#123", "Administrator");
+            Assert.True(_service.SetLocalFallbackPassword(FallbackPw));
         }
 
         public void Dispose()
@@ -66,12 +70,51 @@ namespace VMS.Tests.Services
         }
 
         [Fact]
-        public void InitializeDatabase_local_admin_seed_uses_default_password_for_first_boot()
+        public void Seeded_local_admin_has_no_usable_password_until_set()
         {
-            // 운영 첫 가동시 운영자가 비밀번호 변경할 수 있도록 알려진 디폴트 사용 — 운영 가이드 §9 명시
-            var ok = _service.Authenticate(
-                UserService.LocalFallbackUsername, UserService.LocalFallbackDefaultPassword);
-            Assert.True(ok);
+            // 모두가 아는 초기 비밀번호를 두지 않는다 (GS 보안성) — 설정 마법사에서 정하기 전에는 로그인되지 않는다
+            var freshDir = Path.Combine(Path.GetTempPath(), $"users_unset_{Guid.NewGuid():N}");
+            try
+            {
+                var fresh = new UserService(freshDir);
+                foreach (var guess in new[] { "vasim1234", "!unset", "", "Fallback#123" })
+                {
+                    if (guess.Length == 0) continue;
+                    var outcome = fresh.AuthenticateDetailed(UserService.LocalFallbackUsername, guess);
+                    Assert.False(outcome.Success);
+                    Assert.Equal(LoginFailure.LocalFallbackPasswordNotSet, outcome.Failure);
+                    Assert.Contains("설정 마법사", outcome.Message);
+                }
+                // 정해지지 않은 비밀번호는 맞힐 수 없으므로 잠금 횟수도 세지 않는다
+                Assert.True(fresh.SetLocalFallbackPassword(FallbackPw));
+                Assert.True(fresh.Authenticate(UserService.LocalFallbackUsername, FallbackPw));
+            }
+            finally
+            {
+                try { Directory.Delete(freshDir, recursive: true); } catch { /* best effort */ }
+            }
+        }
+
+        [Fact]
+        public void Legacy_default_password_is_refused_even_if_still_stored()
+        {
+            // 예전 판으로 설치해 local-admin 을 바꾸지 않은 PC — DB 에 vasim1234 해시가 남아 있다
+            var dbPath = Path.Combine(_tempDir, "BodaVision.db");
+            using (var conn = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={dbPath}"))
+            {
+                conn.Open();
+                using var cmd = conn.CreateCommand();
+                cmd.CommandText = "UPDATE Users SET PasswordHash = @h WHERE Username = 'local-admin'";
+                cmd.Parameters.AddWithValue("@h", BCrypt.Net.BCrypt.HashPassword("vasim1234"));
+                cmd.ExecuteNonQuery();
+            }
+
+            var outcome = _service.AuthenticateDetailed(UserService.LocalFallbackUsername, "vasim1234");
+            Assert.False(outcome.Success);
+            Assert.Equal(LoginFailure.LocalFallbackPasswordNotSet, outcome.Failure);
+            Assert.Null(_service.CurrentUser);
+            // 예전 초기값으로 다시 정할 수도 없다
+            Assert.False(_service.SetLocalFallbackPassword("vasim1234"));
         }
 
         [Fact]
@@ -88,7 +131,7 @@ namespace VMS.Tests.Services
         [Fact]
         public void Authenticate_local_admin_sets_IsLocalFallback_true()
         {
-            _service.Authenticate(UserService.LocalFallbackUsername, UserService.LocalFallbackDefaultPassword);
+            _service.Authenticate(UserService.LocalFallbackUsername, FallbackPw);
 
             Assert.NotNull(_service.CurrentUser);
             Assert.True(_service.CurrentUser!.IsLocalFallback);
@@ -98,7 +141,7 @@ namespace VMS.Tests.Services
         public void Authenticate_local_admin_username_case_insensitive_sets_flag()
         {
             // 컬럼 COLLATE NOCASE — 대소문자 무관 매칭 + flag 식별도 무관
-            _service.Authenticate("LOCAL-ADMIN", UserService.LocalFallbackDefaultPassword);
+            _service.Authenticate("LOCAL-ADMIN", FallbackPw);
 
             Assert.NotNull(_service.CurrentUser);
             Assert.True(_service.CurrentUser!.IsLocalFallback);
@@ -107,7 +150,7 @@ namespace VMS.Tests.Services
         [Fact]
         public void Authenticate_regular_admin_does_not_set_IsLocalFallback()
         {
-            _service.Authenticate("admin", "admin123");
+            _service.Authenticate("admin", "Admin#123");
 
             Assert.NotNull(_service.CurrentUser);
             Assert.False(_service.CurrentUser!.IsLocalFallback);
@@ -132,7 +175,7 @@ namespace VMS.Tests.Services
         [Fact]
         public void HasPermission_local_admin_allows_StartStop_ViewStatistics_RestartWebService()
         {
-            _service.Authenticate(UserService.LocalFallbackUsername, UserService.LocalFallbackDefaultPassword);
+            _service.Authenticate(UserService.LocalFallbackUsername, FallbackPw);
 
             Assert.True(_service.HasPermission(UserPermission.StartStop));
             Assert.True(_service.HasPermission(UserPermission.ViewStatistics));
@@ -150,7 +193,7 @@ namespace VMS.Tests.Services
         public void HasPermission_local_admin_denies_operational_changes(UserPermission denied)
         {
             // SSO Migration §2.3: 비상 폴백은 운영 데이터 변경 불가
-            _service.Authenticate(UserService.LocalFallbackUsername, UserService.LocalFallbackDefaultPassword);
+            _service.Authenticate(UserService.LocalFallbackUsername, FallbackPw);
 
             Assert.False(_service.HasPermission(denied),
                 $"이유: {denied} 는 local-admin 폴백 세션에서 거부돼야 함 (Web SSO 로그인 후 수행)");
@@ -160,7 +203,7 @@ namespace VMS.Tests.Services
         public void HasPermission_regular_admin_keeps_full_permissions()
         {
             // 일반 admin 은 폴백 아니므로 기존 권한 매핑 그대로
-            _service.Authenticate("admin", "admin123");
+            _service.Authenticate("admin", "Admin#123");
 
             Assert.True(_service.HasPermission(UserPermission.ManageUsers));
             Assert.True(_service.HasPermission(UserPermission.EditRecipe));
@@ -188,9 +231,9 @@ namespace VMS.Tests.Services
             var ok = _service.SetLocalFallbackPassword("new-strong-pw-123");
             Assert.True(ok);
 
-            // 옛 디폴트 비밀번호 거부
+            // 이전 비밀번호 거부
             Assert.False(_service.Authenticate(
-                UserService.LocalFallbackUsername, UserService.LocalFallbackDefaultPassword));
+                UserService.LocalFallbackUsername, FallbackPw));
             // 새 비밀번호 통과
             Assert.True(_service.Authenticate(
                 UserService.LocalFallbackUsername, "new-strong-pw-123"));
@@ -202,18 +245,20 @@ namespace VMS.Tests.Services
             Assert.False(_service.SetLocalFallbackPassword(""));
             Assert.False(_service.SetLocalFallbackPassword("   "));
 
-            // 디폴트 그대로 동작
+            // 이전 비밀번호 그대로 동작
             Assert.True(_service.Authenticate(
-                UserService.LocalFallbackUsername, UserService.LocalFallbackDefaultPassword));
+                UserService.LocalFallbackUsername, FallbackPw));
         }
 
         [Fact]
-        public void SetLocalFallbackPassword_too_short_rejected()
+        public void SetLocalFallbackPassword_follows_password_policy()
         {
-            // 최소 길이 8 — fallback 디폴트보다 강한 정책
+            // Web 과 같은 규칙 — 3종 8자 이상 또는 2종 10자 이상
             Assert.False(_service.SetLocalFallbackPassword("1234"));
-            Assert.False(_service.SetLocalFallbackPassword("1234567"));
-            Assert.True(_service.SetLocalFallbackPassword("12345678"));
+            Assert.False(_service.SetLocalFallbackPassword("12345678"));      // 1종
+            Assert.False(_service.SetLocalFallbackPassword("abcd1234"));      // 2종 8자
+            Assert.True(_service.SetLocalFallbackPassword("abcde12345"));     // 2종 10자
+            Assert.True(_service.SetLocalFallbackPassword("Abcd123!"));       // 4종 8자
         }
 
         // ─── helper ───────────────────────────────────────────────

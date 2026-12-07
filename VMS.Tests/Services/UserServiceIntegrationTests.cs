@@ -25,7 +25,7 @@ namespace VMS.Tests.Services
             // Option C (2026-06-04): admin/admin123 디폴트 시드 제거 후 운영자가 명시 시드.
             // 기존 테스트들이 admin/admin123 로그인을 가정하므로 테스트 setup 에서 동일 자격 시드.
             // (운영에서는 AppSetup wizard 가 SeedInitialAdmin 호출 — PR C3)
-            _service.SeedInitialAdmin("admin123", "Administrator");
+            _service.SeedInitialAdmin("Admin#123", "Administrator");
         }
 
         public void Dispose()
@@ -55,7 +55,7 @@ namespace VMS.Tests.Services
         {
             // Option C (2026-06-04): InitializeDatabase 가 더 이상 admin/admin123 시드 안 함.
             // local-admin 만 자동 시드 — 정규 admin 은 SeedInitialAdmin 명시 호출 필요.
-            // 본 테스트의 setUp 이 SeedInitialAdmin("admin123") 를 호출했으므로 admin 도 존재.
+            // 본 테스트의 setUp 이 SeedInitialAdmin("Admin#123") 를 호출했으므로 admin 도 존재.
             var fresh = new UserService(Path.Combine(Path.GetTempPath(), $"fresh_{Guid.NewGuid():N}"));
             var users = fresh.GetAllUsers();
 
@@ -69,7 +69,7 @@ namespace VMS.Tests.Services
             // 같은 디렉토리로 두 번째 인스턴스를 만들면 기존 DB 재사용 —
             // setUp 이 SeedInitialAdmin 호출 + InitializeDatabase 가 local-admin 시드 = 2 명.
             var second = new UserService(_tempDir);
-            second.Authenticate("admin", "admin123");
+            second.Authenticate("admin", "Admin#123");
 
             Assert.Equal(2, _service.GetAllUsers().Count);
         }
@@ -79,7 +79,7 @@ namespace VMS.Tests.Services
         [Fact]
         public void Authenticate_Success_SetsCurrentUser()
         {
-            var ok = _service.Authenticate("admin", "admin123");
+            var ok = _service.Authenticate("admin", "Admin#123");
             Assert.True(ok);
             Assert.True(_service.IsLoggedIn);
             Assert.Equal("admin", _service.CurrentUser!.Username);
@@ -116,19 +116,19 @@ namespace VMS.Tests.Services
         public void Authenticate_ControlCharsInInput_ReturnsFalse()
         {
             // 개행/탭 등 제어문자는 거부 (로그 위조 / SQL 주입 벡터 차단).
-            var ok = _service.Authenticate("admin\n", "admin123");
+            var ok = _service.Authenticate("admin\n", "Admin#123");
             Assert.False(ok);
         }
 
         [Fact]
         public void Authenticate_UpdatesLastLoginAt()
         {
-            _service.Authenticate("admin", "admin123");
+            _service.Authenticate("admin", "Admin#123");
             var first = _service.CurrentUser!.LastLoginAt;
             _service.Logout();
 
             System.Threading.Thread.Sleep(5);
-            _service.Authenticate("admin", "admin123");
+            _service.Authenticate("admin", "Admin#123");
             var second = _service.CurrentUser!.LastLoginAt;
 
             Assert.True(second >= first);
@@ -139,7 +139,7 @@ namespace VMS.Tests.Services
         [Fact]
         public void Logout_ClearsCurrentUser()
         {
-            _service.Authenticate("admin", "admin123");
+            _service.Authenticate("admin", "Admin#123");
             Assert.True(_service.IsLoggedIn);
 
             _service.Logout();
@@ -167,7 +167,7 @@ namespace VMS.Tests.Services
         [Fact]
         public void HasPermission_Admin_AllGranted()
         {
-            _service.Authenticate("admin", "admin123");
+            _service.Authenticate("admin", "Admin#123");
             Assert.True(_service.HasPermission(UserPermission.StartStop));
             Assert.True(_service.HasPermission(UserPermission.ManageUsers));
             Assert.True(_service.HasPermission(UserPermission.SystemConfiguration));
@@ -176,8 +176,8 @@ namespace VMS.Tests.Services
         [Fact]
         public void HasPermission_Operator_LimitedSubset()
         {
-            _service.CreateUser("op1", "pw1234", "Operator User", UserGrade.Operator);
-            _service.Authenticate("op1", "pw1234");
+            _service.CreateUser("op1", "Pw#12345", "Operator User", UserGrade.Operator);
+            _service.Authenticate("op1", "Pw#12345");
 
             Assert.True(_service.HasPermission(UserPermission.StartStop));
             Assert.True(_service.HasPermission(UserPermission.ViewStatistics));
@@ -193,8 +193,8 @@ namespace VMS.Tests.Services
         public void IsGranted_MatchesHasPermission_ForEveryPermission(UserGrade grade)
         {
             // VM-22 — 화면 판정(IsGranted, 기록 없음)과 시도 판정(HasPermission, 거부 기록)은 같은 답이어야 한다
-            _service.CreateUser("g1", "pw1234", "Grade User", grade);
-            _service.Authenticate("g1", "pw1234");
+            _service.CreateUser("g1", "Pw#12345", "Grade User", grade);
+            _service.Authenticate("g1", "Pw#12345");
 
             foreach (UserPermission p in Enum.GetValues(typeof(UserPermission)))
                 Assert.Equal(_service.HasPermission(p), _service.IsGranted(p));
@@ -209,8 +209,8 @@ namespace VMS.Tests.Services
         [Fact]
         public void HasPermission_Engineer_NoUserManagement()
         {
-            _service.CreateUser("eng1", "pw1234", "Engineer User", UserGrade.Engineer);
-            _service.Authenticate("eng1", "pw1234");
+            _service.CreateUser("eng1", "Pw#12345", "Engineer User", UserGrade.Engineer);
+            _service.Authenticate("eng1", "Pw#12345");
 
             Assert.True(_service.HasPermission(UserPermission.EditRecipe));
             Assert.True(_service.HasPermission(UserPermission.CameraSettings));
@@ -223,24 +223,24 @@ namespace VMS.Tests.Services
         [Fact]
         public void CreateUser_Valid_SavesToDb()
         {
-            var ok = _service.CreateUser("user1", "pw1234", "User One", UserGrade.Operator);
+            var ok = _service.CreateUser("user1", "Pw#12345", "User One", UserGrade.Operator);
             Assert.True(ok);
 
             // 새로 만든 사용자로 로그인 가능.
-            Assert.True(_service.Authenticate("user1", "pw1234"));
+            Assert.True(_service.Authenticate("user1", "Pw#12345"));
         }
 
         [Fact]
         public void CreateUser_DuplicateUsername_ReturnsFalse()
         {
-            _service.CreateUser("dup", "pw1234", "First", UserGrade.Operator);
-            var second = _service.CreateUser("dup", "pw1234", "Second", UserGrade.Engineer);
+            _service.CreateUser("dup", "Pw#12345", "First", UserGrade.Operator);
+            var second = _service.CreateUser("dup", "Pw#12345", "Second", UserGrade.Engineer);
             Assert.False(second);  // SQLite UNIQUE 위반 → catch → false
         }
 
         [Theory]
         [InlineData("user1", "pw")]   // 너무 짧음 (min 4)
-        [InlineData("", "pw1234")]
+        [InlineData("", "Pw#12345")]
         [InlineData("user1", "")]
         public void CreateUser_InvalidInput_ReturnsFalse(string username, string password)
         {
@@ -251,7 +251,7 @@ namespace VMS.Tests.Services
         [Fact]
         public void CreateUser_StoresBcryptHash_NotPlainText()
         {
-            _service.CreateUser("hashtest", "secret123", "Hash Test", UserGrade.Operator);
+            _service.CreateUser("hashtest", "Secret#123", "Hash Test", UserGrade.Operator);
 
             // DB 직접 쿼리 — 파일 락 회피 + 정확한 해시 컬럼 확인.
             var dbPath = Path.Combine(_tempDir, "BodaVision.db");
@@ -263,10 +263,10 @@ namespace VMS.Tests.Services
             var hash = (string)cmd.ExecuteScalar()!;
 
             // BCrypt 해시는 $2 로 시작, 평문 secret123 과 동일하지 않음.
-            Assert.NotEqual("secret123", hash);
+            Assert.NotEqual("Secret#123", hash);
             Assert.StartsWith("$2", hash);
             // BCrypt.Verify 가 통과해야 — 즉 실제 BCrypt 해시.
-            Assert.True(BCrypt.Net.BCrypt.Verify("secret123", hash));
+            Assert.True(BCrypt.Net.BCrypt.Verify("Secret#123", hash));
         }
 
         // ─── UpdateUser ──────────────────────────────────────────
@@ -274,8 +274,8 @@ namespace VMS.Tests.Services
         [Fact]
         public void UpdateUser_ChangesDisplayNameAndGrade()
         {
-            _service.CreateUser("changeme", "pw1234", "Old Name", UserGrade.Operator);
-            _service.Authenticate("changeme", "pw1234");
+            _service.CreateUser("changeme", "Pw#12345", "Old Name", UserGrade.Operator);
+            _service.Authenticate("changeme", "Pw#12345");
             var userId = _service.CurrentUser!.UserId;
 
             var ok = _service.UpdateUser(userId, "New Name", UserGrade.Engineer);
@@ -283,7 +283,7 @@ namespace VMS.Tests.Services
 
             // 새 인증으로 확인.
             _service.Logout();
-            _service.Authenticate("changeme", "pw1234");
+            _service.Authenticate("changeme", "Pw#12345");
             Assert.Equal("New Name", _service.CurrentUser!.DisplayName);
             Assert.Equal(UserGrade.Engineer, _service.CurrentUser.Grade);
         }
@@ -300,16 +300,16 @@ namespace VMS.Tests.Services
         [Fact]
         public void ChangePassword_AllowsLoginWithNew_NotOld()
         {
-            _service.CreateUser("pwchange", "old1234", "PW Change", UserGrade.Operator);
-            _service.Authenticate("pwchange", "old1234");
+            _service.CreateUser("pwchange", "Old#12345", "PW Change", UserGrade.Operator);
+            _service.Authenticate("pwchange", "Old#12345");
             var userId = _service.CurrentUser!.UserId;
 
-            var ok = _service.ChangePassword(userId, "new5678");
+            var ok = _service.ChangePassword(userId, "New#56789");
             Assert.True(ok);
 
             _service.Logout();
-            Assert.False(_service.Authenticate("pwchange", "old1234"));
-            Assert.True(_service.Authenticate("pwchange", "new5678"));
+            Assert.False(_service.Authenticate("pwchange", "Old#12345"));
+            Assert.True(_service.Authenticate("pwchange", "New#56789"));
         }
 
         // ─── DeleteUser ──────────────────────────────────────────
@@ -317,10 +317,10 @@ namespace VMS.Tests.Services
         [Fact]
         public void DeleteUser_RemovesFromDb()
         {
-            _service.CreateUser("todelete", "pw1234", "Delete Me", UserGrade.Operator);
+            _service.CreateUser("todelete", "Pw#12345", "Delete Me", UserGrade.Operator);
             var beforeCount = _service.GetAllUsers().Count;
 
-            _service.Authenticate("todelete", "pw1234");
+            _service.Authenticate("todelete", "Pw#12345");
             var userId = _service.CurrentUser!.UserId;
             _service.Logout();
 
@@ -328,7 +328,7 @@ namespace VMS.Tests.Services
             Assert.True(ok);
 
             Assert.Equal(beforeCount - 1, _service.GetAllUsers().Count);
-            Assert.False(_service.Authenticate("todelete", "pw1234"));
+            Assert.False(_service.Authenticate("todelete", "Pw#12345"));
         }
 
         // ─── GetAllUsers ────────────────────────────────────────
@@ -337,8 +337,8 @@ namespace VMS.Tests.Services
         public void GetAllUsers_ReturnsAllSeeded_AndCreated()
         {
             // 시드 admin + local-admin (SSO PR3) 2명 + 추가 2명 = 4명.
-            _service.CreateUser("u1", "pw1234", "U1", UserGrade.Operator);
-            _service.CreateUser("u2", "pw1234", "U2", UserGrade.Engineer);
+            _service.CreateUser("u1", "Pw#12345", "U1", UserGrade.Operator);
+            _service.CreateUser("u2", "Pw#12345", "U2", UserGrade.Engineer);
 
             var users = _service.GetAllUsers();
             Assert.Equal(4, users.Count);

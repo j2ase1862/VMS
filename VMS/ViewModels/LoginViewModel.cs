@@ -69,14 +69,7 @@ namespace VMS.ViewModels
                 // 기타 username 은 Web 으로만 — Web 도달 불가 시 안내 메시지.
                 if (string.Equals(Username, UserService.LocalFallbackUsername, StringComparison.OrdinalIgnoreCase))
                 {
-                    if (_userService.Authenticate(Username, Password))
-                    {
-                        IsAuthenticated = true;
-                    }
-                    else
-                    {
-                        ErrorMessage = "사용자명 또는 비밀번호가 올바르지 않습니다.";
-                    }
+                    LoginLocally();
                     return;
                 }
 
@@ -109,14 +102,17 @@ namespace VMS.ViewModels
             }
 
             // SSO 비활성 또는 URL 미설정 — 기존 로컬 인증 경로
-            if (_userService.Authenticate(Username, Password))
-            {
+            LoginLocally();
+        }
+
+        /// <summary>로컬 인증 — 거절되면 이유(연속 실패 잠금 · local-admin 비밀번호 미설정)를 그대로 보여 준다.</summary>
+        private void LoginLocally()
+        {
+            var outcome = _userService.AuthenticateDetailed(Username, Password);
+            if (outcome.Success)
                 IsAuthenticated = true;
-            }
             else
-            {
-                ErrorMessage = "사용자명 또는 비밀번호가 올바르지 않습니다.";
-            }
+                ErrorMessage = outcome.Message;
         }
     }
 }

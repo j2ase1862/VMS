@@ -39,10 +39,10 @@ namespace VMS.AppSetup.Tests
             Assert.Contains("✓ admin 계정 생성 완료.", SetupViewModel.DescribeAdminSeedOutcome(true, false, true, false, false, false));
             Assert.Contains("이미 존재하여 입력한 비밀번호는 적용되지 않았습니다",
                 SetupViewModel.DescribeAdminSeedOutcome(false, true, true, false, false, false));
-            Assert.Contains("admin 비밀번호가 8자 미만이라 계정이 생성되지 않았습니다",
+            Assert.Contains("admin 비밀번호가 비밀번호 규칙에 맞지 않아 계정이 생성되지 않았습니다",
                 SetupViewModel.DescribeAdminSeedOutcome(false, false, true, false, false, false));
             Assert.Contains("✓ local-admin 비밀번호 변경 완료.", SetupViewModel.DescribeAdminSeedOutcome(false, false, false, false, true, true));
-            Assert.Contains("local-admin 비밀번호가 8자 미만이라 변경되지 않았습니다",
+            Assert.Contains("local-admin 비밀번호가 비밀번호 규칙에 맞지 않아 변경되지 않았습니다",
                 SetupViewModel.DescribeAdminSeedOutcome(false, false, false, false, false, true));
         }
 
@@ -54,8 +54,35 @@ namespace VMS.AppSetup.Tests
                 seededAdmin: false, adminAlreadyExists: false, adminInputGiven: true,
                 adminMissingWithoutInput: true, updatedLocalAdmin: false, localInputGiven: false);
 
-            Assert.Contains("8자 미만", msg);
+            Assert.Contains("규칙에 맞지 않아", msg);
             Assert.DoesNotContain("입력하지 않아", msg);
+        }
+
+        [Fact]
+        public void Tells_when_the_emergency_account_cannot_be_used()
+        {
+            var msg = SetupViewModel.DescribeAdminSeedOutcome(
+                seededAdmin: false, adminAlreadyExists: true, adminInputGiven: false,
+                adminMissingWithoutInput: false, updatedLocalAdmin: false, localInputGiven: false,
+                localAdminUnset: true);
+            Assert.Contains("local-admin 의 비밀번호가 정해지지 않아", msg);
+
+            // 이번에 정했으면 그 안내만
+            var set = SetupViewModel.DescribeAdminSeedOutcome(false, true, false, false, true, true, localAdminUnset: false);
+            Assert.DoesNotContain("정해지지 않아", set);
+        }
+
+        [Theory]
+        [InlineData("", "", null)]
+        [InlineData("Admin#123", "Fallback#1", null)]
+        [InlineData("admin123", "", "VMS Admin")]
+        [InlineData("", "12345678", "local-admin")]
+        [InlineData("", "vasim1234", "local-admin")]   // 3종이 아니라 규칙에서 먼저 걸린다
+        public void Passwords_are_checked_before_saving(string admin, string local, string? expectedPrefix)
+        {
+            var problem = SetupViewModel.DescribePasswordRuleViolation(admin, local);
+            if (expectedPrefix is null) Assert.Null(problem);
+            else Assert.StartsWith(expectedPrefix, problem);
         }
     }
 }

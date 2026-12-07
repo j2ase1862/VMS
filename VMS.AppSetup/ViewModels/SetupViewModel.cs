@@ -180,9 +180,9 @@ namespace VMS.AppSetup.ViewModels
         {
             if (_webServerSetup == null) return;
 
-            if (WebServerAdminPassword.Length < 8)
+            if (!VMS.Core.Security.PasswordPolicy.IsComplexEnough(WebServerAdminPassword))
             {
-                _dialogService.ShowError("Web admin 비밀번호는 8자 이상이어야 합니다 (12자 이상 권장).",
+                _dialogService.ShowError("Web admin " + VMS.Core.Security.PasswordPolicy.Rule,
                     "Web 서버 초기 구성");
                 return;
             }
@@ -1127,6 +1127,15 @@ namespace VMS.AppSetup.ViewModels
                 IoBoards = IoBoardItems.ToList()
             };
 
+            // 비밀번호 규칙은 저장하기 전에 본다 — 저장 뒤에 알리면 설정만 저장되고 계정은 안 만들어진 채 끝난다
+            var passwordProblem = DescribePasswordRuleViolation(
+                !WebSsoEnabled ? InitialAdminPassword : string.Empty, LocalFallbackAdminPassword);
+            if (passwordProblem != null)
+            {
+                _dialogService.ShowError(passwordProblem, "비밀번호 규칙");
+                return;
+            }
+
             if (_configService.SaveConfiguration(config))
             {
                 // C3: PasswordBox 입력값 BCrypt 해시로 DB 시드 — system_config.json 저장 후 즉시 실행.
@@ -1168,9 +1177,18 @@ namespace VMS.AppSetup.ViewModels
                     catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"[Setup] admin 계정 확인 실패: {ex.Message}"); }
                 }
 
+                // local-admin 비밀번호를 정하지 않았고 아직 정해진 적도 없으면 비상 계정을 쓸 수 없다고 알린다
+                var localAdminUnset = false;
+                if (!updatedLocalAdmin)
+                {
+                    try { localAdminUnset = Services.InitialAdminSeeder.LocalFallbackNeedsPassword(); }
+                    catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"[Setup] local-admin 확인 실패: {ex.Message}"); }
+                }
+
                 var msg = $"설정이 저장되었습니다.\n\n저장 위치: {_configService.ConfigFilePath}"
                           + DescribeAdminSeedOutcome(seededAdmin, adminAlreadyExists, adminInputGiven,
-                                                     adminMissingWithoutInput, updatedLocalAdmin, localInputGiven);
+                                                     adminMissingWithoutInput, updatedLocalAdmin, localInputGiven,
+                                                     localAdminUnset);
 
                 _dialogService.ShowInformation(msg, "Setup Complete");
 
@@ -1189,9 +1207,11 @@ namespace VMS.AppSetup.ViewModels
         /// 저장 완료 창에 붙이는 관리자 계정 처리 결과. 해당 사항이 없으면 빈 문자열.
         /// </summary>
         /// <param name="adminMissingWithoutInput">VMS Admin 비밀번호를 비워 뒀고 admin 계정도 아직 없음(신규 설치)</param>
+        /// <param name="localAdminUnset">비상 계정 local-admin 의 비밀번호가 정해지지 않았거나 예전 초기 비밀번호 그대로</param>
         internal static string DescribeAdminSeedOutcome(
             bool seededAdmin, bool adminAlreadyExists, bool adminInputGiven,
-            bool adminMissingWithoutInput, bool updatedLocalAdmin, bool localInputGiven)
+            bool adminMissingWithoutInput, bool updatedLocalAdmin, bool localInputGiven,
+            bool localAdminUnset = false)
         {
             var msg = string.Empty;
             if (seededAdmin)
@@ -1201,15 +1221,36 @@ namespace VMS.AppSetup.ViewModels
                        "\n   비밀번호 변경은 VMS 로그인 후 [사용자 관리]에서," +
                        "\n   Web 연동(SSO) 환경에서는 Web 관리 화면에서 하세요.";
             else if (adminInputGiven)
-                msg += "\n\n⚠ admin 비밀번호가 8자 미만이라 계정이 생성되지 않았습니다.";
+                msg += "\n\n⚠ admin 비밀번호가 비밀번호 규칙에 맞지 않아 계정이 생성되지 않았습니다.";
             else if (adminMissingWithoutInput)
                 msg += "\n\n⚠ VMS Admin 비밀번호를 입력하지 않아 admin 계정이 아직 없습니다." +
-                       "\n   설정 마법사를 다시 실행해 2 단계에서 8자 이상 비밀번호를 입력하세요.";
+                       "\n   설정 마법사를 다시 실행해 2 단계에서 비밀번호를 입력하세요" +
+                       "\n   (3종을 섞으면 8자 이상, 2종이면 10자 이상).";
             if (updatedLocalAdmin)
                 msg += "\n✓ local-admin 비밀번호 변경 완료.";
             else if (localInputGiven)
-                msg += "\n⚠ local-admin 비밀번호가 8자 미만이라 변경되지 않았습니다.";
+                msg += "\n⚠ local-admin 비밀번호가 비밀번호 규칙에 맞지 않아 변경되지 않았습니다.";
+            else if (localAdminUnset)
+                msg += "\n⚠ 비상 계정 local-admin 의 비밀번호가 정해지지 않아 그 계정으로는 로그인할 수 없습니다." +
+                       "\n   쓰려면 설정 마법사 2 단계에서 local-admin 비밀번호를 정하세요.";
             return msg;
+        }
+
+        /// <summary>
+        /// 입력한 비밀번호가 규칙에 맞지 않으면 그 안내, 맞거나 비워 두었으면 null. 저장 전에 본다.
+        /// </summary>
+        internal static string? DescribePasswordRuleViolation(string adminPassword, string localAdminPassword)
+        {
+            if (!string.IsNullOrWhiteSpace(adminPassword) && !VMS.Core.Security.PasswordPolicy.IsComplexEnough(adminPassword))
+                return "VMS Admin " + VMS.Core.Security.PasswordPolicy.Rule;
+            if (!string.IsNullOrWhiteSpace(localAdminPassword))
+            {
+                if (!VMS.Core.Security.PasswordPolicy.IsComplexEnough(localAdminPassword))
+                    return "local-admin " + VMS.Core.Security.PasswordPolicy.Rule;
+                if (localAdminPassword == Services.InitialAdminSeeder.LegacyLocalFallbackPassword)
+                    return "local-admin 비밀번호로 예전 초기 비밀번호는 쓸 수 없습니다. 다른 비밀번호를 정하세요.";
+            }
+            return null;
         }
     }
 }
