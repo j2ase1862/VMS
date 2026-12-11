@@ -217,7 +217,7 @@ namespace VMS.Camera.Services
                         rvec,
                         tvec,
                         false,
-                        SolvePnPFlags.Iterative);
+                        SolvePnPMethod.Iterative);
 
                     R_cam_target[i] = new Mat();
                     Cv2.Rodrigues(rvec, R_cam_target[i]);
