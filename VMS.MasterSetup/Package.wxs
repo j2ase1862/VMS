@@ -76,6 +76,30 @@
       <Custom Action="WebSvcRestoreStart" After="WebSvcRestoreAutoStart"
               Condition="WEBSVCPREVSTART=&quot;#2&quot; AND NOT REMOVE~=&quot;ALL&quot; AND (&amp;WebServer=3 OR !WebServer=3)" />
     </InstallExecuteSequence>
+    <!-- Web 방화벽 인바운드 규칙의 허용 원격 주소 — Windows 방화벽 RemoteAddresses 형식
+         (키워드 LocalSubnet · 주소 · 대역 10.20.0.0/16 · 범위, 쉼표로 여러 개, * = 모든 주소).
+         · 새 설치 기본: LocalSubnet(이 PC 와 같은 서브넷만). 프로필은 전부(all) 유지 — 공장망이 공용으로 잡혀도 같은 서브넷은 붙는다.
+         · 넓히기: msiexec /i VMS-x.y.z.msi WEBFWREMOTE="LocalSubnet,10.20.0.0/16" (사무실 VLAN 브라우저 등 라우팅된 대역).
+         · 기억: 설치한 값을 HKLM 에 남기고 다음 설치(인앱 업데이트 포함)가 다시 읽는다 — 명령줄 값이 늘 우선.
+         · 이 방식 이전 버전(Scope=any)에서 올릴 때는 저장값이 없으므로 * 로 둔다 — 업데이트만으로 라우팅된 접속이 끊기지 않게.
+           좁히려면 그 PC 에서 한 번 WEBFWREMOTE=LocalSubnet 으로 다시 설치한다. -->
+    <Property Id="WEBFWREMOTE" Secure="yes" />
+    <Property Id="WEBFWREMOTESAVED" Secure="yes">
+      <RegistrySearch Id="WebFwRemoteSavedSearch" Root="HKLM" Key="SOFTWARE\VASIM\BODA VMS\Web"
+                      Name="FirewallRemoteAddresses" Type="raw" />
+    </Property>
+    <SetProperty Id="WEBFWREMOTE" Action="SetWebFwRemoteSavedUi" Value="[WEBFWREMOTESAVED]" After="AppSearch" Sequence="ui"
+                 Condition="NOT WEBFWREMOTE AND WEBFWREMOTESAVED" />
+    <SetProperty Id="WEBFWREMOTE" Action="SetWebFwRemoteLegacyUi" Value="*" After="SetWebFwRemoteSavedUi" Sequence="ui"
+                 Condition="NOT WEBFWREMOTE AND WEBPREVINSTALLED" />
+    <SetProperty Id="WEBFWREMOTE" Action="SetWebFwRemoteDefaultUi" Value="LocalSubnet" After="SetWebFwRemoteLegacyUi" Sequence="ui"
+                 Condition="NOT WEBFWREMOTE" />
+    <SetProperty Id="WEBFWREMOTE" Action="SetWebFwRemoteSaved" Value="[WEBFWREMOTESAVED]" After="AppSearch" Sequence="execute"
+                 Condition="NOT WEBFWREMOTE AND WEBFWREMOTESAVED" />
+    <SetProperty Id="WEBFWREMOTE" Action="SetWebFwRemoteLegacy" Value="*" After="SetWebFwRemoteSaved" Sequence="execute"
+                 Condition="NOT WEBFWREMOTE AND WEBPREVINSTALLED" />
+    <SetProperty Id="WEBFWREMOTE" Action="SetWebFwRemoteDefault" Value="LocalSubnet" After="SetWebFwRemoteLegacy" Sequence="execute"
+                 Condition="NOT WEBFWREMOTE" />
     <Feature Id="WebServer" Title="BODA VMS Web 서버" Level="1" AllowAbsent="yes">
       <Level Value="0" Condition="INSTALLWEB=0 OR NOT INSTALLWEB" />
       <ComponentGroupRef Id="WebFiles" />
@@ -245,12 +269,17 @@
                             ResetPeriodInDays="1" />
       </ServiceInstall>
       <ServiceControl Id="WebSvcControl" Name="BodaVmsWeb" Stop="both" Remove="uninstall" Wait="yes" />
+      <!-- 허용 원격 주소는 WEBFWREMOTE(위 Feature 앞 주석) — Scope 속성과는 함께 쓸 수 없다. -->
       <fw:FirewallException Id="WebFirewallException"
                             Name="BODA VMS Web (5292/TCP)"
                             Port="5292"
                             Protocol="tcp"
-                            Scope="any"
-                            Profile="all" />
+                            Profile="all">
+        <fw:RemoteAddress Value="[WEBFWREMOTE]" />
+      </fw:FirewallException>
+      <!-- 다음 설치(인앱 업데이트 포함)가 같은 허용 주소를 쓰도록 기억 — WEBFWREMOTESAVED 가 읽는다. -->
+      <RegistryValue Root="HKLM" Key="SOFTWARE\VASIM\BODA VMS\Web" Name="FirewallRemoteAddresses"
+                     Type="string" Value="[WEBFWREMOTE]" />
     </Component>
   </Fragment>
 <?endif?>
