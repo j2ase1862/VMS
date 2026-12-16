@@ -92,22 +92,9 @@ Desktop.ini
 *.h5
 *.pkl
 *.safetensors
-VMS.DeepLearning/images/
-VMS.DeepLearning/labels/
-# 'models/' 는 학습 가중치(*.onnx, *.pt) 저장용 의도였으나, Windows case-insensitive
-# 파일시스템에서 코드 폴더 'Models/' 까지 무시되어 CI 빌드가 깨졌음.
-# *.onnx / *.pt / *.pth / *.weights / *.h5 / *.pkl / *.safetensors 는 위에서
-# 이미 전역 ignore 되므로 폴더 단위 ignore 는 불필요.
-VMS.DeepLearning/train/
-VMS.DeepLearning/val/
-VMS.DeepLearning/datasets/
-VMS.DeepLearning/runs/
-VMS.DeepLearning/data.yaml
-VMS.DeepLearning/scripts/images/
-VMS.DeepLearning/scripts/labels/
-VMS.DeepLearning/scripts/train/
-VMS.DeepLearning/scripts/val/
-VMS.DeepLearning/scripts/data.yaml
+# 옛 WPF 학습 도구 폴더 — 코드는 v1.44.0 에서 제거(학습은 MLOps). 남은 학습 데이터·모델은
+# D:\70_Archive\VMS.DeepLearning_removed_v1.44.0 로 옮김. 폴더가 다시 생겨도 저장소에 들어오지 않게 통째로 무시.
+VMS.DeepLearning/
 
 ## 매뉴얼용 컨트롤 코드 캡처 산출물 (DEBUG ControlCapturer 로 재생성 가능 — 저장소 비대화 방지)
 docs/control-capture/
