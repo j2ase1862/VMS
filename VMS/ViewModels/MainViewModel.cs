@@ -844,7 +844,8 @@ namespace VMS.ViewModels
                     Serial = SerialNumberText ?? string.Empty,
                     Timestamp = DateTime.Now
                 };
-                VMS.Services.InspectionImageSaver.Save(_imageSaveOptions, image, imageContext);
+                // 판정 화면 · 원본 중 무엇을 남길지는 설정(imageSave.imageKind)이 정한다 — 기본은 판정 화면.
+                VMS.Services.InspectionImageSaver.Save(_imageSaveOptions, image, originalImage, imageContext);
 
                 // Web 업로드 큐 적재(Upload 모드 + OK/NG 전송 토글 시) — 택트와 분리된 비동기.
                 _imageUploadService?.Enqueue(image, imageContext, _imageSaveOptions);

@@ -37,6 +37,7 @@ namespace VMS.ViewModels
 
         [ObservableProperty] private bool _saveOkImages;
         [ObservableProperty] private bool _saveNgImages;
+        [ObservableProperty] private SavedImageKind _imageKind = SavedImageKind.Result;
         [ObservableProperty] private string _baseDir = string.Empty;
         [ObservableProperty] private ImageSaveFormat _selectedFormat = ImageSaveOptions.DefaultFormat;
         [ObservableProperty] private int _jpegQuality = ImageSaveOptions.DefaultJpegQuality;
@@ -81,6 +82,14 @@ namespace VMS.ViewModels
         public ImageSaveFormat[] AvailableFormats { get; } =
             (ImageSaveFormat[])Enum.GetValues(typeof(ImageSaveFormat));
 
+        /// <summary>"저장할 이미지" 콤보 항목 — 값 + 화면 문구.</summary>
+        public ImageKindOption[] AvailableImageKinds { get; } =
+        {
+            new(SavedImageKind.Result, "판정 화면 (결과 그래픽 포함)"),
+            new(SavedImageKind.Original, "원본 (카메라 이미지 그대로)"),
+            new(SavedImageKind.Both, "둘 다 (원본은 이름 끝 _original)"),
+        };
+
         public ImageDeliveryMode[] AvailableDeliveryModes { get; } =
             (ImageDeliveryMode[])Enum.GetValues(typeof(ImageDeliveryMode));
 
@@ -91,6 +100,7 @@ namespace VMS.ViewModels
         partial void OnSelectedFormatChanged(ImageSaveFormat value) => UpdatePreview();
         partial void OnSeparatorChanged(string value) => UpdatePreview();
         partial void OnBaseDirChanged(string value) => UpdatePreview();
+        partial void OnImageKindChanged(SavedImageKind value) => UpdatePreview();
 
         // ─── 동작 ─────────────────────────────────────────────────
 
@@ -102,6 +112,7 @@ namespace VMS.ViewModels
                 var loaded = ImageSaveOptions.LoadFromAppData();
                 SaveOkImages = loaded.SaveOkImages;
                 SaveNgImages = loaded.SaveNgImages;
+                ImageKind = loaded.ImageKind;
                 BaseDir = loaded.BaseDir;
                 SelectedFormat = loaded.Format;
                 JpegQuality = loaded.JpegQuality;
@@ -184,6 +195,7 @@ namespace VMS.ViewModels
                 var imageSave = root["imageSave"] as JsonObject ?? new JsonObject();
                 imageSave["saveOkImages"] = SaveOkImages;
                 imageSave["saveNgImages"] = SaveNgImages;
+                imageSave["imageKind"] = ImageKind.ToString();
                 imageSave["format"] = SelectedFormat.ToString();
                 imageSave["jpegQuality"] = JpegQuality;
                 imageSave["separator"] = Separator ?? ImageSaveOptions.DefaultSeparator;
@@ -219,7 +231,7 @@ namespace VMS.ViewModels
                 AuditLogger.Instance.Log(
                     AuditCategory.Configuration, "ImageSaveConfigSaved", AuditOutcome.Success,
                     source: nameof(ImageSaveSettingsViewModel),
-                    details: $"OK={SaveOkImages}, NG={SaveNgImages}, Base={(string.IsNullOrEmpty(BaseDir) ? "-" : BaseDir)}, " +
+                    details: $"OK={SaveOkImages}, NG={SaveNgImages}, Kind={ImageKind}, Base={(string.IsNullOrEmpty(BaseDir) ? "-" : BaseDir)}, " +
                              $"Format={SelectedFormat}, JpegQuality={JpegQuality}, Retention={RetentionDays}d, " +
                              $"MlopsNG={MlopsSendNg}, MlopsOk=1/{MlopsOkSampleRate}, " +
                              $"Rule={string.Join("|", Tokens.Where(t => t.Enabled).Select(t => t.Token))}");
@@ -263,6 +275,7 @@ namespace VMS.ViewModels
         {
             SaveOkImages = SaveOkImages,
             SaveNgImages = SaveNgImages,
+            ImageKind = ImageKind,
             BaseDir = BaseDir,
             Format = SelectedFormat,
             JpegQuality = JpegQuality,
@@ -300,7 +313,9 @@ namespace VMS.ViewModels
                 };
                 var name = opts.BuildFileName(sample.ToTokenValues(opts));
                 var ext = ImageSaveOptions.ExtensionFor(opts.Format);
-                PreviewFileName = $"{name}.{ext}";
+                PreviewFileName = opts.ImageKind == SavedImageKind.Both
+                    ? $"{name}.{ext}  +  {name}{ImageSaveOptions.OriginalFileSuffix}.{ext}"
+                    : $"{name}.{ext}";
 
                 var baseShown = string.IsNullOrWhiteSpace(BaseDir) ? "<저장 경로>" : BaseDir;
                 PreviewPath = Path.Combine(baseShown, DateTime.Now.ToString("yyyy-MM-dd"), "OK", PreviewFileName);
@@ -312,6 +327,9 @@ namespace VMS.ViewModels
             }
         }
     }
+
+    /// <summary>"저장할 이미지" 콤보 항목.</summary>
+    public sealed record ImageKindOption(SavedImageKind Kind, string Label);
 
     /// <summary>파일명 규칙의 단일 토큰 — UI 바인딩용(체크 + 표시명).</summary>
     public partial class FileNameTokenItem : ObservableObject
