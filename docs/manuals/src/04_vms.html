@@ -207,9 +207,9 @@
 <p>검사 판정 이미지의 저장과 전송을 설정합니다. 설정은 [Save] 즉시 다음 검사부터 적용됩니다(재시작 불필요).</p>
 <table class="cols-2-7">
   <tr><th>카드</th><th>설정 항목</th></tr>
-  <tr><td>저장</td><td>양품(OK) / 불량(NG) 이미지 저장 체크, 저장 경로, 보존 기간(일, 0 = 무제한). 경로 아래에 <code>{날짜}\OK</code> · <code>{날짜}\NG</code> 폴더가 자동으로 만들어지고, 보존 기간이 지난 날짜 폴더는 VMS 를 시작하고 2 분 뒤에 한 번, 그 뒤로 켜 둔 동안 24 시간마다 한 번 지워집니다(지운 폴더는 감사 로그에 기록). <strong>저장 경로가 비어 있으면 저장되지 않습니다.</strong></td></tr>
+  <tr><td>저장</td><td>양품(OK) / 불량(NG) 이미지 저장 체크, 저장할 이미지, 저장 경로, 보존 기간(일, 0 = 무제한). <strong>저장할 이미지</strong>는 <strong>판정 화면</strong>(ROI · 측정선 · 판정 글자가 그려진 이미지, 기본) · <strong>원본</strong>(검사에 들어간 카메라 이미지 그대로 — 다시 검사하거나 학습 데이터로 쓸 때) · <strong>둘 다</strong> 중에서 고릅니다. 둘 다를 고르면 원본이 같은 폴더에 이름 끝 <code>_original</code> 이 붙은 파일로 함께 저장되어(예: <code>NG_Camera1_….png</code> 와 <code>NG_Camera1_…_original.png</code>) 저장 용량이 약 2 배가 됩니다. 경로 아래에 <code>{날짜}\OK</code> · <code>{날짜}\NG</code> 폴더가 자동으로 만들어지고, 보존 기간이 지난 날짜 폴더는 VMS 를 시작하고 2 분 뒤에 한 번, 그 뒤로 켜 둔 동안 24 시간마다 한 번 지워집니다(지운 폴더는 감사 로그에 기록). <strong>저장 경로가 비어 있으면 저장되지 않습니다.</strong></td></tr>
   <tr><td>포맷 / 품질</td><td>파일 포맷(Png · Jpeg · Bmp · Tiff)과 JPEG 품질(1~100).</td></tr>
-  <tr><td>Web 연동 (생산 이력)</td><td>전달 모드는 <strong>Auto</strong>(권장). OK / NG 이미지 Web 전송 체크(로컬 저장과 별개), 전송 화질(Thumbnail 권장 · Full), 썸네일 장변(px). Web 생산 이력의 상세 창에서 사진을 보려면 여기서 NG 전송을 켜야 합니다. SharedPath 모드는 전송하지 않습니다.</td></tr>
+  <tr><td>Web 연동 (생산 이력)</td><td>전달 모드는 <strong>Auto</strong>(권장). OK / NG 이미지 Web 전송 체크(로컬 저장과 별개), 전송 화질(Thumbnail 권장 · Full), 썸네일 장변(px). Web 생산 이력의 상세 창에서 사진을 보려면 여기서 NG 전송을 켜야 합니다. Web 으로 보내는 사진은 저장할 이미지 설정과 상관없이 판정 화면입니다. SharedPath 모드는 전송하지 않습니다.</td></tr>
   <tr><td>파일명 규칙</td><td>파일명에 넣을 토큰(시각 · 카메라 · 판정 · 시리얼 등)을 체크하고 ▲▼ 로 순서를 정합니다. 구분자 기본 <code>_</code>. 아래 예시 카드에서 결과를 미리 봅니다.</td></tr>
 </table>
 
@@ -281,7 +281,7 @@
 <figure><img src="../gs/screenshots/v3/vms/dlg_InspectionHistory_Summary.png" data-width="560" alt="일별 집계 탭"><figcaption>일별 집계 탭</figcaption></figure>
 <figure><img src="../gs/screenshots/v3/vms/dlg_InspectionHistory_Pareto.png" data-width="560" alt="NG 파레토 탭"><figcaption>NG 파레토 탭</figcaption></figure>
 <ul>
-  <li>검사 사진이 함께 보이려면 Image Saving 의 OK/NG 이미지 저장이 켜져 있어야 합니다. 보존 정리로 파일이 지워진 뒤에는 경로만 남습니다.</li>
+  <li>검사 사진이 함께 보이려면 Image Saving 의 OK/NG 이미지 저장이 켜져 있어야 합니다. 보이는 사진은 판정 화면이고, 저장할 이미지를 원본으로 고른 경우에만 원본입니다. 보존 정리로 파일이 지워진 뒤에는 경로만 남습니다.</li>
   <li>보존 기간(기본 90 일)과 저장 켜기/끄기는 Admin Tools → Retention Settings 의 "검사 이력" 행에서 바꿉니다. 저장을 끄면 [전체 이력] 버튼이 비활성이 됩니다.</li>
   <li>Web 연동 현장의 작업지시 · Lot 기준 전체 이력은 Web 의 생산 이력 화면(§8.6)이 기준입니다.</li>
 </ul>
