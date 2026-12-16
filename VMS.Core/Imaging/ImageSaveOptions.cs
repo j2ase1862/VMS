@@ -39,6 +39,16 @@ namespace VMS.Core.Imaging
         public bool SaveNgImages { get; init; }
 
         /// <summary>
+        /// 디스크에 남길 이미지 종류 — 판정 화면(결과 그래픽 포함, 기본) · 원본(카메라 입력 그대로) · 둘 다.
+        /// 둘 다면 원본은 같은 폴더에 <see cref="OriginalFileSuffix"/> 가 붙은 이름으로 저장된다.
+        /// Web 전송은 사람이 보는 용도라 이 설정과 무관하게 판정 화면을 보낸다.
+        /// </summary>
+        public SavedImageKind ImageKind { get; init; } = SavedImageKind.Result;
+
+        /// <summary>"둘 다" 저장에서 원본 파일 이름 끝에 붙는 표시.</summary>
+        public const string OriginalFileSuffix = "_original";
+
+        /// <summary>
         /// 저장 루트 폴더. 비어 있으면 저장 비활성과 동일. 실제 저장 경로는
         /// {BaseDir}\{연월일}\{OK|NG} 으로 자동 구성.
         /// </summary>
@@ -134,6 +144,12 @@ namespace VMS.Core.Imaging
                 bool saveOk = elem.TryGetProperty("saveOkImages", out var okProp) && okProp.ValueKind == JsonValueKind.True;
                 bool saveNg = elem.TryGetProperty("saveNgImages", out var ngProp) && ngProp.ValueKind == JsonValueKind.True;
 
+                var imageKind = SavedImageKind.Result;
+                if (elem.TryGetProperty("imageKind", out var ikProp) && ikProp.ValueKind == JsonValueKind.String
+                    && Enum.TryParse<SavedImageKind>(ikProp.GetString(), ignoreCase: true, out var ikVal)
+                    && Enum.IsDefined(ikVal))
+                    imageKind = ikVal;
+
                 string baseDir = string.Empty;
                 if (elem.TryGetProperty("baseDir", out var bdProp) && bdProp.ValueKind == JsonValueKind.String)
                     baseDir = bdProp.GetString() ?? string.Empty;
@@ -187,6 +203,7 @@ namespace VMS.Core.Imaging
                 {
                     SaveOkImages = saveOk,
                     SaveNgImages = saveNg,
+                    ImageKind = imageKind,
                     BaseDir = baseDir,
                     Format = format,
                     JpegQuality = quality,
@@ -340,6 +357,17 @@ namespace VMS.Core.Imaging
         Jpeg,
         Bmp,
         Tiff
+    }
+
+    /// <summary>디스크에 저장할 검사 이미지 종류.</summary>
+    public enum SavedImageKind
+    {
+        /// <summary>판정 화면 — 결과 그래픽(ROI · 측정선 · 판정 글자)이 그려진 이미지. 종전 동작.</summary>
+        Result,
+        /// <summary>원본 — 검사에 들어간 카메라 이미지 그대로. 재검사 · 학습 데이터용.</summary>
+        Original,
+        /// <summary>둘 다 — 판정 화면 + 원본(파일 이름 끝 "_original").</summary>
+        Both
     }
 
     /// <summary>이미지 전달 모드 — Web 으로 보낼지/공유 경로로 둘지.</summary>

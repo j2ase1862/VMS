@@ -26,7 +26,10 @@ namespace VMS.Services
         /// 판정(ctx.Ok)에 해당하는 저장이 활성화되어 있고 BaseDir 가 지정된 경우에만
         /// 이미지를 비동기로 디스크에 저장. 그 외에는 즉시 반환.
         /// </summary>
-        public static void Save(ImageSaveOptions? options, BitmapSource? image, InspectionImageContext? context)
+        /// <param name="image">판정 화면 이미지(결과 그래픽 포함).</param>
+        /// <param name="originalImage">검사 입력 원본. null 이면 원본 저장 자리에 판정 화면 이미지를 쓴다.</param>
+        public static void Save(ImageSaveOptions? options, BitmapSource? image, BitmapSource? originalImage,
+                                InspectionImageContext? context)
         {
             if (options == null || image == null || context == null) return;
 
@@ -35,20 +38,45 @@ namespace VMS.Services
 
             if (string.IsNullOrWhiteSpace(options.BaseDir)) return;
 
+            var (primary, extraOriginal) = SelectImages(options.ImageKind, image, originalImage);
+
             // 크로스 스레드 인코딩을 위해 frozen 보장 — 가변 BitmapSource 는 클론 후 freeze.
-            BitmapSource frozen = image;
-            if (!frozen.IsFrozen)
-            {
-                frozen = image.Clone();
-                frozen.Freeze();
-            }
+            var frozenPrimary = EnsureFrozen(primary);
+            var frozenOriginal = extraOriginal == null ? null : EnsureFrozen(extraOriginal);
 
             var opts = options;
             var ctx = context;
-            _ = Task.Run(() => WriteToDisk(opts, frozen, ctx));
+            _ = Task.Run(() => WriteToDisk(opts, frozenPrimary, frozenOriginal, ctx));
         }
 
-        private static void WriteToDisk(ImageSaveOptions opts, BitmapSource image, InspectionImageContext ctx)
+        /// <summary>
+        /// 저장 종류에 따라 (주 이미지, 덧붙일 원본)을 고른다. 주 이미지는 원래 이름으로 저장되고
+        /// 검사 이력에 연결된다. 덧붙일 원본은 "둘 다"일 때만 있다.
+        /// 원본이 없으면(오버레이 없이 원본이 곧 화면인 경우 등) 원본 자리에 화면 이미지를 쓰고,
+        /// 같은 그림을 두 번 저장하지 않는다.
+        /// </summary>
+        internal static (BitmapSource Primary, BitmapSource? ExtraOriginal) SelectImages(
+            SavedImageKind kind, BitmapSource image, BitmapSource? originalImage)
+        {
+            var original = originalImage ?? image;
+            return kind switch
+            {
+                SavedImageKind.Original => (original, null),
+                SavedImageKind.Both => (image, ReferenceEquals(original, image) ? null : original),
+                _ => (image, null),
+            };
+        }
+
+        private static BitmapSource EnsureFrozen(BitmapSource image)
+        {
+            if (image.IsFrozen) return image;
+            var clone = image.Clone();
+            clone.Freeze();
+            return clone;
+        }
+
+        internal static void WriteToDisk(ImageSaveOptions opts, BitmapSource image, BitmapSource? extraOriginal,
+                                         InspectionImageContext ctx)
         {
             try
             {
@@ -62,18 +90,21 @@ namespace VMS.Services
                 var baseName = opts.BuildFileName(ctx.ToTokenValues(opts));
                 var fullPath = EnsureUniquePath(Path.Combine(dir, $"{baseName}.{ext}"));
 
-                BitmapEncoder encoder = opts.Format switch
-                {
-                    ImageSaveFormat.Jpeg => new JpegBitmapEncoder { QualityLevel = ImageSaveOptions.ClampQuality(opts.JpegQuality) },
-                    ImageSaveFormat.Bmp => new BmpBitmapEncoder(),
-                    ImageSaveFormat.Tiff => new TiffBitmapEncoder { Compression = TiffCompressOption.Zip },
-                    _ => new PngBitmapEncoder(),
-                };
-                encoder.Frames.Add(BitmapFrame.Create(image));
+                Encode(opts, image, fullPath);
 
-                using (var stream = new FileStream(fullPath, FileMode.Create, FileAccess.Write))
+                // 원본은 주 이미지가 실제로 받은 이름(중복 회피 " (1)" 포함) 뒤에 표시를 붙여 짝을 맞춘다.
+                if (extraOriginal != null)
                 {
-                    encoder.Save(stream);
+                    try
+                    {
+                        var originalPath = EnsureUniquePath(Path.Combine(dir,
+                            Path.GetFileNameWithoutExtension(fullPath) + ImageSaveOptions.OriginalFileSuffix + "." + ext));
+                        Encode(opts, extraOriginal, originalPath);
+                    }
+                    catch (Exception oex)
+                    {
+                        Debug.WriteLine($"[InspectionImageSaver] 원본 이미지 저장 실패: {oex.Message}");
+                    }
                 }
 
                 var handler = ImageSaved;
@@ -87,6 +118,21 @@ namespace VMS.Services
             {
                 Debug.WriteLine($"[InspectionImageSaver] {(ctx.Ok ? "OK" : "NG")} 이미지 저장 실패: {ex.Message}");
             }
+        }
+
+        private static void Encode(ImageSaveOptions opts, BitmapSource image, string path)
+        {
+            BitmapEncoder encoder = opts.Format switch
+            {
+                ImageSaveFormat.Jpeg => new JpegBitmapEncoder { QualityLevel = ImageSaveOptions.ClampQuality(opts.JpegQuality) },
+                ImageSaveFormat.Bmp => new BmpBitmapEncoder(),
+                ImageSaveFormat.Tiff => new TiffBitmapEncoder { Compression = TiffCompressOption.Zip },
+                _ => new PngBitmapEncoder(),
+            };
+            encoder.Frames.Add(BitmapFrame.Create(image));
+
+            using var stream = new FileStream(path, FileMode.Create, FileAccess.Write);
+            encoder.Save(stream);
         }
 
         /// <summary>

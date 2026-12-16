@@ -16,6 +16,7 @@
   <ItemGroup>
     <!-- AppDataPaths.ResetForTests — 인스턴스 해석 상태 초기화 (테스트 전용) -->
     <InternalsVisibleTo Include="VMS.Core.Tests" />
+    <InternalsVisibleTo Include="VMS.Tests" />
   </ItemGroup>
 
   <!-- Mech-Mind SDK: prefer netstandard2.0 (compatible with .NET 8), fallback to net48 -->
