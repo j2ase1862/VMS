@@ -35,7 +35,7 @@ namespace VMS.VisionSetup.Tests
                     IReadOnlyList<RegistryModelVersion> list = id == ModelA
                         ? new[]
                         {
-                            new RegistryModelVersion { Id = Guid.NewGuid(), Number = 1, Stage = "archived", SizeBytes = 40 << 20, CreatedAt = DateTime.UtcNow.AddDays(-9) },
+                            new RegistryModelVersion { Id = Guid.NewGuid(), Number = 1, Stage = "candidate", SizeBytes = 40 << 20, CreatedAt = DateTime.UtcNow.AddDays(-9) },
                             new RegistryModelVersion { Id = Guid.NewGuid(), Number = 3, Stage = "production", SizeBytes = 41 << 20, CreatedAt = DateTime.UtcNow },
                             new RegistryModelVersion { Id = Guid.NewGuid(), Number = 2, Stage = "staging", SizeBytes = 41 << 20, CreatedAt = DateTime.UtcNow.AddDays(-1) },
                         }
@@ -91,6 +91,32 @@ namespace VMS.VisionSetup.Tests
             vm.UseStage = true;                              // 라디오를 되돌리면 단계 참조로
             Assert.False(vm.PinVersion);
             Assert.Equal($"model://{ModelA:D}@production", vm.SelectedReference);
+        }
+
+        [Fact]
+        public async Task Candidate_stage_cannot_be_followed_or_pinned()
+        {
+            // 학습이 끝나면 후보가 사람 없이 생긴다 — 그것을 라인에 실을 수 있으면 아무도 승격하지 않은 모델이 검사에 쓰인다.
+            // 레지스트리도 라인에는 스테이징·운영 버전만 내준다 (409 NotDeployable).
+            var vm = Create();
+            await vm.LoadModelsCommand.ExecuteAsync(null);
+            if (vm.PendingVersionsLoad != null) await vm.PendingVersionsLoad;
+
+            Assert.DoesNotContain(vm.Stages, s => s.Tag == "candidate");
+
+            vm.PinVersion = true;
+            vm.SelectedVersion = vm.Versions[2];             // v1 — 후보
+            Assert.False(vm.Versions[2].Deployable);
+            Assert.Contains("라인에 못 내림", vm.Versions[2].Summary);
+            Assert.Null(vm.SelectedReference);
+            Assert.False(vm.ConfirmCommand.CanExecute(null));
+            Assert.Contains("후보", vm.Status);
+            Assert.Contains("스테이징으로", vm.Status);
+
+            vm.SelectedVersion = vm.Versions[1];             // v2 — 스테이징: 고를 수 있고 안내는 걷힌다
+            Assert.Equal($"model://{ModelA:D}@2", vm.SelectedReference);
+            Assert.True(vm.ConfirmCommand.CanExecute(null));
+            Assert.Equal("모델 2개", vm.Status);
         }
 
         [Fact]

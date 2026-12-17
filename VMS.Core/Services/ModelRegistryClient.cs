@@ -52,6 +52,18 @@ namespace VMS.Core.Services
     public sealed class ModelRegistryException : Exception
     {
         public ModelRegistryException(string message, Exception? inner = null) : base(message, inner) { }
+
+        public ModelRegistryException(string message, bool refused) : base(message) { Refused = refused; }
+
+        /// <summary>
+        /// 레지스트리가 <b>"이 버전은 라인에 내주지 않는다"</b> 고 답했다 (409 <c>NotDeployable</c> — 후보·폐기 단계).
+        ///
+        /// <para>
+        /// "서버에 닿지 못했다" 와 갈라야 한다. 닿지 못한 것이면 캐시에 있는 파일로 검사를 이어 가지만,
+        /// 이것은 사람이 그 버전을 내렸다는 답이라 캐시에 파일이 남아 있어도 쓰면 안 된다.
+        /// </para>
+        /// </summary>
+        public bool Refused { get; }
     }
 
     /// <summary>
@@ -124,6 +136,8 @@ namespace VMS.Core.Services
                     throw new ModelRegistryException("라인 계정 토큰이 없거나 거부되었습니다. 관리자에게 토큰 재발급을 요청하세요.");
                 if (response.StatusCode == HttpStatusCode.NotFound)
                     throw new ModelRegistryException($"참조를 풀 수 없습니다: {reference}. 그 단계에 승격된 버전이 없을 수 있습니다.");
+                if (await ReadRefusalAsync(response, ct).ConfigureAwait(false) is { } refusal)
+                    throw new ModelRegistryException($"레지스트리가 {reference} 를 내주지 않습니다 — {refusal}", refused: true);
                 if (!response.IsSuccessStatusCode)
                     throw new ModelRegistryException($"모델 참조 해석 실패 ({(int)response.StatusCode}): {reference}");
 
@@ -132,6 +146,35 @@ namespace VMS.Core.Services
                 if (resolved is null || string.IsNullOrWhiteSpace(resolved.Sha256))
                     throw new ModelRegistryException($"레지스트리 응답을 읽지 못했습니다: {reference}");
                 return resolved;
+            }
+        }
+
+        /// <summary>레지스트리가 "라인에 내주지 않는 단계" 라고 답할 때 쓰는 오류 코드 (MLOps <c>ErrorCodes.NotDeployable</c>).</summary>
+        public const string NotDeployableCode = "NotDeployable";
+
+        /// <summary>
+        /// 409 <c>NotDeployable</c> 이면 서버가 말한 이유를, 아니면 null 을 돌려준다.
+        /// 서버는 사람이 읽을 문장(어느 버전이 어느 단계라 내려가지 않는지, 무엇을 하면 되는지)을 함께 보낸다 —
+        /// 그것을 버리고 "해석 실패 (409)" 만 남기면 현장에서는 이유를 알 길이 없다.
+        /// </summary>
+        private static async Task<string?> ReadRefusalAsync(HttpResponseMessage response, CancellationToken ct)
+        {
+            if (response.StatusCode != HttpStatusCode.Conflict) return null;
+            try
+            {
+                var body = await response.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
+                using var doc = JsonDocument.Parse(body);
+                var root = doc.RootElement;
+                if (root.ValueKind != JsonValueKind.Object) return null;
+                if (!root.TryGetProperty("code", out var code) || code.ValueKind != JsonValueKind.String
+                    || !string.Equals(code.GetString(), NotDeployableCode, StringComparison.Ordinal))
+                    return null;
+                var message = root.TryGetProperty("message", out var m) && m.ValueKind == JsonValueKind.String ? m.GetString() : null;
+                return string.IsNullOrWhiteSpace(message) ? "후보·폐기 단계의 버전은 라인에 내려가지 않습니다." : message;
+            }
+            catch (Exception ex) when (ex is JsonException or HttpRequestException or IOException)
+            {
+                return null;   // 본문을 못 읽으면 일반 실패로 둔다 — 거절이라고 단정하지 않는다
             }
         }
 
@@ -161,6 +204,8 @@ namespace VMS.Core.Services
 
             using (response)
             {
+                if (await ReadRefusalAsync(response, ct).ConfigureAwait(false) is { } refusal)
+                    throw new ModelRegistryException($"레지스트리가 v{resolved.Number} 을(를) 내주지 않습니다 — {refusal}", refused: true);
                 if (!response.IsSuccessStatusCode)
                     throw new ModelRegistryException($"모델 아티팩트 내려받기 실패 ({(int)response.StatusCode}): {url}");
 
