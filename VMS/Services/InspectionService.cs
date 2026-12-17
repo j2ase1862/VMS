@@ -672,36 +672,55 @@ namespace VMS.Services
         /// 도구별 매핑:
         ///   • ClassifyTool : Data["Confidence"] 직접
         ///   • DetectionTool: Data["Det{i}_Confidence"] 의 **최소값** (가장 위험한 검출)
-        ///   • YoloSegTool  : Data["Inst{i}_Score"] 의 최소값
+        ///   • YoloSegTool · RfdetrSegTool : Data["Inst{i}_Score"] 의 최소값
         ///   • AnomalyTool  : Data["AnomalyScore"] 는 **반대 의미**(높을수록 NG) →
         ///                    pseudo = clamp(1 - score / threshold, 0, 1) 로 변환
         ///   • OCRTool      : PP-OCR ONNX 엔진에 커스텀 인식 모델(CustomRecModelPath)을 지정했을 때만.
         ///                    Data["MinConfidence"](0~100, 가장 자신 없는 줄) / 100
         ///   • 그 외        : 없음 (null)
         /// 복수 DL 도구가 있으면 전체에서 최소 confidence 를 픽 → 그 도구의 모델 식별자를 함께 반환.
+        ///
+        /// <para>
+        /// <b>모델 식별자는 신뢰도가 없어도 싣는다.</b> 예전에는 신뢰도를 낸 도구가 있을 때만 식별자가 실려,
+        /// 결함 검출에서 "아무것도 안 잡힘 = 양품" 인 사이클은 모델과 이어지지 않았다. 그러면 MLOps 모니터링은
+        /// 그 모델의 불량률을 <b>무언가 잡힌 사이클만으로</b> 세어 언제나 100% 에 가깝게 보고, 양품이 쌓여도 분모가 늘지 않는다.
+        /// 신뢰도를 내지 않는 도구(SegmentationTool)의 모델은 아예 나타나지 않았다.
+        /// 신뢰도는 종전대로 값이 있을 때만 싣는다 — 운영 웹은 신뢰도 표본 수를 따로 센다.
+        /// </para>
         /// </summary>
         private static (double? Confidence, string? ModelVersion) ExtractDlSignal(
-            StepExecutionContext ctx, Dictionary<string, VisionResult> resultMap)
+            StepExecutionContext ctx, Dictionary<string, VisionResult> resultMap) =>
+            ExtractDlSignal(ctx.SortedTools, resultMap, ModelReferenceResolver.Current);
+
+        internal static (double? Confidence, string? ModelVersion) ExtractDlSignal(
+            IEnumerable<VisionToolBase> tools, Dictionary<string, VisionResult> resultMap, ModelReferenceResolver? resolver)
         {
             double? minConfidence = null;
             string? minConfidenceModel = null;
+            // 신뢰도를 낸 도구가 하나도 없을 때 이 사이클을 이을 모델 — 실행 순서로 처음 만난, 모델을 가진 도구.
+            // 검사 이력 한 줄에 식별자 칸이 하나뿐이라 한 스텝에서 모델 하나만 이을 수 있다.
+            string? firstModel = null;
 
-            foreach (var tool in ctx.SortedTools)
+            foreach (var tool in tools)
             {
                 if (!resultMap.TryGetValue(tool.Id, out var vr) || vr.Data == null)
                     continue;
 
                 var c = ExtractToolConfidence(tool, vr.Data);
-                if (!c.HasValue) continue;
+                if (!c.HasValue)
+                {
+                    firstModel ??= TryGetModelVersion(tool, resolver);
+                    continue;
+                }
 
                 if (!minConfidence.HasValue || c.Value < minConfidence.Value)
                 {
                     minConfidence = c.Value;
-                    minConfidenceModel = TryGetModelVersion(tool, ModelReferenceResolver.Current);
+                    minConfidenceModel = TryGetModelVersion(tool, resolver);
                 }
             }
 
-            return (minConfidence, minConfidenceModel);
+            return (minConfidence, minConfidence.HasValue ? minConfidenceModel : firstModel);
         }
 
         internal static double? ExtractToolConfidence(VisionToolBase tool, Dictionary<string, object> data)
@@ -737,6 +756,7 @@ namespace VMS.Services
                 }
 
                 case "YoloSegTool":
+                case "RfdetrSegTool":   // 같은 결과 키(Inst{i}_Score)를 낸다. 빠져 있던 동안 RF-DETR 분할 모델은 신뢰도가 집계되지 않았다
                 {
                     double? min = null;
                     int i = 0;
