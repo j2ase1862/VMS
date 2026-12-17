@@ -287,10 +287,15 @@ namespace VMS.Services.ImageUpload
 
         internal static string[] BuildTags(InspectionImageContext ctx)
         {
-            var tags = new List<string>(4) { ctx.Ok ? "verdict:ok" : "verdict:ng" };
+            var tags = new List<string>(5) { ctx.Ok ? "verdict:ok" : "verdict:ng" };
             if (!string.IsNullOrWhiteSpace(ctx.RecipeName)) tags.Add("recipe:" + ctx.RecipeName.Trim());
             if (!string.IsNullOrWhiteSpace(ctx.CameraName)) tags.Add("camera:" + ctx.CameraName.Trim());
             if (ctx.StepNumber > 0) tags.Add("step:" + ctx.StepNumber);
+            // 이 판정을 한 모델 버전 — MLOps 가 사람의 라벨과 라인 판정을 견줄 때 모델 버전별로 나눈다.
+            // 레지스트리 버전(mv:{32자})일 때만 싣는다: MLOps 는 그 꼴만 버전으로 잇고, 파일 경로에서 만든 식별자는
+            // 쉼표가 들어갈 수 있어 태그 목록(쉼표로 이어 보낸다)을 깨뜨린다.
+            if (VMS.Core.Services.DlModelIdentity.TryReadVersionId(ctx.DlModelVersion) is not null)
+                tags.Add(ctx.DlModelVersion!.Trim());
             return tags.ToArray();
         }
 

@@ -182,6 +182,31 @@ namespace VMS.Tests.Services
         }
 
         [Fact]
+        public void Tags_carry_the_registry_model_version_that_judged_the_photo()
+        {
+            // 라인 판정(verdict)만으로는 "어느 모델이 그렇게 판정했는가" 를 알 수 없다 — 버전을 바꾼 앞뒤의 사진이 한데 섞인다
+            var id = Guid.Parse("0f8fad5b-d9cb-469f-a165-70867728950e");
+            var identity = VMS.Core.Services.DlModelIdentity.ForVersion(id);
+            var ctx = new InspectionImageContext { Ok = false, CameraName = "Cam A", StepNumber = 1, RecipeName = "P", DlModelVersion = identity };
+
+            var tags = LineNgImageUploader.BuildTags(ctx);
+
+            Assert.Equal(new[] { "verdict:ng", "recipe:P", "camera:Cam A", "step:1", "mv:0f8fad5bd9cb469fa16570867728950e" }, tags);
+            Assert.DoesNotContain(tags, t => t.Contains(','));   // 태그는 쉼표로 이어 보낸다
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("yolo:C:/models/a,b.onnx")]      // 파일 경로에서 만든 식별자 — 레지스트리 버전이 아니다
+        [InlineData("mv:not-a-version")]
+        public void Tags_omit_identities_that_are_not_registry_versions(string? identity)
+        {
+            var ctx = new InspectionImageContext { Ok = true, CameraName = "Cam A", DlModelVersion = identity };
+            Assert.Equal(new[] { "verdict:ok", "camera:Cam A" }, LineNgImageUploader.BuildTags(ctx));
+        }
+
+        [Fact]
         public void Tiff_is_sent_as_png_because_server_rejects_tiff()
         {
             Assert.Equal(ImageSaveFormat.Png, LineNgImageUploader.FormatForServer(ImageSaveFormat.Tiff));

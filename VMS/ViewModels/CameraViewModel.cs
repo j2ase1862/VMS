@@ -296,14 +296,15 @@ namespace VMS.ViewModels
 
         /// <summary>
         /// Raised after an inspection result is recorded (ok/ng).
-        /// Provides (cameraName, ok, displayImage, originalImage, stepNumber, correlationKey).
+        /// Provides (cameraName, ok, displayImage, originalImage, stepNumber, correlationKey, dlModelVersion).
         /// displayImage 는 결과 그래픽(오버레이)이 그려진 화면용, originalImage 는 검사에 넣은 오버레이 전 원본.
         /// 학습 데이터(MLOps 수집)는 반드시 originalImage 를 써야 한다 — 오버레이가 찍힌 사진으로 학습하면 모델이
         /// 그림을 배운다 (2026-09-10 실증: 라인에서 올라온 사진에 결과 그래픽이 들어 있었다).
         /// stepNumber is the inspected step's Sequence (0 if none); correlationKey ties the Web results upload
-        /// to the image upload (null if none).
+        /// to the image upload (null if none). dlModelVersion 은 이 스텝을 판정한 딥러닝 모델의 식별자
+        /// (<c>mv:…</c> — 모델 도구가 없으면 null) — MLOps 로 올리는 사진의 태그에 실린다.
         /// </summary>
-        public event Action<string, bool, BitmapSource?, BitmapSource?, int, string?>? InspectionCompleted;
+        public event Action<string, bool, BitmapSource?, BitmapSource?, int, string?, string?>? InspectionCompleted;
 
         /// <summary>
         /// 작업자가 [Inspect] 버튼으로 돌린 수동 검사가 끝났을 때 (cameraName, ok).
@@ -411,7 +412,7 @@ namespace VMS.ViewModels
         /// Called when a trigger is received and inspection is performed.
         /// Sets the inspection result (OK or NG).
         /// </summary>
-        public void SetInspectionResult(bool ok, string? correlationKey = null)
+        public void SetInspectionResult(bool ok, string? correlationKey = null, string? dlModelVersion = null)
         {
             InspectionOk = ok;
             IsInspected = true;
@@ -422,7 +423,7 @@ namespace VMS.ViewModels
             // 방금 검사한 스텝 번호(Sequence) — 이미지 파일명 규칙의 Step 토큰용. 없으면 0.
             int stepNumber = FindCurrentStep()?.Sequence ?? 0;
             // CurrentImage 는 검사 직후 OverlayImage 로 바뀌어 있다. 원본은 _originalImage (없으면 화면 이미지가 곧 원본).
-            InspectionCompleted?.Invoke(Name, ok, CurrentImage, _originalImage ?? CurrentImage, stepNumber, correlationKey);
+            InspectionCompleted?.Invoke(Name, ok, CurrentImage, _originalImage ?? CurrentImage, stepNumber, correlationKey, dlModelVersion);
         }
 
         /// <summary>
@@ -853,9 +854,9 @@ namespace VMS.ViewModels
         private async Task InspectCurrentImageAsync(bool countAsProduction)
         {
             // 판정 반영 — 생산 검사는 집계 이벤트까지, 수동 검사는 화면 판정만
-            void Report(bool ok, string? correlationKey = null)
+            void Report(bool ok, string? correlationKey = null, string? dlModelVersion = null)
             {
-                if (countAsProduction) SetInspectionResult(ok, correlationKey);
+                if (countAsProduction) SetInspectionResult(ok, correlationKey, dlModelVersion);
                 else SetManualInspectionResult(ok);
             }
 
@@ -918,7 +919,7 @@ namespace VMS.ViewModels
                 // 완료 이벤트(→ 대시보드 처리 시간 표시)가 판정 반영 안에서
                 // 발생하므로 실행 시간을 먼저 반영해야 이번 검사 값이 전달된다
                 LastExecutionTimeMs = result.ExecutionTimeMs;
-                Report(result.Success, result.CorrelationKey);
+                Report(result.Success, result.CorrelationKey, result.DlModelVersion);
                 ResultMessage = result.Success ? "OK" : "NG";
                 UpdateToolRunResults(result);
             }

@@ -426,6 +426,11 @@ namespace VMS.Core.Imaging
         public string Lot { get; init; } = string.Empty;
         public string Serial { get; init; } = string.Empty;
         public DateTime Timestamp { get; init; }
+        /// <summary>
+        /// 이 사진을 판정한 딥러닝 모델의 식별자 (검사 이력의 DlModelVersion 과 같은 값, 없으면 null).
+        /// 파일 이름 · 폴더에는 쓰지 않는다 — MLOps 로 올리는 사진의 태그에만 실린다.
+        /// </summary>
+        public string? DlModelVersion { get; init; }
 
         /// <summary>이 컨텍스트와 옵션으로 토큰→값 매핑을 구성.</summary>
         public IReadOnlyDictionary<FileNameToken, string?> ToTokenValues(ImageSaveOptions options)

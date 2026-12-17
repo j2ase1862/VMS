@@ -820,7 +820,7 @@ namespace VMS.ViewModels
             // 프레임인지" 대조할 수 있어야 한다 (다른 카메라 Grab·라이브가 끼어드는 경우).
             cam.FrameAcquired += result => _sharedFrameWriter?.WriteFrame(result, cam.Id);
 
-            cam.InspectionCompleted += (cameraName, ok, image, originalImage, stepNumber, correlationKey) =>
+            cam.InspectionCompleted += (cameraName, ok, image, originalImage, stepNumber, correlationKey, dlModelVersion) =>
             {
                 TotalInspections++;
                 if (ok) TotalPass++;
@@ -842,7 +842,8 @@ namespace VMS.ViewModels
                     WorkOrder = SelectedWorkOrder?.OrderNo ?? WorkOrderIdText ?? string.Empty,
                     Lot = LotIdText ?? string.Empty,
                     Serial = SerialNumberText ?? string.Empty,
-                    Timestamp = DateTime.Now
+                    Timestamp = DateTime.Now,
+                    DlModelVersion = dlModelVersion
                 };
                 // 판정 화면 · 원본 중 무엇을 남길지는 설정(imageSave.imageKind)이 정한다 — 기본은 판정 화면.
                 VMS.Services.InspectionImageSaver.Save(_imageSaveOptions, image, originalImage, imageContext);

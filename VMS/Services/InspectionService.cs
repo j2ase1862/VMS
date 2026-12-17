@@ -620,6 +620,8 @@ namespace VMS.Services
                     DlConfidence = dlConfidence,
                     DlModelVersion = dlModelVersion
                 };
+                // 사진 업로드(MLOps 수집)도 같은 식별자를 싣는다 — 이력과 사진이 같은 모델 버전을 가리켜야 한다
+                result.DlModelVersion = dlModelVersion;
 
                 // 로컬 이력 기록 + Web 파라미터 결과 수집·업로드 (피처 + 이미지와 공유할 상관 키 동봉).
                 // 수동 검사(recordOutcome=false)는 생산 기록이 아니므로 남기지 않는다.
