@@ -3391,7 +3391,7 @@ PP-OCR ONNX 엔진에 "글자 검출 없이 ROI 전체를 한 줄로 인식" 옵
 - §7.6 OCR 예제: 고정 위치 문자열이면 이 옵션을 켜고 ROI 를 글자 줄에 맞춰 그리는 요령 한 문단(선택).
 - 그림: OCR 설정 화면을 Expert 로 찍은 그림이 있으면 체크박스 1행 추가로 재캡처.
 
-## 114. OCR 결과 값 MinConfidence · MLOps 모니터링 신뢰도 집계에 OCR 포함 (VMS #PR, 미발행)
+## 114. OCR 결과 값 MinConfidence · MLOps 모니터링 신뢰도 집계에 OCR 포함 (VMS #668, 미발행)
 
 OCR 도구 결과 값에 **MinConfidence** 를 넣었다 — 읽은 줄 가운데 가장 낮은 신뢰도(0~100, Confidence 와 같은 단위). 한 글자도 못 읽었으면 이 값은 없다(Confidence 는 종전대로 0). 판정 규칙(Confidence Threshold 는 평균 Confidence 와 비교)은 바꾸지 않았다.
 
