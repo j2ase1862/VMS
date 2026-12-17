@@ -605,6 +605,12 @@ namespace VMS.VisionSetup.VisionTools.Identification
             if (string.IsNullOrWhiteSpace(path)) return null;
             if (VMS.Core.DeepLearning.ModelReference.IsReference(path))
             {
+                // 레시피를 열 때 받아 두는 칸은 모델 칸뿐이다(ReferenceParameterNames). 사전 칸의 참조는 끝내 받지 않으므로
+                // "아직 준비되지 않았다" 로 두면 기다리면 될 것처럼 읽힌다 — 쓸 수 없는 칸이라고 바로 말한다.
+                if (!VMS.Core.Services.ModelReferenceResolver.ReferenceParameterNames.Contains(paramName))
+                    throw new ArgumentException(
+                        $"{paramName} 에는 레지스트리 참조(model://)를 쓸 수 없습니다 — 파일 경로를 넣거나, MLOps 학습 모델이면 사전이 모델 안에 있으니 비워 두세요.",
+                        paramName);
                 return toLocalPath(path) ?? throw new FileNotFoundException(
                     VMS.Core.Services.ModelReferenceResolver.NotPreparedMessage(path), path);
             }

@@ -61,6 +61,17 @@ namespace VMS.VisionSetup.Tests
             Assert.Contains(reference, ex.Message);
         }
 
+        /// <summary>사전 칸의 참조는 레시피를 열 때 받지 않는다 — "준비되지 않았다" 가 아니라 쓸 수 없는 칸이라고 말해야 한다 (#666 리뷰)</summary>
+        [Fact]
+        public void Reference_InDictField_IsRefusedAsNotAllowed()
+        {
+            var reference = $"model://{Guid.NewGuid()}@production";
+            var ex = Assert.Throws<ArgumentException>(() =>
+                OCRTool.ResolveCustomModelPath(reference, ".txt", "CustomDictPath", _ => @"C:\cache\x.txt"));
+            Assert.Contains("CustomDictPath", ex.Message);
+            Assert.Contains("쓸 수 없습니다", ex.Message);
+        }
+
         [Fact]
         public void MissingFile_FailsInsteadOfFallingBackToDefaultModel()
         {
