@@ -3373,7 +3373,7 @@ MLOps 에서 학습한 PP-OCR 인식 모델(MLOps #77)을 OCR 도구가 받아 �
 - §6.7 OCR 설정 표의 "Custom Det Model · Custom Rec Model · Custom Dict File" 행(본문 1624행 부근): "비우면 기본 모델" 뒤에 "지정한 파일이 없으면 기본 모델로 대신하지 않고 실패" 한 문장. 그림 변경 없음(버튼은 MLOps 옵션에서만 보인다).
 - ① ② 는 GS 제출 매뉴얼 범위 밖(확장 옵션) — 확장 옵션 매뉴얼을 따로 낼 때 넣는다.
 
-## 113. OCR — ROI 를 한 줄로 읽기 (Read ROI as One Line) (VMS #PR, 미발행)
+## 113. OCR — ROI 를 한 줄로 읽기 (Read ROI as One Line) (VMS #667, 미발행)
 
 PP-OCR ONNX 엔진에 "글자 검출 없이 ROI 전체를 한 줄로 인식" 옵션을 넣었다. 기본은 꺼짐이라 기존 레시피 동작은 그대로다(이 키가 없는 레시피는 종전대로 검출 → 인식).
 
