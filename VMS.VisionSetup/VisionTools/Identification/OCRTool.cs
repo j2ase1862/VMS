@@ -992,8 +992,10 @@ namespace VMS.VisionSetup.VisionTools.Identification
             return new List<string>
             {
                 "RecognizedText", "RawText", "FormatMatched", "MatchedPattern",
-                "Confidence", "MinConfidence", "WordCount",
-                "Words", "WordConfidences", "VerificationPass"
+                "Confidence", "WordCount",
+                "Words", "WordConfidences", "VerificationPass",
+                // 새 키는 끝에 붙인다 — 일괄 시험 CSV(CsvReportWriter)가 이 순서로 열을 만들어, 중간에 끼우면 뒤 열이 밀린다
+                "MinConfidence"
             };
         }
 

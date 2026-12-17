@@ -3397,11 +3397,11 @@ OCR 도구 결과 값에 **MinConfidence** 를 넣었다 — 읽은 줄 가운�
 
 ### 화면 · 동작
 
-- 결과 값 목록(파라미터 연결 · 결과 창)에 MinConfidence 가 Confidence 다음에 보인다. 엔진(Tesseract · PP-OCR ONNX)과 상관없이 나온다.
+- 결과 값 목록(파라미터 연결 · 결과 창)의 맨 끝에 MinConfidence 가 보인다(일괄 시험 CSV 도 맨 끝 열 — 기존 열 위치는 그대로). 엔진(Tesseract · PP-OCR ONNX)과 상관없이 나온다.
 - 쓰는 곳: 여러 줄을 읽는 도구에서 한 줄만 흐려져도 평균에는 묻힌다 — 가장 약한 줄을 따로 보거나 Web 파라미터로 올릴 때.
 - (확장 옵션 MLOps) PP-OCR ONNX 에 Custom Rec Model 을 지정한 OCR 도구는 이 값/100 을 DL 신뢰도로 검사 결과에 싣는다. Custom Rec Model 이 `model://` 참조면 그 모델 버전으로 이어져 MLOps 모니터링 화면의 모델별 신뢰도 평균에 잡힌다. Tesseract · 내장 모델은 싣지 않는다(학습한 모델이 아니고, 넣으면 같은 스텝의 DL 도구 신호를 가린다).
 
 ### 매뉴얼에 고칠 곳
 
-- §6.7 OCR "결과 값" 줄: Confidence 뒤에 MinConfidence 추가, "가장 낮은 줄 신뢰도(0~100) — 아무것도 못 읽으면 없음" 한 마디.
+- §6.7 OCR "결과 값" 줄: 끝(VerificationPass 뒤)에 MinConfidence 추가, "가장 낮은 줄 신뢰도(0~100) — 아무것도 못 읽으면 없음" 한 마디.
 - 모니터링 연동은 GS 제출 매뉴얼 범위 밖(확장 옵션) — 확장 옵션 매뉴얼을 따로 낼 때 넣는다.
