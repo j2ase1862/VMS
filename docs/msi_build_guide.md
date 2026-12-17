@@ -480,7 +480,7 @@ MSI 하나로 VMS + BODA.VMS.Web 서버를 함께 설치하는 구성. 기존 �
 | Feature | `WebServer` ("BODA VMS Web 서버") — 새 설치는 기본 포함, `INSTALLWEB=0` 으로 제외. **업그레이드(인앱 업데이트 · 같은 버전 교체 포함)는 이전 설치의 구성을 따른다** — 이전 설치에 `WebServiceComp` 가 있으면 포함, 없으면 제외 유지(ComponentSearch, v1.48.1 이하에서 올릴 때도 동작). 명령줄 `INSTALLWEB=0/1` 이 우선. 설치된 PC 에서 같은 MSI 를 다시 실행하면 복구 · 제거만 있으므로(ARPNOMODIFY) 나중에 Web 을 넣으려면 제거 후 재설치 또는 새 버전 MSI 를 전체 UI 로 실행해 체크 |
 | 설치 위치 | `<설치 폴더>\Web\` (신규 `C:\Program Files (x86)\VASIM\BODA VMS\Web\`, 옛 설치본은 `…\BODA Vision System\Web\`) |
 | Windows Service | `BodaVmsWeb` — **demand(수동) 등록 + 미시작** (아래 13.3) |
-| 방화벽 | 인바운드 5292/TCP 규칙 (Firewall.wixext, 제거 시 자동 정리) |
+| 방화벽 | 인바운드 5292/TCP 규칙 (Firewall.wixext, 제거 시 자동 정리). 프로필은 전부, **허용 원격 주소 = `WEBFWREMOTE`** — 새 설치 기본 `LocalSubnet`(같은 서브넷만). 라우팅된 대역(다른 VLAN 의 사무실 브라우저 · 라인 PC 등)이 붙어야 하면 `msiexec /i VMS-x.y.z.msi WEBFWREMOTE="LocalSubnet,10.20.0.0/16"`(쉼표로 여럿, `*` = 모든 주소). 설치한 값은 `HKLM\SOFTWARE\VASIM\BODA VMS\Web\FirewallRemoteAddresses`(32비트 보기 — WOW6432Node)에 남아 **다음 설치 · 인앱 업데이트가 그대로 쓴다**(명령줄 값이 우선). 이 방식 이전 버전(모든 주소)에서 올리면 저장값이 없어 `*` 를 유지한다 — 좁히려면 그 PC 에서 한 번 `WEBFWREMOTE=LocalSubnet` 으로 설치. 확인: `Get-NetFirewallRule -DisplayName "BODA VMS Web*" \| Get-NetFirewallAddressFilter` |
 | 페이로드 | `VMS.MasterSetup\WebPayload\` (self-contained publish, .gitignore 대상) |
 
 payload 는 릴리즈 빌드 전 `tools/stage-web-payload.ps1` 이 채운다. **payload 가 없으면
