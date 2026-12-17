@@ -63,6 +63,12 @@
                     Visibility="{Binding IsPPOcrOnnx, Converter={StaticResource BoolToVisConverter}}"
                     ToolType="OCRTool" ParameterName="MaxSideLen"/>
 
+                <!-- 검출 없이 ROI 를 한 줄로 인식 — 고정 위치 S/N · Lot. 학습 크롭(라벨 상자)과 같은 모양으로 읽는다 -->
+                <controls:CheckBoxParameter Label="Read ROI as One Line"
+                    IsChecked="{Binding RecognizeWholeRoi}"
+                    Visibility="{Binding IsPPOcrOnnx, Converter={StaticResource BoolToVisConverter}}"
+                    ToolType="OCRTool" ParameterName="RecognizeWholeRoi"/>
+
                 <!-- Custom Model Paths (PP-OCR ONNX) -->
                 <controls:TextBoxParameter Label="Custom Det Model"
                     Value="{Binding CustomDetModelPath}"

@@ -204,6 +204,36 @@ namespace VMS.VisionSetup.VisionTools.Identification
         }
 
         /// <summary>
+        /// 검출 없이 이미지 전체를 한 줄로 인식한다 — 위치가 고정된 S/N · Lot 처럼 ROI 가 곧 글자 줄일 때.
+        ///
+        /// <para>
+        /// 검출(DB)은 학습하지 않은 기본 모델이라 대비가 낮은 레이저 타각 · 반사가 심한 포대에서 글자를 놓치거나 한 줄을
+        /// 여러 조각으로 나눈다. 그리고 검출 상자를 1.6배 넓혀 자르므로, 라벨 상자 그대로 잘라 학습한 인식 모델과
+        /// 크롭 모양이 다르다 — 합성 데이터에서 인식만 75~86% 인데 검출 → 인식은 53~70% 였다 (2026-12-17).
+        /// 이 길은 사람이 그린 ROI 를 그대로 인식에 넣어, 라벨링 상자와 같은 모양으로 읽는다.
+        /// </para>
+        /// 읽은 글자가 없으면 빈 목록. 결과 다각형은 이미지 전체 사각형이다.
+        /// </summary>
+        public List<OnnxOcrResult> RecognizeLine(Mat image)
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+
+            if (image.Empty() || image.Width < 2 || image.Height < 2)
+                return new List<OnnxOcrResult>();
+
+            var (text, confidence) = RecognizeText(image);
+            if (string.IsNullOrWhiteSpace(text))
+                return new List<OnnxOcrResult>();
+
+            var whole = new[]
+            {
+                new Point2f(0, 0), new Point2f(image.Width, 0),
+                new Point2f(image.Width, image.Height), new Point2f(0, image.Height),
+            };
+            return new List<OnnxOcrResult> { new OnnxOcrResult(text.Trim(), confidence, whole) };
+        }
+
+        /// <summary>
         /// 전체 OCR 파이프라인 실행: 텍스트 검출 → 인식.
         /// </summary>
         public List<OnnxOcrResult> Run(Mat image)

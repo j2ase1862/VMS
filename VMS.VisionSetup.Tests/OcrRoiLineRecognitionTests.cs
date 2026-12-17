@@ -1,0 +1,85 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+using OpenCvSharp;
+using VMS.VisionSetup.Models;
+using VMS.VisionSetup.Services;
+using VMS.VisionSetup.VisionTools.Identification;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace VMS.VisionSetup.Tests
+{
+    /// <summary>
+    /// OCR "Read ROI as One Line" — 검출 없이 ROI 를 한 줄로 인식.
+    /// 학습하지 않은 기본 검출이 타각을 놓치고, 검출 상자를 1.6배 넓혀 잘라 학습 크롭(라벨 상자)과 모양이 달라
+    /// 검출 → 인식 정확도가 인식만보다 크게 낮았다 (합성 S/N, 2026-12-17). 인식 테스트는 동봉 모델이 있을 때만 돈다.
+    /// </summary>
+    public class OcrRoiLineRecognitionTests
+    {
+        private readonly ITestOutputHelper _out;
+        public OcrRoiLineRecognitionTests(ITestOutputHelper o) => _out = o;
+
+        [Fact]
+        public void Option_RoundTrips_And_OldRecipesKeepDetection()
+        {
+            var original = new OCRTool { OcrEngine = OcrEngineType.PPOcrOnnx, RecognizeWholeRoi = true };
+            var jsonOpts = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+            var config = JsonSerializer.Deserialize<ToolConfig>(JsonSerializer.Serialize(ToolSerializer.SerializeTool(original), jsonOpts), jsonOpts)!;
+            Assert.True(Assert.IsType<OCRTool>(ToolSerializer.DeserializeTool(config)).RecognizeWholeRoi);
+
+            // 이 옵션이 생기기 전 레시피 — 키가 없으면 종전대로 검출 → 인식
+            config.Parameters.Remove("RecognizeWholeRoi");
+            Assert.False(Assert.IsType<OCRTool>(ToolSerializer.DeserializeTool(config)).RecognizeWholeRoi);
+            Assert.False(new OCRTool().RecognizeWholeRoi);
+        }
+
+        [Fact]
+        public void Clone_KeepsOption()
+        {
+            var tool = new OCRTool { RecognizeWholeRoi = true };
+            Assert.True(Assert.IsType<OCRTool>(tool.Clone()).RecognizeWholeRoi);
+        }
+
+        private bool ModelsPresent()
+        {
+            string dir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "models", "ppocr");
+            if (File.Exists(Path.Combine(dir, "ch_PP-OCRv4_rec_infer.onnx"))) return true;
+            _out.WriteLine("SKIP — PP-OCR 모델 없음(CI)");
+            return false;
+        }
+
+        /// <summary>ROI 한 장 = 글자 한 줄. 결과는 한 덩어리이고 상자는 ROI 전체다.</summary>
+        [Fact]
+        public void WholeRoi_ReadsOneLine_AsOneBlock()
+        {
+            if (!ModelsPresent()) return;
+            using var img = new Mat(70, 520, MatType.CV_8UC3, Scalar.All(235));
+            Cv2.PutText(img, "LOT 261013-A01", new Point(12, 50), HersheyFonts.HersheyDuplex, 1.4, Scalar.All(20), 2);
+
+            using var engine = new PaddleOcrOnnxEngine();
+            var line = engine.RecognizeLine(img);
+            _out.WriteLine(string.Join(" | ", line.Select(r => $"{r.Text} ({r.Confidence:F2})")));
+            var only = Assert.Single(line);
+            Assert.Equal("LOT 261013-A01", only.Text);
+            Assert.Equal(new[] { 0f, 520f }, new[] { only.Polygon.Min(p => p.X), only.Polygon.Max(p => p.X) });
+
+            var tool = new OCRTool { OcrEngine = OcrEngineType.PPOcrOnnx, RecognizeWholeRoi = true };
+            var r = tool.Execute(img);
+            Assert.True(r.Success, r.Message);
+            Assert.Equal("LOT 261013-A01", Convert.ToString(r.Data["RecognizedText"]));
+        }
+
+        [Fact]
+        public void BlankRoi_ReadsNothing()
+        {
+            if (!ModelsPresent()) return;
+            using var blank = new Mat(48, 200, MatType.CV_8UC3, Scalar.All(235));
+            using var engine = new PaddleOcrOnnxEngine();
+            Assert.Empty(engine.RecognizeLine(blank));
+            using var tiny = new Mat(1, 1, MatType.CV_8UC3, Scalar.All(0));
+            Assert.Empty(engine.RecognizeLine(tiny));
+        }
+    }
+}
