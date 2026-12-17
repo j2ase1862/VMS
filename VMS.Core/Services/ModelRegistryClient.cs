@@ -56,7 +56,8 @@ namespace VMS.Core.Services
         public ModelRegistryException(string message, bool refused) : base(message) { Refused = refused; }
 
         /// <summary>
-        /// 레지스트리가 <b>"이 버전은 라인에 내주지 않는다"</b> 고 답했다 (409 <c>NotDeployable</c> — 후보·폐기 단계).
+        /// 레지스트리가 <b>"이 참조로는 라인에 내줄 것이 없다"</b> 고 답했다 —
+        /// 409 <c>NotDeployable</c>(후보·폐기 단계) 또는 404 <c>NoVersionToDeploy</c>(그 단계에 버전이 없거나 고정한 번호가 없다).
         ///
         /// <para>
         /// "서버에 닿지 못했다" 와 갈라야 한다. 닿지 못한 것이면 캐시에 있는 파일로 검사를 이어 가지만,
@@ -134,10 +135,11 @@ namespace VMS.Core.Services
             {
                 if (response.StatusCode == HttpStatusCode.Unauthorized || response.StatusCode == HttpStatusCode.Forbidden)
                     throw new ModelRegistryException("라인 계정 토큰이 없거나 거부되었습니다. 관리자에게 토큰 재발급을 요청하세요.");
-                if (response.StatusCode == HttpStatusCode.NotFound)
-                    throw new ModelRegistryException($"참조를 풀 수 없습니다: {reference}. 그 단계에 승격된 버전이 없을 수 있습니다.");
+                // 거절을 먼저 본다 — "내줄 버전이 없다" 는 404 로 오므로, 아래의 일반 404 보다 앞서야 한다
                 if (await ReadRefusalAsync(response, ct).ConfigureAwait(false) is { } refusal)
                     throw new ModelRegistryException($"레지스트리가 {reference} 를 내주지 않습니다 — {refusal}", refused: true);
+                if (response.StatusCode == HttpStatusCode.NotFound)
+                    throw new ModelRegistryException($"참조를 풀 수 없습니다: {reference}. 레지스트리에 그 모델 계열이 없습니다 (서버 주소가 맞는지 확인하세요).");
                 if (!response.IsSuccessStatusCode)
                     throw new ModelRegistryException($"모델 참조 해석 실패 ({(int)response.StatusCode}): {reference}");
 
@@ -153,13 +155,28 @@ namespace VMS.Core.Services
         public const string NotDeployableCode = "NotDeployable";
 
         /// <summary>
-        /// 409 <c>NotDeployable</c> 이면 서버가 말한 이유를, 아니면 null 을 돌려준다.
+        /// 모델 계열은 있는데 그 참조로 내줄 버전이 없을 때의 오류 코드 (MLOps <c>ErrorCodes.NoVersionToDeploy</c>, 404) —
+        /// 그 단계에 올라온 버전이 없거나(운영에서 내리고 새 버전을 올리지 않았다), 고정한 번호의 버전이 없다(지웠다).
+        /// 계열 자체가 없을 때의 404(<c>NotFound</c>)와 다르다: 그쪽은 서버를 새로 깔았거나 주소가 틀린 고장일 수 있어
+        /// 캐시본으로 검사를 잇지만, 이것은 사람이 내렸다는 답이다.
+        /// </summary>
+        public const string NoVersionToDeployCode = "NoVersionToDeploy";
+
+        /// <summary>
+        /// 레지스트리가 거절한 것이면(409 <c>NotDeployable</c> · 404 <c>NoVersionToDeploy</c>) 서버가 말한 이유를, 아니면 null 을 돌려준다.
         /// 서버는 사람이 읽을 문장(어느 버전이 어느 단계라 내려가지 않는지, 무엇을 하면 되는지)을 함께 보낸다 —
         /// 그것을 버리고 "해석 실패 (409)" 만 남기면 현장에서는 이유를 알 길이 없다.
+        /// 상태 코드와 오류 코드가 <b>둘 다</b> 맞아야 거절이다 — 옛 서버의 404·다른 이유의 409 는 거절로 읽지 않는다.
         /// </summary>
         private static async Task<string?> ReadRefusalAsync(HttpResponseMessage response, CancellationToken ct)
         {
-            if (response.StatusCode != HttpStatusCode.Conflict) return null;
+            var expected = response.StatusCode switch
+            {
+                HttpStatusCode.Conflict => NotDeployableCode,
+                HttpStatusCode.NotFound => NoVersionToDeployCode,
+                _ => null,
+            };
+            if (expected is null) return null;
             try
             {
                 var body = await response.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
@@ -167,10 +184,13 @@ namespace VMS.Core.Services
                 var root = doc.RootElement;
                 if (root.ValueKind != JsonValueKind.Object) return null;
                 if (!root.TryGetProperty("code", out var code) || code.ValueKind != JsonValueKind.String
-                    || !string.Equals(code.GetString(), NotDeployableCode, StringComparison.Ordinal))
+                    || !string.Equals(code.GetString(), expected, StringComparison.Ordinal))
                     return null;
                 var message = root.TryGetProperty("message", out var m) && m.ValueKind == JsonValueKind.String ? m.GetString() : null;
-                return string.IsNullOrWhiteSpace(message) ? "후보·폐기 단계의 버전은 라인에 내려가지 않습니다." : message;
+                if (!string.IsNullOrWhiteSpace(message)) return message;
+                return expected == NotDeployableCode
+                    ? "후보·폐기 단계의 버전은 라인에 내려가지 않습니다."
+                    : "그 참조로 내줄 버전이 레지스트리에 없습니다.";
             }
             catch (Exception ex) when (ex is JsonException or HttpRequestException or IOException)
             {

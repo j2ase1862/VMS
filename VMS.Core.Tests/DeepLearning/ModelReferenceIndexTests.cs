@@ -99,11 +99,43 @@ namespace VMS.Core.Tests.DeepLearning
             await Assert.ThrowsAsync<ModelRegistryException>(() => restarted.PrepareAsync(reference));
         }
 
-        /// <summary>서버 고장(5xx)과 다른 이유의 409 는 거절이 아니다 — 캐시본으로 이어 간다.</summary>
+        /// <summary>
+        /// 운영에서 내리고 새 버전을 올리지 않았다 — 레지스트리는 "그 단계에 내줄 버전이 없다"(404 NoVersionToDeploy)고 답한다.
+        /// 이것을 캐시본으로 이어 가면 내린 운영 모델이 캐시가 남은 라인에서 계속 쓰인다.
+        /// </summary>
+        [Fact]
+        public async Task EmptyStage_IsARefusal_NotAnOutage()
+        {
+            var (bytes, sha) = Model("model-prod");
+            var modelId = Guid.NewGuid();
+            var reference = $"model://{modelId:D}@production";
+            const string reason = "운영(Production) 단계에 올라와 있는 버전이 없습니다.";
+
+            using var server = new FakeRegistry(modelId, Guid.NewGuid(), sha, bytes);
+            using var resolver = new ModelReferenceResolver(new ModelArtifactCache(_root),
+                () => new ModelRegistryClient(server.BaseUrl, "line-token"));
+            await resolver.PrepareAsync(reference);
+
+            server.ResolveStatus = 404;
+            server.ResolveBody = JsonSerializer.Serialize(new { code = "NoVersionToDeploy", message = reason });
+
+            var ex = await Assert.ThrowsAsync<ModelRegistryException>(() => resolver.PrepareAsync(reference));
+            Assert.True(ex.Refused);
+            Assert.Contains(reason, ex.Message);
+            Assert.Null(resolver.ToLocalPath(reference));
+        }
+
+        /// <summary>
+        /// 서버 고장(5xx) · 다른 이유의 409 · "그런 모델 계열이 없다"(404 NotFound — 서버를 새로 깔았거나 주소가 틀렸다) ·
+        /// 코드와 상태가 어긋난 응답은 거절이 아니다 — 캐시본으로 이어 간다.
+        /// </summary>
         [Theory]
         [InlineData(500, "{\"code\":\"Internal\",\"message\":\"boom\"}")]
         [InlineData(409, "{\"code\":\"SomethingElse\",\"message\":\"다른 충돌\"}")]
         [InlineData(409, "not json")]
+        [InlineData(404, "{\"code\":\"NotFound\",\"message\":\"모델 을(를) 찾을 수 없습니다.\"}")]
+        [InlineData(404, "")]
+        [InlineData(404, "{\"code\":\"NotDeployable\",\"message\":\"상태와 코드가 어긋남\"}")]
         public async Task ServerFailure_StillFallsBackToCache(int status, string body)
         {
             var (bytes, sha) = Model("model-keep");
