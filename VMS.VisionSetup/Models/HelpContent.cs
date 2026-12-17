@@ -736,6 +736,7 @@ namespace VMS.VisionSetup.Models
 
                     // PP-OCR ONNX
                     ["MaxSideLen"] = "PP-OCR ONNX 엔진의 입력 이미지 최대 변 길이 (320~4096 픽셀).\n이미지의 긴 변이 이 값을 초과하면 비율을 유지하며 축소합니다.\n작은 이미지는 이 값까지 확대됩니다.\n• 960 (기본): 일반적인 텍스트 인식에 적합\n• 1600~2000: 신문, 조밀한 표 등 작은 글씨가 많은 이미지에 권장\n• 높을수록 정확하지만 처리 시간과 메모리 사용량 증가",
+                    ["RecognizeWholeRoi"] = "글자 검출 없이 ROI 전체를 한 줄로 읽습니다 (PP-OCR ONNX 전용, 기본 꺼짐).\n위치가 고정된 S/N · Lot 처럼 ROI 하나가 글자 한 줄일 때 켭니다.\n• 먼저 글자 줄에 ROI 를 그린 뒤에 켭니다 — ROI 가 없으면 영상 전체를 한 줄로 읽어 엉뚱한 글자가 나옵니다(결과에 OcrWarning)\n• ROI 는 글자 줄을 감싸게 그리고, 여러 줄이면 줄마다 도구를 둡니다\n• 글자가 기울어 있으면 회전 ROI 로 줄과 나란하게 맞춥니다\n• MLOps 에서 학습한 모델은 라벨링 상자를 잘라 배웠으므로, 라벨링 때와 비슷한 여백으로 ROI 를 그리면 가장 잘 읽습니다\n• 검출 단계가 없어 대비가 낮은 타각에서도 글자를 놓치지 않고 더 빠릅니다. Max Side Length 는 쓰지 않습니다",
                     ["CustomDetModelPath"] = "커스텀 Detection 모델 파일 경로 (.onnx).\nFine-tuning된 텍스트 검출 모델을 사용하려면 ONNX 파일의 전체 경로를 입력하세요.\n비어있으면 기본 PP-OCRv4 Detection 모델을 사용합니다.\n\n예: C:\\Models\\custom_det.onnx",
                     ["CustomRecModelPath"] = "커스텀 Recognition 모델 파일 경로 (.onnx) 또는 레지스트리 참조(model://).\nMLOps 에서 학습한 인식 모델을 지정합니다 — 문자 사전이 모델 안에 들어 있어 Dict 칸은 비워 둡니다.\n비어있으면 기본 PP-OCRv4 Recognition 모델을 사용합니다.\n지정한 파일이 없거나 참조를 아직 받지 못했으면 기본 모델로 대신하지 않고 실패합니다.\n\n예: C:\\Models\\custom_rec.onnx, model://{모델 id}@production",
                     ["CustomDictPath"] = "커스텀 딕셔너리 파일 경로 (.txt).\nFine-tuning 시 사용한 문자 사전 파일을 지정합니다.\n한 줄에 하나의 문자가 기록된 텍스트 파일이어야 합니다.\n비어있으면 기본 ppocr_keys_v1.txt를 사용합니다.\n인식 모델에 사전이 들어 있으면(MLOps 학습 모델) 이 칸보다 모델의 사전을 씁니다 — 모델과 다른 사전은 글자를 한 칸씩 밀어 읽습니다."

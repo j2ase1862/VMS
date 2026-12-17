@@ -153,6 +153,19 @@ namespace VMS.VisionSetup.VisionTools.Identification
             set => SetProperty(ref _maxSideLen, Math.Clamp(value, 320, 4096));
         }
 
+        private bool _recognizeWholeRoi;
+        /// <summary>
+        /// PP-OCR ONNX: 글자 검출 없이 ROI 전체를 한 줄로 인식한다 (기본 꺼짐 — 종전대로 검출 → 인식).
+        /// 위치가 고정된 S/N · Lot 처럼 ROI 하나가 글자 한 줄일 때 쓴다. 검출은 학습하지 않은 기본 모델이라
+        /// 대비가 낮은 타각에서 글자를 놓치고, 검출 상자를 넓혀 잘라 학습 크롭과 모양이 달라진다 —
+        /// 이 모드는 사람이 그린 ROI 를 그대로 읽어 MLOps 라벨링 상자와 같은 모양이 된다. Max Side Length 는 쓰지 않는다.
+        /// </summary>
+        public bool RecognizeWholeRoi
+        {
+            get => _recognizeWholeRoi;
+            set => SetProperty(ref _recognizeWholeRoi, value);
+        }
+
         // ── Detection Settings ──
 
         private OcrLanguage _language = OcrLanguage.English;
@@ -407,6 +420,9 @@ namespace VMS.VisionSetup.VisionTools.Identification
                     result.Data["WordCount"] = ocrResult.Words.Count;
                     result.Data["Engine"] = OcrEngine.ToString();
                     result.Data["AppliedWhitelist"] = CharacterWhitelist; // 디버그 — GUI에서 binding 적용 여부 확인
+                    // ROI 없이 'ROI 를 한 줄로 읽기' 를 켜면 영상 전체를 한 줄로 읽어 엉뚱한 글자가 나온다 — 결과에 이유를 남긴다
+                    if (OcrEngine == OcrEngineType.PPOcrOnnx && RecognizeWholeRoi && !UseROI)
+                        result.Data["OcrWarning"] = "ROI 없이 영상 전체를 한 줄로 읽었습니다 — Read ROI as One Line 은 글자 줄에 ROI 를 그린 뒤에 켜세요";
 
                     if (ocrResult.Words.Count > 0)
                     {
@@ -553,7 +569,7 @@ namespace VMS.VisionSetup.VisionTools.Identification
             _onnxEngine.MaxSideLen = MaxSideLen;
             _onnxEngine.WhitelistChars = CharacterWhitelist; // 빈 문자열이면 전체 사전 허용
 
-            var ocrResults = _onnxEngine.Run(workImage);
+            var ocrResults = RecognizeWholeRoi ? _onnxEngine.RecognizeLine(workImage) : _onnxEngine.Run(workImage);
 
             if (ocrResults.Count == 0)
                 return new OcrResultData(string.Empty, 0f, new List<OcrWord>());
@@ -988,6 +1004,7 @@ namespace VMS.VisionSetup.VisionTools.Identification
                 IsEnabled = this.IsEnabled,
                 OcrEngine = this.OcrEngine,
                 MaxSideLen = this.MaxSideLen,
+                RecognizeWholeRoi = this.RecognizeWholeRoi,
                 Language = this.Language,
                 PageSegMode = this.PageSegMode,
                 EngineMode = this.EngineMode,

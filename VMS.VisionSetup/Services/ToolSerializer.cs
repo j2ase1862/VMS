@@ -411,6 +411,7 @@ namespace VMS.VisionSetup.Services
                     config.Parameters["DrawOverlay"] = ocr.DrawOverlay;
                     config.Parameters["TessdataPath"] = ocr.TessdataPath;
                     config.Parameters["MaxSideLen"] = ocr.MaxSideLen;
+                    config.Parameters["RecognizeWholeRoi"] = ocr.RecognizeWholeRoi;
                     config.Parameters["CustomDetModelPath"] = ocr.CustomDetModelPath;
                     config.Parameters["CustomRecModelPath"] = ocr.CustomRecModelPath;
                     config.Parameters["CustomDictPath"] = ocr.CustomDictPath;
@@ -1644,6 +1645,9 @@ namespace VMS.VisionSetup.Services
                 tool.TessdataPath = GetString(tp);
             if (p.TryGetValue("MaxSideLen", out var msl))
                 tool.MaxSideLen = GetInt(msl);
+            // 없으면(이 옵션 전 레시피) 종전대로 검출 → 인식
+            if (p.TryGetValue("RecognizeWholeRoi", out var rwr))
+                tool.RecognizeWholeRoi = GetBool(rwr);
             if (p.TryGetValue("CustomDetModelPath", out var cdm))
                 tool.CustomDetModelPath = GetString(cdm);
             if (p.TryGetValue("CustomRecModelPath", out var crm))

@@ -28,6 +28,12 @@ namespace VMS.VisionSetup.ViewModels.ToolSettings
             set { TypedTool.MaxSideLen = value; OnPropertyChanged(); }
         }
 
+        public bool RecognizeWholeRoi
+        {
+            get => TypedTool.RecognizeWholeRoi;
+            set { TypedTool.RecognizeWholeRoi = value; OnPropertyChanged(); }
+        }
+
         public string CustomDetModelPath
         {
             get => TypedTool.CustomDetModelPath;
