@@ -675,8 +675,10 @@ namespace VMS.Services
         ///   • YoloSegTool  : Data["Inst{i}_Score"] 의 최소값
         ///   • AnomalyTool  : Data["AnomalyScore"] 는 **반대 의미**(높을수록 NG) →
         ///                    pseudo = clamp(1 - score / threshold, 0, 1) 로 변환
+        ///   • OCRTool      : PP-OCR ONNX 엔진에 커스텀 인식 모델(CustomRecModelPath)을 지정했을 때만.
+        ///                    Data["MinConfidence"](0~100, 가장 자신 없는 줄) / 100
         ///   • 그 외        : 없음 (null)
-        /// 복수 DL 도구가 있으면 전체에서 최소 confidence 를 픽 → 그 도구의 ModelPath 파일명을 함께 반환.
+        /// 복수 DL 도구가 있으면 전체에서 최소 confidence 를 픽 → 그 도구의 모델 식별자를 함께 반환.
         /// </summary>
         private static (double? Confidence, string? ModelVersion) ExtractDlSignal(
             StepExecutionContext ctx, Dictionary<string, VisionResult> resultMap)
@@ -689,23 +691,34 @@ namespace VMS.Services
                 if (!resultMap.TryGetValue(tool.Id, out var vr) || vr.Data == null)
                     continue;
 
-                var c = ExtractToolConfidence(tool.ToolType, vr.Data);
+                var c = ExtractToolConfidence(tool, vr.Data);
                 if (!c.HasValue) continue;
 
                 if (!minConfidence.HasValue || c.Value < minConfidence.Value)
                 {
                     minConfidence = c.Value;
-                    minConfidenceModel = TryGetModelVersion(tool);
+                    minConfidenceModel = TryGetModelVersion(tool, ModelReferenceResolver.Current);
                 }
             }
 
             return (minConfidence, minConfidenceModel);
         }
 
-        private static double? ExtractToolConfidence(string toolType, Dictionary<string, object> data)
+        internal static double? ExtractToolConfidence(VisionToolBase tool, Dictionary<string, object> data)
         {
-            switch (toolType)
+            switch (tool.ToolType)
             {
+                case "OCRTool":
+                {
+                    // 내장 모델·Tesseract 는 우리가 학습한 모델이 아니다 — 넣으면 신뢰도 최소값을 가져가
+                    // 같은 스텝의 실제 DL 모델 신호를 가리고, 이어 붙일 모델 식별자도 없다.
+                    if (MonitoredModelPath(tool) is null) return null;
+                    // 한 글자도 못 읽었으면(Words 0) 값이 없다 — 검출의 "0건" 처럼 신뢰도 표본이 아니다.
+                    // 못 읽은 것은 그 도구의 불합격으로 불량률에 잡힌다.
+                    var min = TryToDouble(data, "MinConfidence");
+                    return min.HasValue ? Math.Clamp(min.Value / 100.0, 0.0, 1.0) : null;
+                }
+
                 case "ClassifyTool":
                     return TryToDouble(data, "Confidence");
 
@@ -767,17 +780,16 @@ namespace VMS.Services
         /// 운영 웹의 DlModelVersion 은 50자까지만 받고, 넘기면 업로드 전체가 400 으로 거절돼
         /// 그 사이클의 측정값이 통째로 사라진다. 규칙은 <see cref="VMS.Core.Services.DlModelIdentity"/> 한 곳에 있다.
         /// </summary>
-        private static string? TryGetModelVersion(VisionToolBase tool)
+        internal static string? TryGetModelVersion(VisionToolBase tool, ModelReferenceResolver? resolver)
         {
             try
             {
-                var prop = tool.GetType().GetProperty("ModelPath");
-                var path = prop?.GetValue(tool) as string;
+                var path = MonitoredModelPath(tool);
                 if (string.IsNullOrWhiteSpace(path)) return null;
 
                 // 참조를 실제로 푼 뒤라면 그 버전 id 가 답이다 — MLOps 가 이 값으로 모델별
                 // 불량률을 집계한다. 파일 경로로는 어느 버전인지 이을 수 없다.
-                var versionId = VMS.Core.Services.ModelReferenceResolver.Current?.TryGetModelVersionId(path);
+                var versionId = resolver?.TryGetModelVersionId(path);
                 if (versionId is { } id) return VMS.Core.Services.DlModelIdentity.ForVersion(id);
 
                 return VMS.Core.Services.DlModelIdentity.ForPath(tool.ToolType, path);
@@ -786,6 +798,23 @@ namespace VMS.Services
             {
                 return null;
             }
+        }
+
+        /// <summary>
+        /// 이 도구의 판정을 낸 모델 파일(또는 <c>model://</c> 참조). DL 도구는 <c>ModelPath</c> 이고,
+        /// OCR 도구는 PP-OCR ONNX 엔진의 커스텀 인식 모델이다 — MLOps 가 학습해 내보내는 것이 인식 모델뿐이라서다.
+        /// 검출 모델은 내장을 쓰는 것이 기본이고, 신뢰도도 인식 쪽에서 나온다. 모델이 없으면 null.
+        /// </summary>
+        private static string? MonitoredModelPath(VisionToolBase tool)
+        {
+            if (tool is VMS.VisionSetup.VisionTools.Identification.OCRTool ocr)
+            {
+                return ocr.OcrEngine == VMS.VisionSetup.VisionTools.Identification.OcrEngineType.PPOcrOnnx
+                       && !string.IsNullOrWhiteSpace(ocr.CustomRecModelPath)
+                    ? ocr.CustomRecModelPath
+                    : null;
+            }
+            return tool.GetType().GetProperty("ModelPath")?.GetValue(tool) as string;
         }
 
         #region Web Parameter Result Collection
