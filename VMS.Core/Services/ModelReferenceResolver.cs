@@ -41,6 +41,13 @@ namespace VMS.Core.Services
         /// </summary>
         public static ModelReferenceResolver? Current { get; set; }
 
+        /// <summary>
+        /// 레시피의 도구 파라미터 중 <c>model://</c> 참조가 들어갈 수 있는 이름. 레시피를 열 때 이 칸들의 참조를 미리 받는다
+        /// (VMS 메인 <c>ModelReferencePreparer</c> · 셋업 <c>RecipeService</c>). DL 도구는 <c>ModelPath</c>, OCR 도구는 인식·검출 모델 칸이다.
+        /// 여기 빠진 칸에 참조를 넣으면 받아 두지 않아 검사 때 "준비되지 않았다" 로 실패한다.
+        /// </summary>
+        public static readonly IReadOnlyList<string> ReferenceParameterNames = new[] { "ModelPath", "CustomRecModelPath", "CustomDetModelPath" };
+
         private readonly ModelArtifactCache _cache;
         private readonly Func<ModelRegistryClient?> _clientFactory;
         private readonly ConcurrentDictionary<string, string> _referenceToSha = new(StringComparer.OrdinalIgnoreCase);

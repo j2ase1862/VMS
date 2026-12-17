@@ -145,19 +145,62 @@ namespace VMS.VisionSetup.VisionTools.Identification
             _detSession = new InferenceSession(detPath, opts);
             _recSession = new InferenceSession(recPath, opts);
 
-            // 사전 로드: index 0 = blank (CTC), index 1..N = 문자
-            var lines = File.ReadAllLines(dictPath);
-            _dictionary = new string[lines.Length + 1];
+            // 사전: 인식 모델에 새겨져 있으면 그것이 정본이다 — MLOps 학습 모델은 학습한 데이터셋의 사전을
+            // metadata 'character' 에 담아 온다(train_ppocr.py stamp_metadata). 사전 파일을 따로 고르면
+            // 모델과 어긋날 수 있고, 어긋나면 글자가 한 칸씩 밀려 나오면서 아무 오류도 나지 않는다.
+            string[] chars;
+            if (TryReadCharacterMetadata(_recSession.ModelMetadata.CustomMetadataMap, out var fromModel))
+            {
+                chars = fromModel;
+                DictionarySource = "model";
+            }
+            else
+            {
+                chars = File.ReadAllLines(dictPath);
+                DictionarySource = dictPath;
+            }
+            // index 0 = blank (CTC), index 1..N = 문자
+            _dictionary = new string[chars.Length + 1];
             _dictionary[0] = ""; // CTC blank
-            for (int i = 0; i < lines.Length; i++)
-                _dictionary[i + 1] = lines[i];
+            for (int i = 0; i < chars.Length; i++)
+                _dictionary[i + 1] = chars[i];
+        }
+
+        /// <summary>사전을 어디서 읽었는지 — "model"(인식 모델 metadata) 또는 사전 파일 경로</summary>
+        public string DictionarySource { get; private set; } = string.Empty;
+
+        /// <summary>
+        /// 인식 모델 metadata 의 문자 사전 — 키 'character', 값은 JSON 문자열 배열(출력 칸 1..N 의 글자, 0 은 CTC blank).
+        /// 공백 칸은 여기 없고 출력 칸 수가 사전 + 2 면 마지막 칸이 공백이다(<see cref="RecognizeText"/>).
+        /// 키가 없거나 형식이 맞지 않으면 false — 사전 파일로 돌아간다.
+        /// </summary>
+        public static bool TryReadCharacterMetadata(IReadOnlyDictionary<string, string>? metadata, out string[] characters)
+        {
+            characters = Array.Empty<string>();
+            if (metadata == null || !metadata.TryGetValue("character", out var raw) || string.IsNullOrWhiteSpace(raw))
+                return false;
+            try
+            {
+                var parsed = System.Text.Json.JsonSerializer.Deserialize<string[]>(raw);
+                if (parsed == null || parsed.Length == 0 || parsed.Any(c => c == null)) return false;
+                characters = parsed;
+                return true;
+            }
+            catch (System.Text.Json.JsonException)
+            {
+                return false;
+            }
         }
 
         private static string ResolveModelPath(string? customPath, string defaultDir, string defaultFileName)
         {
-            if (!string.IsNullOrEmpty(customPath) && File.Exists(customPath))
-                return customPath;
-            return Path.Combine(defaultDir, defaultFileName);
+            if (string.IsNullOrEmpty(customPath))
+                return Path.Combine(defaultDir, defaultFileName);
+            // 지정했는데 없으면 기본 모델로 조용히 넘어가지 않는다 — 학습한 모델 대신 기본 모델이 검사하게 되고,
+            // 결과가 그럴듯해 사람이 알아채지 못한다.
+            if (!File.Exists(customPath))
+                throw new FileNotFoundException($"OCR 커스텀 파일이 없습니다: {customPath}", customPath);
+            return customPath;
         }
 
         /// <summary>

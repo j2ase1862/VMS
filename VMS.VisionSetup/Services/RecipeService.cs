@@ -142,9 +142,14 @@ namespace VMS.VisionSetup.Services
             {
                 foreach (var tool in step.Tools)
                 {
-                    if (!tool.Parameters.TryGetValue("ModelPath", out var refObj)) continue;
-                    var value = CoerceString(refObj);
-                    if (!string.IsNullOrEmpty(value) && ModelReference.IsReference(value)) references.Add(value!);
+                    // DL 도구의 ModelPath 와 OCR 도구의 인식·검출 모델 칸
+                    foreach (var name in ModelReferenceResolver.ReferenceParameterNames)
+                    {
+                        if (!tool.Parameters.TryGetValue(name, out var refObj)) continue;
+                        var value = CoerceString(refObj);
+                        if (!string.IsNullOrEmpty(value) && ModelReference.IsReference(value) && !references.Contains(value!))
+                            references.Add(value!);
+                    }
                 }
             }
 

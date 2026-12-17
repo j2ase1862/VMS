@@ -70,9 +70,11 @@
                     Visibility="{Binding IsPPOcrOnnx, Converter={StaticResource BoolToVisConverter}}"
                     ToolType="OCRTool" ParameterName="CustomDetModelPath"/>
 
+                <!-- MLOps 에서 학습한 인식 모델(model://) — 문자 사전이 모델 안에 있어 Dict 칸은 비워도 된다 -->
                 <controls:TextBoxParameter Label="Custom Rec Model"
                     Value="{Binding CustomRecModelPath}"
                     BrowseFilter="ONNX Models (*.onnx)|*.onnx|All Files (*.*)|*.*"
+                    ShowRegistryPicker="True" RegistryTaskType="ocr"
                     Visibility="{Binding IsPPOcrOnnx, Converter={StaticResource BoolToVisConverter}}"
                     ToolType="OCRTool" ParameterName="CustomRecModelPath"/>
 

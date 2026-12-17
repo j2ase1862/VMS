@@ -57,6 +57,29 @@ namespace VMS.Tests.Services
             Assert.Equal(new[] { reference }, refs);
         }
 
+        /// <summary>
+        /// OCR 도구는 모델 칸 이름이 ModelPath 가 아니다(CustomRecModelPath · CustomDetModelPath). 거기 넣은 참조도 받아 둬야
+        /// 검사 때 "아직 내려받지 못했습니다" 로 실패하지 않는다.
+        /// </summary>
+        [Fact]
+        public void CollectReferences_IncludesOcrModelFields()
+        {
+            var rec = $"model://{Guid.NewGuid()}@production";
+            var det = $"model://{Guid.NewGuid()}@3";
+            var step = new InspectionStep { Name = "Step 1" };
+            var ocr = new ToolConfig { ToolType = "OCRTool", Name = "OCR" };
+            ocr.Parameters["CustomRecModelPath"] = rec;
+            ocr.Parameters["CustomDetModelPath"] = det;
+            ocr.Parameters["CustomDictPath"] = "model://not-a-model-field@1";   // 사전 칸은 모델 칸이 아니다
+            step.Tools.Add(ocr);
+            var recipe = new Recipe { Name = "R1" };
+            recipe.Steps.Add(step);
+
+            var refs = ModelReferencePreparer.CollectReferences(recipe);
+
+            Assert.Equal(new[] { rec, det }, refs);
+        }
+
         [Fact]
         public async Task Prepare_DownloadsReference_SoInspectionCanFindIt_AndTrimKeepsIt()
         {
