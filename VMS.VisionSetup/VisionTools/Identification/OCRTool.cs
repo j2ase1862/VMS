@@ -82,6 +82,7 @@ namespace VMS.VisionSetup.VisionTools.Identification
         private TesseractEngine? _cachedEngine;
         private string _cachedEngineKey = string.Empty;
         private PaddleOcrOnnxEngine? _onnxEngine;
+        private string? _onnxEngineKey;
 
         // ── Engine Type ──
 
@@ -537,13 +538,18 @@ namespace VMS.VisionSetup.VisionTools.Identification
             // 사용자 입력 모델 경로 검증 — 확장자 화이트리스트(.onnx/.txt) + 잘못된 입력 차단.
             // Path traversal 자체는 OS 파일 시스템 권한으로 1차 차단되지만, 확장자 검증으로 의도치 않은
             // 바이너리 로드/실행 차단 (예: 임의 .exe 가 .onnx 자리로 들어가는 경우).
-            string? detPath = ValidateOptionalModelPath(CustomDetModelPath, ".onnx", nameof(CustomDetModelPath));
-            string? recPath = ValidateOptionalModelPath(CustomRecModelPath, ".onnx", nameof(CustomRecModelPath));
-            string? dictPath = ValidateOptionalModelPath(CustomDictPath, ".txt", nameof(CustomDictPath));
+            // model:// 참조는 레시피를 열 때 받아 둔 로컬 파일로 바꾼다(검사 중에는 네트워크를 쓰지 않는다).
+            string? detPath = ResolveCustomModelPath(CustomDetModelPath, ".onnx", nameof(CustomDetModelPath), LocalPathOfReference);
+            string? recPath = ResolveCustomModelPath(CustomRecModelPath, ".onnx", nameof(CustomRecModelPath), LocalPathOfReference);
+            string? dictPath = ResolveCustomModelPath(CustomDictPath, ".txt", nameof(CustomDictPath), LocalPathOfReference);
 
+            // 같은 참조(@production 등)가 새 버전으로 풀리면 로컬 파일이 바뀐다 — 그때는 엔진을 다시 만든다.
+            string engineKey = $"{detPath}|{recPath}|{dictPath}";
+            if (_onnxEngine != null && _onnxEngineKey != engineKey) InvalidateOnnxEngine();
             _onnxEngine ??= HasCustomModel
                 ? new PaddleOcrOnnxEngine(detPath, recPath, dictPath)
                 : new PaddleOcrOnnxEngine();
+            _onnxEngineKey = engineKey;
             _onnxEngine.MaxSideLen = MaxSideLen;
             _onnxEngine.WhitelistChars = CharacterWhitelist; // 빈 문자열이면 전체 사전 허용
 
@@ -586,6 +592,34 @@ namespace VMS.VisionSetup.VisionTools.Identification
         /// 사용자 입력 모델 경로 검증. 빈 문자열은 null 반환 (기본 모델 사용).
         /// 확장자 화이트리스트 위반 시 ArgumentException — 잘못된 파일 유형 로드 차단.
         /// </summary>
+        private static string? LocalPathOfReference(string reference) =>
+            VMS.Core.Services.ModelReferenceResolver.Current?.ToLocalPath(reference);
+
+        /// <summary>
+        /// 커스텀 모델·사전 칸의 값을 실제 파일 경로로. 비었으면 null(기본 모델).
+        /// <c>model://</c> 참조면 이미 받아 둔 파일로 바꾸고, 아직 없으면 무엇이 없는지 말하는 오류를 낸다.
+        /// 파일 경로면 확장자와 존재를 본다 — 없는 파일을 기본 모델로 조용히 대신하지 않는다.
+        /// </summary>
+        internal static string? ResolveCustomModelPath(string path, string requiredExtension, string paramName, Func<string, string?> toLocalPath)
+        {
+            if (string.IsNullOrWhiteSpace(path)) return null;
+            if (VMS.Core.DeepLearning.ModelReference.IsReference(path))
+            {
+                // 레시피를 열 때 받아 두는 칸은 모델 칸뿐이다(ReferenceParameterNames). 사전 칸의 참조는 끝내 받지 않으므로
+                // "아직 준비되지 않았다" 로 두면 기다리면 될 것처럼 읽힌다 — 쓸 수 없는 칸이라고 바로 말한다.
+                if (!VMS.Core.Services.ModelReferenceResolver.ReferenceParameterNames.Contains(paramName))
+                    throw new ArgumentException(
+                        $"{paramName} 에는 레지스트리 참조(model://)를 쓸 수 없습니다 — 파일 경로를 넣거나, MLOps 학습 모델이면 사전이 모델 안에 있으니 비워 두세요.",
+                        paramName);
+                return toLocalPath(path) ?? throw new FileNotFoundException(
+                    VMS.Core.Services.ModelReferenceResolver.NotPreparedMessage(path), path);
+            }
+            var file = ValidateOptionalModelPath(path, requiredExtension, paramName)!;
+            if (!File.Exists(file))
+                throw new FileNotFoundException($"{paramName} 파일이 없습니다: {file}", file);
+            return file;
+        }
+
         private static string? ValidateOptionalModelPath(string path, string requiredExtension, string paramName)
         {
             if (string.IsNullOrWhiteSpace(path)) return null;

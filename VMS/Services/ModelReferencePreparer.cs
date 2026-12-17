@@ -39,7 +39,10 @@ namespace VMS.Services
             _resolver = resolver ?? (() => ModelReferenceResolver.Current);
         }
 
-        /// <summary>레시피의 모든 도구 ModelPath 중 <c>model://</c> 참조만, 중복 없이.</summary>
+        /// <summary>
+        /// 레시피의 모든 도구의 모델 칸(<see cref="ModelReferenceResolver.ReferenceParameterNames"/> — DL 도구 ModelPath,
+        /// OCR 인식·검출 모델) 중 <c>model://</c> 참조만, 중복 없이.
+        /// </summary>
         public static IReadOnlyList<string> CollectReferences(Recipe recipe)
         {
             var result = new List<string>();
@@ -48,15 +51,18 @@ namespace VMS.Services
             {
                 foreach (var tool in step.Tools)
                 {
-                    if (!tool.Parameters.TryGetValue("ModelPath", out var raw)) continue;
-                    var value = raw switch
+                    foreach (var name in ModelReferenceResolver.ReferenceParameterNames)
                     {
-                        string s => s,
-                        JsonElement je when je.ValueKind == JsonValueKind.String => je.GetString(),
-                        _ => null
-                    };
-                    if (string.IsNullOrWhiteSpace(value) || !ModelReference.IsReference(value)) continue;
-                    if (seen.Add(value!)) result.Add(value!);
+                        if (!tool.Parameters.TryGetValue(name, out var raw)) continue;
+                        var value = raw switch
+                        {
+                            string s => s,
+                            JsonElement je when je.ValueKind == JsonValueKind.String => je.GetString(),
+                            _ => null
+                        };
+                        if (string.IsNullOrWhiteSpace(value) || !ModelReference.IsReference(value)) continue;
+                        if (seen.Add(value!)) result.Add(value!);
+                    }
                 }
             }
             return result;

@@ -3356,3 +3356,19 @@ GS 신청 기능 리스트를 KTR 양식 70 항목(`5_KTR_기능리스트__주_�
 - 그림 `dlg_ImageSave.png`(그림 26) 재캡처 — master 8b08de2 DEBUG VMS `--instance mancap --capture-dialogs` + `VMS_LICENSE_OPTIONS=none`(기본 구성 — MLOps 카드 없음). 캡처기가 넣는 예시 값(OK · NG 저장, 30 일, NG Web 전송)은 예전 그림과 같고 저장할 이미지는 기본값 "판정 화면".
 - 산출물: 매뉴얼 v3.3 docx/PDF **235쪽 · 그림 181장 · 경고 0**(쪽수 변화 없음). 검수 43쪽(그림 26) · 44쪽(§4.6 표).
 - 남은 것: 기능 리스트 68번 상세 문구(KTR 기능 리스트 · 제품설명서 6.1 · 사전 체크리스트 탭)는 바꾸지 않음 — "양품/불량 이미지 저장 여부·경로·형식·보존 기간…" 이 지금도 맞는 서술이라 필요할 때만.
+
+## 112. OCR 커스텀 인식 모델 — 레지스트리 참조 · 모델 안의 문자 사전 · 없는 파일은 실패 (VMS #666, 미발행)
+
+MLOps 에서 학습한 PP-OCR 인식 모델(MLOps #77)을 OCR 도구가 받아 쓰게 했다. 기본 구성(GS 제출 범위)에서 보이는 변화는 ③ 하나다 — ① ② 는 확장 옵션(MLOps)이다.
+
+### 화면 · 동작
+
+- ① (확장 옵션 MLOps) OCR 도구 → PP-OCR ONNX → **Custom Rec Model** 칸 옆에 레지스트리 고르기 버튼. `model://{모델}@{버전|단계}` 가 들어가고, 레시피를 열 때 VMS · Vision Setup 이 미리 받아 둔다(DL 도구의 Model Path 와 같은 방식). `@production` 이 새 버전으로 바뀌면 다음 레시피 열기 때 그 모델로 바뀐다.
+- ② 인식 모델에 문자 사전이 들어 있으면(ONNX metadata `character` — MLOps 가 학습할 때 넣는다) **Custom Dict File 보다 그 사전을 쓴다.** 모델과 다른 사전은 글자를 한 칸씩 밀어 읽으면서 오류를 내지 않기 때문이다. 사전이 없는 모델은 종전대로 Dict 칸(비우면 기본 사전).
+- ③ **Custom Det Model · Custom Rec Model · Custom Dict File 에 지정한 파일이 없으면 OCR 이 실패한다**("OCR 실패: OCR 커스텀 파일이 없습니다: …" 또는 "… 파일이 없습니다"). 종전에는 기본 모델 · 기본 사전으로 조용히 대신 읽어, 학습한 모델 대신 기본 모델이 검사하는 것을 알아챌 수 없었다. 칸을 비운 경우(기본 모델)는 그대로다.
+- 도움말(?) 문구: Custom Rec Model · Custom Dict File 항목에 위 내용.
+
+### 매뉴얼에 고칠 곳
+
+- §6.7 OCR 설정 표의 "Custom Det Model · Custom Rec Model · Custom Dict File" 행(본문 1624행 부근): "비우면 기본 모델" 뒤에 "지정한 파일이 없으면 기본 모델로 대신하지 않고 실패" 한 문장. 그림 변경 없음(버튼은 MLOps 옵션에서만 보인다).
+- ① ② 는 GS 제출 매뉴얼 범위 밖(확장 옵션) — 확장 옵션 매뉴얼을 따로 낼 때 넣는다.
