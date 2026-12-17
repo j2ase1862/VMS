@@ -36,6 +36,34 @@ namespace VMS.VisionSetup.Tests
         }
 
         [Fact]
+        public void SettingsViewModel_RoundTrips_Option()
+        {
+            var tool = new OCRTool { OcrEngine = OcrEngineType.PPOcrOnnx };
+            var vm = new VMS.VisionSetup.ViewModels.ToolSettings.OCRToolSettingsViewModel(tool);
+            Assert.False(vm.RecognizeWholeRoi);
+
+            vm.RecognizeWholeRoi = true;
+            Assert.True(tool.RecognizeWholeRoi);
+            Assert.True(vm.RecognizeWholeRoi);
+
+            tool.RecognizeWholeRoi = false;
+            Assert.False(vm.RecognizeWholeRoi);
+        }
+
+        /// <summary>ROI 없이 켜면 영상 전체를 한 줄로 읽는다 — 결과에 이유를 남긴다 (#667 리뷰)</summary>
+        [Fact]
+        public void WithoutRoi_LeavesAWarning()
+        {
+            if (!ModelsPresent()) return;
+            using var img = new Mat(70, 520, MatType.CV_8UC3, Scalar.All(235));
+            Cv2.PutText(img, "LOT 261013-A01", new Point(12, 50), HersheyFonts.HersheyDuplex, 1.4, Scalar.All(20), 2);
+            var r = new OCRTool { OcrEngine = OcrEngineType.PPOcrOnnx, RecognizeWholeRoi = true, UseROI = false }.Execute(img);
+            Assert.True(r.Data.ContainsKey("OcrWarning"));
+            var withoutOption = new OCRTool { OcrEngine = OcrEngineType.PPOcrOnnx, UseROI = false }.Execute(img);
+            Assert.False(withoutOption.Data.ContainsKey("OcrWarning"));
+        }
+
+        [Fact]
         public void Clone_KeepsOption()
         {
             var tool = new OCRTool { RecognizeWholeRoi = true };

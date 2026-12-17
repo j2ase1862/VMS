@@ -420,6 +420,9 @@ namespace VMS.VisionSetup.VisionTools.Identification
                     result.Data["WordCount"] = ocrResult.Words.Count;
                     result.Data["Engine"] = OcrEngine.ToString();
                     result.Data["AppliedWhitelist"] = CharacterWhitelist; // 디버그 — GUI에서 binding 적용 여부 확인
+                    // ROI 없이 'ROI 를 한 줄로 읽기' 를 켜면 영상 전체를 한 줄로 읽어 엉뚱한 글자가 나온다 — 결과에 이유를 남긴다
+                    if (OcrEngine == OcrEngineType.PPOcrOnnx && RecognizeWholeRoi && !UseROI)
+                        result.Data["OcrWarning"] = "ROI 없이 영상 전체를 한 줄로 읽었습니다 — Read ROI as One Line 은 글자 줄에 ROI 를 그린 뒤에 켜세요";
 
                     if (ocrResult.Words.Count > 0)
                     {
