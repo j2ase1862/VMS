@@ -3390,3 +3390,18 @@ PP-OCR ONNX 엔진에 "글자 검출 없이 ROI 전체를 한 줄로 인식" 옵
 - §6.7 OCR 설정 표: Max Side Length 행 뒤에 "Read ROI as One Line (Expert) — 꺼짐 — PP-OCR 전용. 검출 없이 ROI 를 한 줄로 읽음(고정 위치 S/N · Lot, 한 줄당 도구 하나)" 한 행.
 - §7.6 OCR 예제: 고정 위치 문자열이면 이 옵션을 켜고 ROI 를 글자 줄에 맞춰 그리는 요령 한 문단(선택).
 - 그림: OCR 설정 화면을 Expert 로 찍은 그림이 있으면 체크박스 1행 추가로 재캡처.
+
+## 114. OCR 결과 값 MinConfidence · MLOps 모니터링 신뢰도 집계에 OCR 포함 (VMS #PR, 미발행)
+
+OCR 도구 결과 값에 **MinConfidence** 를 넣었다 — 읽은 줄 가운데 가장 낮은 신뢰도(0~100, Confidence 와 같은 단위). 한 글자도 못 읽었으면 이 값은 없다(Confidence 는 종전대로 0). 판정 규칙(Confidence Threshold 는 평균 Confidence 와 비교)은 바꾸지 않았다.
+
+### 화면 · 동작
+
+- 결과 값 목록(파라미터 연결 · 결과 창)에 MinConfidence 가 Confidence 다음에 보인다. 엔진(Tesseract · PP-OCR ONNX)과 상관없이 나온다.
+- 쓰는 곳: 여러 줄을 읽는 도구에서 한 줄만 흐려져도 평균에는 묻힌다 — 가장 약한 줄을 따로 보거나 Web 파라미터로 올릴 때.
+- (확장 옵션 MLOps) PP-OCR ONNX 에 Custom Rec Model 을 지정한 OCR 도구는 이 값/100 을 DL 신뢰도로 검사 결과에 싣는다. Custom Rec Model 이 `model://` 참조면 그 모델 버전으로 이어져 MLOps 모니터링 화면의 모델별 신뢰도 평균에 잡힌다. Tesseract · 내장 모델은 싣지 않는다(학습한 모델이 아니고, 넣으면 같은 스텝의 DL 도구 신호를 가린다).
+
+### 매뉴얼에 고칠 곳
+
+- §6.7 OCR "결과 값" 줄: Confidence 뒤에 MinConfidence 추가, "가장 낮은 줄 신뢰도(0~100) — 아무것도 못 읽으면 없음" 한 마디.
+- 모니터링 연동은 GS 제출 매뉴얼 범위 밖(확장 옵션) — 확장 옵션 매뉴얼을 따로 낼 때 넣는다.

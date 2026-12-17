@@ -97,6 +97,26 @@ namespace VMS.VisionSetup.Tests
             var r = tool.Execute(img);
             Assert.True(r.Success, r.Message);
             Assert.Equal("LOT 261013-A01", Convert.ToString(r.Data["RecognizedText"]));
+            // 한 줄이면 가장 자신 없는 줄 = 평균 (MLOps 모니터링이 MinConfidence 를 쓴다)
+            Assert.Equal(Convert.ToDouble(r.Data["Confidence"]), Convert.ToDouble(r.Data["MinConfidence"]), 3);
+        }
+
+        /// <summary>여러 줄이면 MinConfidence 는 평균보다 크지 않다. 못 읽었으면 값이 없다(0 이 아니다).</summary>
+        [Fact]
+        public void MinConfidence_IsTheWeakestLine_AndAbsentWhenNothingRead()
+        {
+            if (!ModelsPresent()) return;
+            using var img = new Mat(160, 520, MatType.CV_8UC3, Scalar.All(235));
+            Cv2.PutText(img, "LOT 261013-A01", new Point(12, 50), HersheyFonts.HersheyDuplex, 1.4, Scalar.All(20), 2);
+            Cv2.PutText(img, "SN 7781-0042", new Point(12, 130), HersheyFonts.HersheyDuplex, 1.4, Scalar.All(20), 2);
+            var r = new OCRTool { OcrEngine = OcrEngineType.PPOcrOnnx }.Execute(img);
+            _out.WriteLine($"{r.Data["WordConfidences"]} → min {r.Data["MinConfidence"]} / mean {r.Data["Confidence"]}");
+            Assert.True(Convert.ToInt32(r.Data["WordCount"]) >= 2);
+            Assert.True(Convert.ToDouble(r.Data["MinConfidence"]) <= Convert.ToDouble(r.Data["Confidence"]) + 1e-6);
+
+            using var blank = new Mat(48, 200, MatType.CV_8UC3, Scalar.All(235));
+            var none = new OCRTool { OcrEngine = OcrEngineType.PPOcrOnnx, RecognizeWholeRoi = true, UseROI = false }.Execute(blank);
+            Assert.False(none.Data.ContainsKey("MinConfidence"));
         }
 
         [Fact]

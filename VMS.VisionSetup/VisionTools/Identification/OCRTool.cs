@@ -429,6 +429,8 @@ namespace VMS.VisionSetup.VisionTools.Identification
                         result.Data["Words"] = string.Join(", ", ocrResult.Words.Select(w => w.Text));
                         result.Data["WordConfidences"] = string.Join(", ",
                             ocrResult.Words.Select(w => $"{w.Confidence:F1}"));
+                        // 가장 자신 없는 줄(0~100). 평균은 한 줄만 흔들려도 묻힌다 — MLOps 모니터링도 이 값을 쓴다
+                        result.Data["MinConfidence"] = (double)ocrResult.Words.Min(w => w.Confidence);
                     }
 
                     // 신뢰도 검사
@@ -990,7 +992,7 @@ namespace VMS.VisionSetup.VisionTools.Identification
             return new List<string>
             {
                 "RecognizedText", "RawText", "FormatMatched", "MatchedPattern",
-                "Confidence", "WordCount",
+                "Confidence", "MinConfidence", "WordCount",
                 "Words", "WordConfidences", "VerificationPass"
             };
         }
