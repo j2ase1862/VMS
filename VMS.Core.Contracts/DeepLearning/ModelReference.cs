@@ -48,7 +48,7 @@ namespace VMS.Core.DeepLearning
         /// <summary><see cref="ModelReferenceKind.Version"/> 일 때만 뜻이 있다.</summary>
         public int Version { get; }
 
-        /// <summary><see cref="ModelReferenceKind.Stage"/> 일 때만 뜻이 있다 (production·staging·candidate).</summary>
+        /// <summary><see cref="ModelReferenceKind.Stage"/> 일 때만 뜻이 있다 (production·staging).</summary>
         public string Stage { get; }
 
         /// <summary>이 문자열이 모델 참조처럼 생겼는가. 파일 경로와 가르는 데 쓴다.</summary>
@@ -103,9 +103,12 @@ namespace VMS.Core.DeepLearning
         ///
         /// <para>
         /// 레지스트리의 단계는 candidate · staging · production · retired 네 가지지만,
-        /// 레시피가 가리킬 수 있는 것은 앞의 셋뿐이다. retired 는 "이제 쓰지 말라" 는 뜻이라
-        /// 라인이 그것을 가리키는 것 자체가 사고다. 여기서 막으면 레시피를 저장할 때 걸리고,
-        /// 통과시키면 라인에서 검사가 시작될 때야 드러난다.
+        /// 레시피가 따라갈 수 있는 것은 staging · production 둘뿐이다 — 레지스트리가 라인에 내주는 단계와 같다.
+        /// candidate 는 학습이 끝나면 사람 없이 생기므로, 그것을 따라가는 레시피는 아무도 승격하지 않은 모델을
+        /// 라인에 싣는다. retired 는 "이제 쓰지 말라" 는 뜻이라 라인이 그것을 가리키는 것 자체가 사고다.
+        /// 여기서 막으면 레시피를 저장할 때 걸리고, 통과시키면 라인에서 검사가 시작될 때야 드러난다.
+        /// 번호로 고정한 참조(<c>@7</c>)가 가리키는 버전의 단계는 여기서 알 수 없다 — 레지스트리가 풀 때 보고,
+        /// 후보·폐기 단계면 거절한다 (<c>NotDeployable</c>).
         /// </para>
         /// <para>
         /// 예전에 archived 를 받아 줬는데 레지스트리에 없는 이름이라 서버가 400 으로 거절했다.
@@ -119,7 +122,6 @@ namespace VMS.Core.DeepLearning
             {
                 case "production": return "production";
                 case "staging": return "staging";
-                case "candidate": return "candidate";
                 default: return null;
             }
         }

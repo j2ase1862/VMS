@@ -163,12 +163,16 @@ namespace VMS.Core.Services
         /// <summary>
         /// 참조를 풀어 파일을 받아 둔다. 이미 있으면 네트워크를 쓰지 않는다.
         /// 레지스트리에 닿지 못해도 캐시에 있으면 그 파일로 이어 간다 — 서버가 죽어도 검사는 돌아야 한다.
+        /// 다만 레지스트리가 <b>내주지 않겠다고 답한</b> 참조(<see cref="ModelRegistryException.Refused"/>)는
+        /// 캐시로 이어 가지 않는다 — 그것은 고장이 아니라 사람이 그 버전을 내렸다는 답이다.
         /// </summary>
         public async Task<string> PrepareAsync(string modelPathOrReference, CancellationToken ct = default)
         {
             if (!ModelReference.IsReference(modelPathOrReference)) return modelPathOrReference;
             if (!ModelReference.TryParse(modelPathOrReference, out var reference) || reference is null)
-                throw new ModelRegistryException($"모델 참조 형식이 아닙니다: {modelPathOrReference}");
+                throw new ModelRegistryException(
+                    $"모델 참조 형식이 아닙니다: {modelPathOrReference} " +
+                    "(model://계열ID@버전번호 또는 @production · @staging — 후보 단계는 따라갈 수 없습니다)");
 
             var client = Client;
             if (client is null)
@@ -187,6 +191,14 @@ namespace VMS.Core.Services
                 try
                 {
                     resolved = await client.ResolveAsync(reference, ct).ConfigureAwait(false);
+                }
+                catch (ModelRegistryException ex) when (ex.Refused)
+                {
+                    // 서버에 닿았고, 서버가 "이 버전은 라인에 내주지 않는다" 고 답했다 (후보로 내렸거나 폐기했다).
+                    // 닿지 못한 것과 다르다 — 캐시에 파일이 남아 있어도 그것으로 이어 가면 사람이 내린 모델이 계속 검사에 쓰인다.
+                    // 기억(메모리 · 색인)을 지워 이 참조가 "준비되지 않음" 으로 보이게 하고, 이유는 그대로 올려보낸다.
+                    Forget(reference.ToString());
+                    throw;
                 }
                 catch (ModelRegistryException) when (ToLocalPath(modelPathOrReference) is not null)
                 {
@@ -301,7 +313,30 @@ namespace VMS.Core.Services
         /// 한 참조의 답을 색인에 더한다 — 읽고 합쳐서 통째로 바꿔 쓴다(다른 프로세스가 쓴 항목을 지우지 않게).
         /// 실패해도 검사에는 지장이 없다(메모리 대응은 이미 있다) — 남기고 넘어간다.
         /// </summary>
-        private void SaveIndexEntry(string reference, string sha256, Guid modelVersionId)
+        private void SaveIndexEntry(string reference, string sha256, Guid modelVersionId) =>
+            UpdateIndex(entries => entries[reference] = new IndexEntry
+            {
+                Sha256 = sha256,
+                ModelVersionId = modelVersionId,
+                ResolvedAtUtc = DateTime.UtcNow
+            });
+
+        /// <summary>
+        /// 레지스트리가 내주지 않겠다고 답한 참조를 잊는다 — 메모리와 색인 양쪽에서.
+        /// 색인에 남기면 프로세스를 다시 띄운 뒤 서버가 잠깐 안 닿는 순간, 내린 모델이 캐시본으로 되살아난다.
+        /// 캐시의 파일 자체는 지우지 않는다 — 같은 파일을 다른 참조(예: 스테이징에 남은 같은 버전)가 쓸 수 있다.
+        /// 같은 PC 의 다른 프로세스(VMS · VisionSetup)는 자기 메모리에 든 대응을 다음 준비 때 같은 답으로 지운다.
+        /// </summary>
+        private void Forget(string reference)
+        {
+            EnsureIndexLoaded();
+            _referenceToSha.TryRemove(reference, out _);
+            _referenceToVersionId.TryRemove(reference, out _);
+            _activeReferences.TryRemove(reference, out _);
+            UpdateIndex(entries => entries.Remove(reference));
+        }
+
+        private void UpdateIndex(Action<Dictionary<string, IndexEntry>> change)
         {
             lock (_indexLock)
             {
@@ -311,12 +346,7 @@ namespace VMS.Core.Services
                     try
                     {
                         var entries = ReadIndex();
-                        entries[reference] = new IndexEntry
-                        {
-                            Sha256 = sha256,
-                            ModelVersionId = modelVersionId,
-                            ResolvedAtUtc = DateTime.UtcNow
-                        };
+                        change(entries);
 
                         // 캐시에서 이미 지워진 파일을 가리키는 항목은 함께 정리한다
                         var pruned = new Dictionary<string, IndexEntry>(StringComparer.OrdinalIgnoreCase);

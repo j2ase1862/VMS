@@ -33,7 +33,6 @@ namespace VMS.Core.Tests.DeepLearning
         [Theory]
         [InlineData("production")]
         [InlineData("staging")]
-        [InlineData("candidate")]
         public void 단계_참조를_읽는다(string stage)
         {
             Assert.True(ModelReference.TryParse($"model://{Id:D}@{stage}", out var reference));
@@ -74,6 +73,9 @@ namespace VMS.Core.Tests.DeepLearning
         [InlineData("model://3f2c1a9e-0000-4000-8000-000000000001@archived")]
         // 레지스트리에는 있지만 "이제 쓰지 말라" 는 뜻이라 레시피가 가리키면 안 된다.
         [InlineData("model://3f2c1a9e-0000-4000-8000-000000000001@retired")]
+        // 학습이 끝나면 사람 없이 생기는 단계다. 따라가면 아무도 승격하지 않은 모델이 라인에 실린다 —
+        // 레지스트리도 라인에는 staging · production 버전만 내준다 (MLOps NotDeployable).
+        [InlineData("model://3f2c1a9e-0000-4000-8000-000000000001@candidate")]
         [InlineData("model://3f2c1a9e-0000-4000-8000-000000000001")]
         public void 잘못된_참조는_예외_대신_false_다(string text)
         {
@@ -85,6 +87,7 @@ namespace VMS.Core.Tests.DeepLearning
         [Theory]
         [InlineData("archived")]
         [InlineData("retired")]
+        [InlineData("candidate")]
         public void 레시피가_가리킬_수_없는_단계는_만들_수도_없다(string stage)
         {
             // ForStage 로 만들 수 있으면 고르는 창이 그것을 내놓을 수 있다는 뜻이다

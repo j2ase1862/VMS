@@ -60,6 +60,68 @@ namespace VMS.Core.Tests.DeepLearning
             Assert.Equal(versionId, restarted.TryGetModelVersionId(reference));
         }
 
+        /// <summary>
+        /// 레지스트리가 "이 버전은 라인에 내주지 않는다" 고 답하면(후보로 내렸거나 폐기했다) 캐시본으로 이어 가지 않는다.
+        /// 닿지 못한 것과 같게 다루면, 사람이 내린 모델이 캐시가 남은 라인에서는 계속 검사에 쓰인다.
+        /// </summary>
+        [Fact]
+        public async Task Refused_Reference_IsNotServedFromCache_AndIsForgotten()
+        {
+            var (bytes, sha) = Model("model-v7");
+            var modelId = Guid.NewGuid();
+            var reference = $"model://{modelId:D}@7";
+            const string reason = "v7 은(는) 아직 후보(Candidate) 단계라 라인에 내려가지 않습니다.";
+
+            using (var server = new FakeRegistry(modelId, Guid.NewGuid(), sha, bytes))
+            using (var resolver = new ModelReferenceResolver(new ModelArtifactCache(_root),
+                       () => new ModelRegistryClient(server.BaseUrl, "line-token")))
+            {
+                var path = await resolver.PrepareAsync(reference);
+                Assert.Equal(path, resolver.ToLocalPath(reference));
+
+                // 사람이 그 버전을 후보로 내렸다
+                server.ResolveStatus = 409;
+                server.ResolveBody = JsonSerializer.Serialize(new { code = "NotDeployable", message = reason });
+
+                var ex = await Assert.ThrowsAsync<ModelRegistryException>(() => resolver.PrepareAsync(reference));
+                Assert.True(ex.Refused);
+                Assert.Contains(reason, ex.Message);   // 서버가 말한 이유가 시스템 로그까지 간다
+
+                Assert.Null(resolver.ToLocalPath(reference));
+                Assert.Null(resolver.TryGetModelVersionId(reference));
+                Assert.True(File.Exists(path), "파일은 지우지 않는다 — 같은 파일을 다른 참조가 쓸 수 있다");
+            }
+
+            // 다시 띄운 뒤 서버가 안 닿아도 되살아나지 않는다 (색인에서도 지워졌다)
+            using var restarted = new ModelReferenceResolver(new ModelArtifactCache(_root),
+                () => new ModelRegistryClient("http://127.0.0.1:1", "line-token"));
+            Assert.Null(restarted.ToLocalPath(reference));
+            await Assert.ThrowsAsync<ModelRegistryException>(() => restarted.PrepareAsync(reference));
+        }
+
+        /// <summary>서버 고장(5xx)과 다른 이유의 409 는 거절이 아니다 — 캐시본으로 이어 간다.</summary>
+        [Theory]
+        [InlineData(500, "{\"code\":\"Internal\",\"message\":\"boom\"}")]
+        [InlineData(409, "{\"code\":\"SomethingElse\",\"message\":\"다른 충돌\"}")]
+        [InlineData(409, "not json")]
+        public async Task ServerFailure_StillFallsBackToCache(int status, string body)
+        {
+            var (bytes, sha) = Model("model-keep");
+            var modelId = Guid.NewGuid();
+            var reference = $"model://{modelId:D}@production";
+
+            using var server = new FakeRegistry(modelId, Guid.NewGuid(), sha, bytes);
+            using var resolver = new ModelReferenceResolver(new ModelArtifactCache(_root),
+                () => new ModelRegistryClient(server.BaseUrl, "line-token"));
+            var path = await resolver.PrepareAsync(reference);
+
+            server.ResolveStatus = status;
+            server.ResolveBody = body;
+
+            Assert.Equal(path, await resolver.PrepareAsync(reference));
+            Assert.Equal(path, resolver.ToLocalPath(reference));
+        }
+
         [Fact]
         public void Index_IsUsed_WithoutRegistryConfig_AndNetworkFree()
         {
@@ -137,6 +199,10 @@ namespace VMS.Core.Tests.DeepLearning
 
             public string BaseUrl { get; }
 
+            /// <summary>/resolve 가 낼 상태 코드. 200 이 아니면 <see cref="ResolveBody"/> 를 본문으로 낸다.</summary>
+            public volatile int ResolveStatus = 200;
+            public volatile string? ResolveBody;
+
             public FakeRegistry(Guid modelId, Guid versionId, string sha, byte[] bytes)
             {
                 _modelId = modelId; _versionId = versionId; _sha = sha; _bytes = bytes;
@@ -158,7 +224,14 @@ namespace VMS.Core.Tests.DeepLearning
                     try { ctx = await _listener.GetContextAsync(); }
                     catch { return; }
                     byte[] body;
-                    if (ctx.Request.Url!.AbsolutePath.EndsWith("/resolve", StringComparison.Ordinal))
+                    bool resolve = ctx.Request.Url!.AbsolutePath.EndsWith("/resolve", StringComparison.Ordinal);
+                    if (resolve && ResolveStatus != 200)
+                    {
+                        ctx.Response.StatusCode = ResolveStatus;
+                        body = Encoding.UTF8.GetBytes(ResolveBody ?? "");
+                        ctx.Response.ContentType = "application/json";
+                    }
+                    else if (resolve)
                     {
                         body = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new
                         {

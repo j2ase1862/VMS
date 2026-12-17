@@ -35,8 +35,14 @@ namespace VMS.VisionSetup.ViewModels
         public RegistryVersionRow(RegistryModelVersion version) { Version = version; }
         public RegistryModelVersion Version { get; }
         public string Summary =>
-            $"v{Version.Number} · {StageText(Version.Stage)} · " +
+            $"v{Version.Number} · {StageText(Version.Stage)}{(Deployable ? "" : " (라인에 못 내림)")} · " +
             $"{Version.SizeBytes / 1024 / 1024}MB · {Version.CreatedAt.ToLocalTime():yyyy-MM-dd}";
+
+        /// <summary>
+        /// 레지스트리가 라인에 내주는 단계인가 — 스테이징·운영뿐이다. 후보·폐기 버전을 번호로 고정해도
+        /// 서버가 409 <c>NotDeployable</c> 로 거절하므로, 고르는 자리에서 먼저 알려 준다.
+        /// </summary>
+        public bool Deployable => Version.Stage?.ToLowerInvariant() is "production" or "staging";
 
         public static string StageText(string? stage) => stage?.ToLowerInvariant() switch
         {
@@ -86,11 +92,14 @@ namespace VMS.VisionSetup.ViewModels
         public ObservableCollection<RegistryModelRow> Models { get; } = new();
         public ObservableCollection<RegistryVersionRow> Versions { get; } = new();
 
+        /// <summary>
+        /// 따라갈 수 있는 단계. 후보(candidate)는 없다 — 학습이 끝나면 사람 없이 생기는 단계라, 그것을 따라가면
+        /// 아무도 승격하지 않은 모델이 라인에 실린다. 레지스트리도 라인에는 스테이징·운영 버전만 내준다.
+        /// </summary>
         public IReadOnlyList<RegistryStageOption> Stages { get; } = new[]
         {
             new RegistryStageOption("production", "production (운영)"),
             new RegistryStageOption("staging", "staging (테스트 라인)"),
-            new RegistryStageOption("candidate", "candidate (후보)"),
         };
 
         [ObservableProperty] private RegistryModelRow? _selectedModel;
@@ -185,6 +194,21 @@ namespace VMS.VisionSetup.ViewModels
             OnPropertyChanged(nameof(SelectedReference));
             OnPropertyChanged(nameof(PreviewText));
             ConfirmCommand.NotifyCanExecuteChanged();
+            ShowWhyBlocked();
+        }
+
+        // 고정할 수 없는 버전을 골랐을 때 띄운 안내. 다른 것을 고르면 그 안내만 걷어 낸다 (목록·오류 메시지는 건드리지 않는다).
+        private string? _blockedStatus;
+
+        private void ShowWhyBlocked()
+        {
+            var blocked = PinVersion && SelectedVersion is { Deployable: false } v
+                ? $"v{v.Version.Number} 은 {RegistryVersionRow.StageText(v.Version.Stage)} 단계라 라인에 내려가지 않습니다 — MLOps 에서 스테이징으로 올린 뒤 고르세요."
+                : null;
+            if (blocked is not null) Status = blocked;
+            else if (_blockedStatus is not null && Status == _blockedStatus)
+                Status = Models.Count == 0 ? string.Empty : $"모델 {Models.Count}개";
+            _blockedStatus = blocked;
         }
 
         private string? BuildReference()
@@ -192,7 +216,8 @@ namespace VMS.VisionSetup.ViewModels
             if (SelectedModel is null) return null;
             if (PinVersion)
             {
-                return SelectedVersion is null
+                // 후보·폐기 버전은 고정해도 서버가 내주지 않는다 — [선택] 을 눌러 내려받기에서 막히게 두지 않는다
+                return SelectedVersion is not { Deployable: true }
                     ? null
                     : ModelReference.ForVersion(SelectedModel.Model.Id, SelectedVersion.Version.Number).ToString();
             }
