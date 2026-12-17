@@ -195,12 +195,29 @@ namespace VMS.Tests.ViewModels
         }
 
         [Fact]
+        public void InspectionCompleted_carries_the_model_identity_to_the_uploaders()
+        {
+            // 사진 업로드(MLOps 수집)가 "이 판정을 어느 모델 버전이 했는가" 를 태그로 싣는다 — 이벤트에서 떨어지면 조용히 빠진다
+            var vm = MakeVm(new FakeAcquisition());
+            string? seenKey = null, seenModel = "(안 옴)";
+            vm.InspectionCompleted += (_, _, _, _, _, key, model) => { seenKey = key; seenModel = model; };
+
+            vm.SetInspectionResult(false, "corr-1", "mv:0f8fad5bd9cb469fa16570867728950e");
+            Assert.Equal("corr-1", seenKey);
+            Assert.Equal("mv:0f8fad5bd9cb469fa16570867728950e", seenModel);
+
+            // 모델 도구가 없는 스텝 · PLC 가 준 판정은 식별자가 없다
+            vm.SetInspectionResult(true);
+            Assert.Null(seenModel);
+        }
+
+        [Fact]
         public async Task ManualInspect_DoesNotCountAsProduction()
         {
             // 수동 [Inspect] 는 레시피 확인용 — 판정 배지는 바뀌지만 검사 수 · 생산 집계 이벤트는 없어야 한다
             var vm = MakeVm(new FakeAcquisition());
             int production = 0, manual = 0;
-            vm.InspectionCompleted += (_, _, _, _, _, _) => production++;
+            vm.InspectionCompleted += (_, _, _, _, _, _, _) => production++;
             vm.ManualInspectionCompleted += (_, _) => manual++;
 
             await vm.ManualInspectCommand.ExecuteAsync(null);
@@ -218,7 +235,7 @@ namespace VMS.Tests.ViewModels
             // AUTO RUN 경로 — 판정이 검사 수와 생산 집계 이벤트로 이어져야 한다
             var vm = MakeVm(new FakeAcquisition());
             int production = 0, manual = 0;
-            vm.InspectionCompleted += (_, _, _, _, _, _) => production++;
+            vm.InspectionCompleted += (_, _, _, _, _, _, _) => production++;
             vm.ManualInspectionCompleted += (_, _) => manual++;
 
             await vm.InspectForProductionAsync();

@@ -13,6 +13,12 @@ namespace VMS.Interfaces
         public double ExecutionTimeMs { get; set; }
         /// <summary>이 검사의 상관 키 — 결과 업로드와 이미지 업로드가 공유(Web 매칭용).</summary>
         public string? CorrelationKey { get; set; }
+        /// <summary>
+        /// 이 스텝을 판정한 딥러닝 모델의 식별자 (<c>DlModelIdentity</c> — 레지스트리 버전이면 <c>mv:{32자}</c>). 모델 도구가 없으면 null.
+        /// 검사 이력에 싣는 것과 같은 값이다. MLOps 로 올리는 사진에도 함께 실어, 그 사진을 사람이 라벨링했을 때
+        /// "이 판정을 어느 모델 버전이 했는가" 로 나눠 볼 수 있게 한다.
+        /// </summary>
+        public string? DlModelVersion { get; set; }
         public List<ToolInspectionResult> ToolResults { get; set; } = new();
     }
 
