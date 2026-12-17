@@ -97,5 +97,92 @@ namespace VMS.Tests.Services
             Assert.Equal(0.4, InspectionService.ExtractToolConfidence(tool, data)!.Value, 6);
             Assert.Equal("DetectionTool:best.onnx", InspectionService.TryGetModelVersion(tool, resolver: null));
         }
+
+        private static Dictionary<string, VMS.VisionSetup.Models.VisionResult> Results(
+            params (VMS.VisionSetup.Models.VisionToolBase Tool, Dictionary<string, object> Data)[] items)
+        {
+            var map = new Dictionary<string, VMS.VisionSetup.Models.VisionResult>();
+            foreach (var (tool, data) in items)
+                map[tool.Id] = new VMS.VisionSetup.Models.VisionResult { Success = true, Data = data };
+            return map;
+        }
+
+        /// <summary>
+        /// 결함 검출에서 "아무것도 안 잡힘" 은 양품이다. 그 사이클에도 모델 식별자가 실려야 MLOps 모니터링이
+        /// 그 모델의 검사 건수를 온전히 센다 — 빠지면 불량률이 "무언가 잡힌 사이클" 만으로 계산된다.
+        /// 신뢰도는 표본이 없으므로 비운다.
+        /// </summary>
+        [Fact]
+        public void Detection_WithNoDetections_StillCarriesModelIdentity()
+        {
+            var tool = new DetectionTool { ModelPath = @"D:\models\best.onnx" };
+            var results = Results((tool, new Dictionary<string, object> { ["DetectionCount"] = 0 }));
+
+            var (confidence, model) = InspectionService.ExtractDlSignal(new[] { tool }, results, resolver: null);
+
+            Assert.Null(confidence);
+            Assert.Equal("DetectionTool:best.onnx", model);
+        }
+
+        /// <summary>신뢰도를 내지 않는 DL 도구(의미 분할)의 모델도 검사 건수·불량률에는 잡혀야 한다.</summary>
+        [Fact]
+        public void ToolWithoutConfidence_StillCarriesModelIdentity()
+        {
+            var tool = new SegmentationTool { ModelPath = @"D:\models\seg.onnx" };
+            var results = Results((tool, new Dictionary<string, object> { ["ForegroundRatio"] = 0.1 }));
+
+            var (confidence, model) = InspectionService.ExtractDlSignal(new[] { tool }, results, resolver: null);
+
+            Assert.Null(confidence);
+            Assert.Equal("SegmentationTool:seg.onnx", model);
+        }
+
+        /// <summary>RF-DETR 분할은 YOLO 분할과 같은 결과 키를 낸다 — 가장 약한 인스턴스가 신뢰도다.</summary>
+        [Fact]
+        public void RfdetrSeg_ReportsWeakestInstance()
+        {
+            var tool = new RfdetrSegTool { ModelPath = @"D:\models\rfdetr.onnx" };
+            var data = new Dictionary<string, object> { ["Inst0_Score"] = 0.91f, ["Inst1_Score"] = 0.55f };
+
+            Assert.Equal(0.55, InspectionService.ExtractToolConfidence(tool, data)!.Value, 4);
+
+            var (confidence, model) = InspectionService.ExtractDlSignal(new[] { tool }, Results((tool, data)), resolver: null);
+            Assert.Equal(0.55, confidence!.Value, 4);
+            Assert.Equal("RfdetrSegTool:rfdetr.onnx", model);
+        }
+
+        /// <summary>
+        /// 신뢰도를 낸 도구가 있으면 종전 규칙 그대로 — 가장 낮은 신뢰도의 도구가 그 사이클의 모델이다.
+        /// 신뢰도 없는 도구가 앞에 있어도 그것이 식별자를 가져가지 않는다.
+        /// </summary>
+        [Fact]
+        public void WhenSomeToolReportsConfidence_ItsModelWins()
+        {
+            var silent = new DetectionTool { ModelPath = @"D:\models\silent.onnx" };
+            var strong = new DetectionTool { ModelPath = @"D:\models\strong.onnx" };
+            var weak = new DetectionTool { ModelPath = @"D:\models\weak.onnx" };
+            var results = Results(
+                (silent, new Dictionary<string, object>()),
+                (strong, new Dictionary<string, object> { ["Det0_Confidence"] = 0.9 }),
+                (weak, new Dictionary<string, object> { ["Det0_Confidence"] = 0.3 }));
+
+            var (confidence, model) = InspectionService.ExtractDlSignal(new[] { silent, strong, weak }, results, resolver: null);
+
+            Assert.Equal(0.3, confidence!.Value, 6);
+            Assert.Equal("DetectionTool:weak.onnx", model);
+        }
+
+        /// <summary>모델을 쓰지 않는 도구만 있는 스텝은 종전대로 아무것도 싣지 않는다 (내장 OCR 포함).</summary>
+        [Fact]
+        public void StepWithoutModelTools_CarriesNothing()
+        {
+            var ocr = new OCRTool { OcrEngine = OcrEngineType.Tesseract };
+            var results = Results((ocr, OcrData(mean: 80, min: 70)));
+
+            var (confidence, model) = InspectionService.ExtractDlSignal(new[] { ocr }, results, resolver: null);
+
+            Assert.Null(confidence);
+            Assert.Null(model);
+        }
     }
 }
