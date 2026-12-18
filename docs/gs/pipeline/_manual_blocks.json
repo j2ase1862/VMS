@@ -22419,14 +22419,52 @@
     {
      "segs": [
       {
-       "s": "PP-OCR 전용 — 입력 최대 변(작은 글씨는 1600~2000)과 별도로 준비한 검출 · 인식 모델과 문자 사전 파일(비우면 기본 모델)",
+       "s": "PP-OCR 전용 — 입력 최대 변(작은 글씨는 1600~2000)과 별도로 준비한 검출 · 인식 모델과 문자 사전 파일(비우면 기본 모델). 지정한 파일이 없으면 기본 모델로 대신 읽지 않고 OCR 이 실패합니다",
        "b": false,
        "m": false
       }
      ],
      "header": false,
      "imgs": [],
-     "text": "PP-OCR 전용 — 입력 최대 변(작은 글씨는 1600~2000)과 별도로 준비한 검출 · 인식 모델과 문자 사전 파일(비우면 기본 모델)"
+     "text": "PP-OCR 전용 — 입력 최대 변(작은 글씨는 1600~2000)과 별도로 준비한 검출 · 인식 모델과 문자 사전 파일(비우면 기본 모델). 지정한 파일이 없으면 기본 모델로 대신 읽지 않고 OCR 이 실패합니다"
+    }
+   ],
+   [
+    {
+     "segs": [
+      {
+       "s": "Read ROI as One Line (Expert)",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "Read ROI as One Line (Expert)"
+    },
+    {
+     "segs": [
+      {
+       "s": "해제",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "해제"
+    },
+    {
+     "segs": [
+      {
+       "s": "PP-OCR 전용 — 글자 위치를 따로 찾지 않고 ROI 전체를 글자 한 줄로 읽습니다. 위치가 고정된 시리얼 · 로트 번호처럼 ROI 하나가 한 줄일 때 켭니다(여러 줄이면 줄마다 도구 하나). 켜면 Max Side Length 는 쓰지 않습니다",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "PP-OCR 전용 — 글자 위치를 따로 찾지 않고 ROI 전체를 글자 한 줄로 읽습니다. 위치가 고정된 시리얼 · 로트 번호처럼 ROI 하나가 한 줄일 때 켭니다(여러 줄이면 줄마다 도구 하나). 켜면 Max Side Length 는 쓰지 않습니다"
     }
    ],
    [
@@ -22642,12 +22680,12 @@
     "m": false
    },
    {
-    "s": " — RecognizedText · RawText · FormatMatched · MatchedPattern · Confidence · WordCount · Engine · AppliedWhitelist · Words · WordConfidences · VerificationPass",
+    "s": " — RecognizedText · RawText · FormatMatched · MatchedPattern · Confidence · WordCount · Engine · AppliedWhitelist · Words · WordConfidences · VerificationPass · MinConfidence(읽은 줄 가운데 가장 낮은 신뢰도 — 아무것도 읽지 못하면 없음)",
     "b": false,
     "m": false
    }
   ],
-  "text": "결과 값 — RecognizedText · RawText · FormatMatched · MatchedPattern · Confidence · WordCount · Engine · AppliedWhitelist · Words · WordConfidences · VerificationPass"
+  "text": "결과 값 — RecognizedText · RawText · FormatMatched · MatchedPattern · Confidence · WordCount · Engine · AppliedWhitelist · Words · WordConfidences · VerificationPass · MinConfidence(읽은 줄 가운데 가장 낮은 신뢰도 — 아무것도 읽지 못하면 없음)"
  },
  {
   "t": "p",
@@ -22690,6 +22728,19 @@
   "ordered": false,
   "depth": 0,
   "text": "기울어진 문자는 RectAffine(회전 사각형) ROI 로 그리면 자동으로 바로 세워 인식합니다."
+ },
+ {
+  "t": "li",
+  "segs": [
+   {
+    "s": "Read ROI as One Line 은 글자 줄에 맞춰 ROI 를 그린 뒤 켜세요. ROI 없이 켜면 영상 전체를 한 줄로 읽습니다.",
+    "b": false,
+    "m": false
+   }
+  ],
+  "ordered": false,
+  "depth": 0,
+  "text": "Read ROI as One Line 은 글자 줄에 맞춰 ROI 를 그린 뒤 켜세요. ROI 없이 켜면 영상 전체를 한 줄로 읽습니다."
  },
  {
   "t": "li",
@@ -45378,6 +45429,44 @@
     {
      "segs": [
       {
+       "s": "Read ROI as One Line (Expert)",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "Read ROI as One Line (Expert)"
+    },
+    {
+     "segs": [
+      {
+       "s": "체크박스",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "체크박스"
+    },
+    {
+     "segs": [
+      {
+       "s": "검출 없이 ROI 전체를 한 줄로 인식",
+       "b": false,
+       "m": false
+      }
+     ],
+     "header": false,
+     "imgs": [],
+     "text": "검출 없이 ROI 전체를 한 줄로 인식"
+    }
+   ],
+   [
+    {
+     "segs": [
+      {
        "s": "Custom Det Model (Expert)",
        "b": false,
        "m": false
@@ -59066,14 +59155,14 @@
     {
      "segs": [
       {
-       "s": "3.0 (2026-09-17) 전면 개편 · 3.1 (2026-11-02) 인증 시험 범위 기준 정리 · 3.2 (2026-11-22) 제품 동작과 대조해 본문 정리 · 3.3 (2026-12-07) 인증 범위 밖 기능 · 장비 표시(§1.6), 로그인 잠금 · 비밀번호 규칙, 도구별 ROI 모양(§5.5), 기능 목록 70 항목(§11.4), 약어 · 찾아보기 추가, 검사 이미지 저장 — 저장할 이미지 선택(§4.6)",
+       "s": "3.0 (2026-09-17) 전면 개편 · 3.1 (2026-11-02) 인증 시험 범위 기준 정리 · 3.2 (2026-11-22) 제품 동작과 대조해 본문 정리 · 3.3 (2026-12-07) 인증 범위 밖 기능 · 장비 표시(§1.6), 로그인 잠금 · 비밀번호 규칙, 도구별 ROI 모양(§5.5), 기능 목록 70 항목(§11.4), 약어 · 찾아보기 추가, 검사 이미지 저장 — 저장할 이미지 선택(§4.6), OCR — ROI 를 한 줄로 읽기 · 가장 낮은 줄 신뢰도 · 없는 커스텀 모델 파일은 실패(§6.7)",
        "b": false,
        "m": false
       }
      ],
      "header": false,
      "imgs": [],
-     "text": "3.0 (2026-09-17) 전면 개편 · 3.1 (2026-11-02) 인증 시험 범위 기준 정리 · 3.2 (2026-11-22) 제품 동작과 대조해 본문 정리 · 3.3 (2026-12-07) 인증 범위 밖 기능 · 장비 표시(§1.6), 로그인 잠금 · 비밀번호 규칙, 도구별 ROI 모양(§5.5), 기능 목록 70 항목(§11.4), 약어 · 찾아보기 추가, 검사 이미지 저장 — 저장할 이미지 선택(§4.6)"
+     "text": "3.0 (2026-09-17) 전면 개편 · 3.1 (2026-11-02) 인증 시험 범위 기준 정리 · 3.2 (2026-11-22) 제품 동작과 대조해 본문 정리 · 3.3 (2026-12-07) 인증 범위 밖 기능 · 장비 표시(§1.6), 로그인 잠금 · 비밀번호 규칙, 도구별 ROI 모양(§5.5), 기능 목록 70 항목(§11.4), 약어 · 찾아보기 추가, 검사 이미지 저장 — 저장할 이미지 선택(§4.6), OCR — ROI 를 한 줄로 읽기 · 가장 낮은 줄 신뢰도 · 없는 커스텀 모델 파일은 실패(§6.7)"
     }
    ]
   ],

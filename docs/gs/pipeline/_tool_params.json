@@ -1642,6 +1642,14 @@
     "enum": null
    },
    {
+    "label": "Read ROI as One Line",
+    "param": "RecognizeWholeRoi",
+    "ctrl": "체크박스",
+    "min": null,
+    "max": null,
+    "enum": null
+   },
+   {
     "label": "Custom Det Model",
     "param": "CustomDetModelPath",
     "ctrl": "입력",
