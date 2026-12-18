@@ -559,17 +559,34 @@ namespace VMS.Services.ImageUpload
                 }
                 catch { /* 감사 실패가 전송을 막지 않는다 */ }
             }
+            var dir = Path.Combine(_queueDir, RejectedSubdir);
+            var name = Path.GetFileName(metaPath);
+            var reasonPath = Path.Combine(dir, Path.ChangeExtension(name, ".reason.txt"));
+            var rejectedData = Path.Combine(dir, Path.ChangeExtension(name, ".img"));
             try
             {
-                var dir = Path.Combine(_queueDir, RejectedSubdir);
                 Directory.CreateDirectory(dir);
                 var dataPath = Path.ChangeExtension(metaPath, ".img");
-                var name = Path.GetFileName(metaPath);
-                File.Move(metaPath, Path.Combine(dir, name), overwrite: true);
+                // .json 을 맨 마지막에 옮긴다 — rejected/ 에 .json 이 보이면(RejectedCount) 짝인
+                // .img 와 .reason.txt 도 이미 거기 있어야 한다. 예전 순서(.json → .img → 사유)는
+                // 그 사이에 보관함을 들여다보면 사유 없는 항목이 보였다(테스트가 간헐적으로 실패).
+                try { File.WriteAllText(reasonPath, reason); } catch { }
                 if (File.Exists(dataPath))
-                    File.Move(dataPath, Path.Combine(dir, Path.ChangeExtension(name, ".img")), overwrite: true);
-                try { File.WriteAllText(Path.Combine(dir, Path.ChangeExtension(name, ".reason.txt")), reason); } catch { }
+                    File.Move(dataPath, rejectedData, overwrite: true);
+                File.Move(metaPath, Path.Combine(dir, name), overwrite: true);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[LineNgImageUploader] rejected 이동 실패, 폐기: {ex.Message}");
+                DeletePair(metaPath);
+                // .json 을 못 옮겼으면 먼저 옮긴 .img · 사유도 보관함에 남기지 않는다(짝 없는 파일)
+                try { File.Delete(rejectedData); } catch { }
+                try { File.Delete(reasonPath); } catch { }
+                return;
+            }
 
+            try
+            {
                 var old = Directory.GetFiles(dir, "*.json").OrderBy(File.GetLastWriteTimeUtc).ToList();
                 for (int i = 0; i < old.Count - MaxRejectedFiles; i++)
                 {
@@ -579,8 +596,8 @@ namespace VMS.Services.ImageUpload
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"[LineNgImageUploader] rejected 이동 실패, 폐기: {ex.Message}");
-                DeletePair(metaPath);
+                // 상한 정리 실패는 방금 보관한 항목을 지울 이유가 아니다 — 다음 거절 때 다시 정리한다
+                Debug.WriteLine($"[LineNgImageUploader] rejected 상한 정리 실패: {ex.Message}");
             }
         }
 
